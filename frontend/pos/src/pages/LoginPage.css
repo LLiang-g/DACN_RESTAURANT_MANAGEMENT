@@ -1,10 +1,10 @@
 .login-page { min-height:100dvh; display:grid; grid-template-columns:47% 53%; background:#f8f8f2; }
 .login-story { background:#193d36; color:#f3eddc; padding:45px 10%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
 .login-brand { display:flex; align-items:center; gap:13px; font-size:13px; font-weight:650; letter-spacing:2px; }
-.login-brand>span,.login-form-mark { background:#eee3cc; color:#244a3c; font-size:30px; width:44px; height:44px; display:grid; place-items:center; border-radius:12px 12px 4px 12px; font-family:Georgia,serif; letter-spacing:-3px; padding-right:3px; }
+.login-brand>span,.login-form-mark { background:#eee3cc; color:#244a3c; font-size:30px; width:44px; height:44px; display:grid; place-items:center; border-radius:12px 12px 4px 12px; font-family: "Segoe UI", Arial, sans-serif; letter-spacing:-3px; padding-right:3px; }
 .login-story-body { margin:auto 0; padding:70px 0; position:relative; }
 .login-eyebrow { font-size:10px; color:#b49a75; letter-spacing:2px; font-weight:600; }
-.login-story h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(40px,5.4vw,78px); font-weight:400; line-height:1.14; letter-spacing:-2.5px; margin:26px 0; }
+.login-story h1 { font-family: "Segoe UI", Arial, sans-serif; font-size:clamp(40px,5.4vw,78px); font-weight:400; line-height:1.14; letter-spacing:-2.5px; margin:26px 0; }
 .login-story h1 em { color:#d6b487; font-weight:400; }
 .login-story-body>p:last-of-type { font-size:13px; color:#a6bdac; line-height:1.9; max-width:290px; }
 .login-story-footer { font-size:11px; color:#9bb5a3; letter-spacing:.4px; }
@@ -27,3 +27,6 @@
 .login-error { font-size:13px; color:#ad6140; background:#f9ecde; padding:9px 12px; border-radius:6px; line-height:1.7; margin:0; }
 .login-entry-footer { font-size:9px; letter-spacing:1.8px; color:#a7af9b; margin-top:45px; }
 @media(max-width:760px) { .login-page { grid-template-columns:1fr; } .login-story { padding:24px; } .login-story-body,.login-story-footer { display:none; } .login-brand { font-size:11px; } .login-brand>span { width:32px; height:32px; font-size:25px; } .login-entry { padding:45px 25px 25px; min-height:calc(100dvh - 80px); } .login-form { margin:auto 0; } }
+
+.login-story h1 { font-weight: 600; line-height: 1.45; letter-spacing: normal; }
+.login-story h1 em { font-style: normal; }

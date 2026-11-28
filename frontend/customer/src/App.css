@@ -1,11 +1,11 @@
-.customer-app { --green:#1d4036; --ink:#294238; --muted:#77836e; --accent:#ba6344; --line:#e4e6d9; max-width:1120px; margin:0 auto; min-height:100dvh; padding:0 28px 115px; color:var(--ink); font:14px/1.6 Inter,"Segoe UI",Arial,sans-serif; }
+.customer-app { --green:#1d4036; --ink:#294238; --muted:#77836e; --accent:#ba6344; --line:#e4e6d9; max-width:1120px; margin:0 auto; min-height:100dvh; padding:0 28px 115px; color:var(--ink); font:14px/1.6 "Segoe UI", Arial, sans-serif; }
 .customer-app button,.customer-app input,.customer-app textarea { font:inherit; }
 .customer-app button { cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
 .customer-app button:disabled { cursor:not-allowed; }
 .customer-app button:focus-visible,.customer-app a:focus-visible,.customer-app input:focus-visible,.customer-sheet button:focus-visible { outline:3px solid #b88f57; outline-offset:3px; }
 .customer-header { display:flex; align-items:center; justify-content:space-between; padding:25px 0 22px; gap:20px; }
 .customer-brand { display:flex; align-items:center; gap:11px; text-decoration:none; color:var(--green); font-size:14px; font-weight:750; letter-spacing:1.9px; }
-.customer-logo { display:grid; place-items:center; width:42px; height:44px; border-radius:12px 12px 4px 12px; background:#e7eadb; color:#244a38; font-family:Georgia,serif; font-size:31px; letter-spacing:-4px; padding-right:4px; font-weight:400; }
+.customer-logo { display:grid; place-items:center; width:42px; height:44px; border-radius:12px 12px 4px 12px; background:#e7eadb; color:#244a38; font-family: "Segoe UI", Arial, sans-serif; font-size:31px; letter-spacing:-4px; padding-right:4px; font-weight:400; }
 .customer-brand small { display:block; font-size:10px; letter-spacing:2px; color:#8e987e; margin-top:3px; font-weight:500; }
 .customer-table-pill { display:flex; gap:10px; align-items:center; padding:7px 13px; border:1px solid #dce2d0; border-radius:9px; background:#fffdf6; }
 .customer-table-pill>span { font-size:22px; color:#8b9b73; }
@@ -19,7 +19,7 @@
 .customer-hero-copy { padding:36px 38px; position:relative; z-index:1; }
 .customer-eyebrow { font-size:11px; letter-spacing:1.8px; color:#a18458; font-weight:600; margin:0 0 12px; line-height:1.8; }
 .customer-hero .customer-eyebrow { color:#c2b68b; font-size:10px; letter-spacing:1.4px; }
-.customer-hero h1 { color:#f6f0dc; font-size:clamp(28px,3.8vw,44px); font-weight:400; font-family:Georgia,"Times New Roman",serif; line-height:1.23; letter-spacing:-1.2px; margin:18px 0; }
+.customer-hero h1 { color:#f6f0dc; font-size:clamp(28px,3.8vw,44px); font-weight:400; font-family: "Segoe UI", Arial, sans-serif; line-height:1.23; letter-spacing:-1.2px; margin:18px 0; }
 .customer-hero h1 em { font-style:italic; color:#d4ad7d; }
 .customer-hero-copy>p:not(.customer-eyebrow) { font-size:13px; color:#b2c1aa; max-width:310px; line-height:1.9; margin:0 0 22px; }
 .customer-hero-link { color:#efead8; text-decoration:none; border-bottom:1px solid #8a9c7a; font-size:13px; padding:0 0 6px; display:inline-flex; align-items:center; gap:22px; }
@@ -28,7 +28,7 @@
 .customer-hero-art>.customer-food-image { width:270px; height:270px; flex-shrink:0; border-radius:50%; overflow:hidden; box-shadow:0 15px 50px #051b1260; transform:rotate(-12deg); background:#e6dfc3; }
 .customer-hero-art .customer-food-image img { border:10px solid #e6e2cb; border-radius:50%; }
 .customer-hero-stamp { position:absolute; bottom:30px; right:25px; width:113px; height:113px; border-radius:50%; background:#d2a976; color:#34513a; border:5px solid #1d4036; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:9px; text-align:center; letter-spacing:.8px; line-height:1.5; transform:rotate(8deg); }
-.customer-hero-stamp strong { margin-top:7px; font-family:Georgia,serif; font-weight:400; font-size:18px; letter-spacing:-.3px; line-height:1.15; }
+.customer-hero-stamp strong { margin-top:7px; font-family: "Segoe UI", Arial, sans-serif; font-weight:400; font-size:18px; letter-spacing:-.3px; line-height:1.15; }
 .customer-menu-toolbar { display:flex; align-items:center; justify-content:space-between; gap:25px; margin:0 0 22px; scroll-margin-top:20px; }
 .customer-menu-toolbar .customer-eyebrow { font-size:10px; margin-bottom:4px; }.customer-menu-toolbar h2 { font-size:25px; font-weight:600; letter-spacing:-.8px; margin:0; }
 .customer-search { display:flex; align-items:center; gap:8px; width:300px; padding:9px 12px; background:#fff; border:1px solid var(--line); border-radius:9px; }
@@ -47,7 +47,7 @@
 .customer-food-image { display:block; height:100%; width:100%; }.customer-food-image img { display:block; height:100%; width:100%; object-fit:cover; transition:transform .4s; }.customer-card:hover:not(:disabled) img { transform:scale(1.04); }
 .customer-image-fallback { display:flex; align-items:center; justify-content:center; height:100%; width:100%; background:radial-gradient(ellipse at 25% 30%,#f9f4e3,#e9e2cc); }
 .customer-placeholder-plate { display:grid; place-items:center; position:relative; width:122px; height:122px; border-radius:50%; background:#f9f5e5; border:8px solid #eee7d1; box-shadow:0 7px 14px #7e754421,inset 0 0 0 1px #ddd7bf; transform:rotate(-14deg); }
-.customer-placeholder-plate i { position:absolute; inset:16px; border:1px solid #d8d9bc; border-radius:50%; }.customer-placeholder-plate strong { font-family:Georgia,serif; font-size:36px; font-weight:400; color:#8a9875; letter-spacing:-4px; padding-right:4px; }
+.customer-placeholder-plate i { position:absolute; inset:16px; border:1px solid #d8d9bc; border-radius:50%; }.customer-placeholder-plate strong { font-family: "Segoe UI", Arial, sans-serif; font-size:36px; font-weight:400; color:#8a9875; letter-spacing:-4px; padding-right:4px; }
 .customer-hero-art .customer-placeholder-plate { width:225px; height:225px; border-width:16px; }.customer-hero-art .customer-placeholder-plate i { inset:26px; }.customer-hero-art .customer-placeholder-plate strong { font-size:75px; }.customer-hero-art .customer-image-fallback { background:#dcd5b7; }
 .customer-image-badge { position:absolute; top:12px; left:12px; border-radius:5px; padding:4px 9px; background:#fffaf0; color:#8b7155; font-size:12px; }
 .customer-card-body { padding:17px; flex:1; min-width:0; display:flex; flex-direction:column; }
@@ -55,7 +55,7 @@
 .customer-food-meta { display:flex; align-items:center; flex-wrap:wrap; gap:7px 12px; font-size:11px; color:#899575; margin-top:auto; }.customer-food-meta>span+span { color:#8c985e; }
 .customer-price-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:13px; border-top:1px solid #eeeee4; padding-top:12px; }.customer-price-row b { color:#a96143; font-size:16px; font-weight:650; letter-spacing:-.3px; }.customer-price-row s { display:block; color:#9ea28c; font-size:12px; margin-bottom:2px; }
 .customer-add-icon { display:grid; place-items:center; width:31px; height:31px; background:#f2e4d5; border:1px solid #ead9c5; color:#ac6a45; border-radius:8px; font-size:22px; line-height:1; }
-.customer-combo-visual { width:100%; min-height:180px; background:#e8eddd; padding:23px 22px; display:flex; flex-direction:column; justify-content:center; color:#345139; position:relative; overflow:hidden; }.customer-combo-kicker { font-size:9px; color:#83956b; letter-spacing:1.4px; position:relative; z-index:1; }.customer-combo-visual>strong { font-family:Georgia,serif; font-size:27px; font-weight:400; line-height:1.15; max-width:85%; margin:13px 0; position:relative; z-index:1; }.customer-combo-visual>span:last-of-type { font-size:12px; color:#86956c; }
+.customer-combo-visual { width:100%; min-height:180px; background:#e8eddd; padding:23px 22px; display:flex; flex-direction:column; justify-content:center; color:#345139; position:relative; overflow:hidden; }.customer-combo-kicker { font-size:9px; color:#83956b; letter-spacing:1.4px; position:relative; z-index:1; }.customer-combo-visual>strong { font-family: "Segoe UI", Arial, sans-serif; font-size:27px; font-weight:400; line-height:1.15; max-width:85%; margin:13px 0; position:relative; z-index:1; }.customer-combo-visual>span:last-of-type { font-size:12px; color:#86956c; }
 .customer-combo-rings { position:absolute; right:-50px; bottom:-45px; width:165px; height:165px; border-radius:50%; border:14px solid #d4ddc4; opacity:.7; }.customer-combo-rings i { position:absolute; inset:13px; border-radius:50%; border:1px solid #b9c8a0; }.customer-combo-rings i:nth-child(2) { inset:30px; }.customer-combo-rings i:nth-child(3) { inset:45px; }
 .customer-discount { font-size:11px; color:#a06b42!important; }
 .customer-empty { padding:50px 15px; text-align:center; color:#879473; }.customer-empty>span { font-size:30px; }.customer-empty h3 { font-size:17px; margin:12px 0; color:#50673e; }.customer-empty p { font-size:14px; line-height:1.8; }
@@ -84,7 +84,7 @@
 .customer-right { display:grid; justify-items:end; gap:10px; font-size:14px; color:#8b6845; text-align:right; }.customer-danger { padding:6px 10px; background:#fffaf3; border:1px solid #e9d3ba; border-radius:6px; color:#a77b51; font-size:12px; white-space:nowrap; cursor:pointer; }.customer-danger:disabled { opacity:.4; }
 .customer-invoice-total { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#264b38; color:#f4edd8; padding:20px; border-radius:11px; margin-top:24px; }.customer-invoice-total b { font-size:17px; font-weight:600; }.customer-invoice-total .customer-muted { color:#b7c6a8; font-size:12px; }
 .customer-scroll-top { position:fixed; right:20px; bottom:104px; border:1px solid #dfe3cf; border-radius:50%; background:#fffcf3; color:#8a9576; box-shadow:0 4px 14px #30452b10; width:39px; height:39px; font-size:18px; cursor:pointer; z-index:12; }
-.customer-center { min-height:100dvh; display:grid; place-items:center; padding:30px; text-align:center; font-family:Inter,"Segoe UI",Arial,sans-serif; background:#f6f6ef; color:#284735; }.customer-state-card { max-width:430px; }.customer-state-mark { display:grid; place-items:center; margin:0 auto 30px; background:#e4e9d7; border-radius:15px 15px 5px 15px; width:60px; height:60px; font:40px Georgia,serif; color:#587447; }.customer-state-card h1 { font:36px/1.25 Georgia,serif; letter-spacing:-1px; margin:20px 0; }.customer-state-card>p:not(.customer-eyebrow) { color:#7d8b6f; font-size:13px; line-height:1.9; }.customer-state-card small { color:#9ba68d; font-size:13px; }
+.customer-center { min-height:100dvh; display:grid; place-items:center; padding:30px; text-align:center; font-family: "Segoe UI", Arial, sans-serif; background:#f6f6ef; color:#284735; }.customer-state-card { max-width:430px; }.customer-state-mark { display:grid; place-items:center; margin:0 auto 30px; background:#e4e9d7; border-radius:15px 15px 5px 15px; width:60px; height:60px; font:40px "Segoe UI", Arial, sans-serif; color:#587447; }.customer-state-card h1 { font:36px/1.25 "Segoe UI", Arial, sans-serif; letter-spacing:-1px; margin:20px 0; }.customer-state-card>p:not(.customer-eyebrow) { color:#7d8b6f; font-size:13px; line-height:1.9; }.customer-state-card small { color:#9ba68d; font-size:13px; }
 .customer-loading { max-width:1064px; margin:30px auto; padding:0 20px; }.customer-loading-head,.customer-loading-hero,.customer-loading-grid>div { background:linear-gradient(100deg,#e9eddf 25%,#f7f8f0 45%,#e9eddf 65%); background-size:200% 100%; border-radius:14px; animation:customer-shimmer 1.5s infinite linear; }.customer-loading-head { width:100%; height:55px; margin-bottom:25px; }.customer-loading-hero { height:280px; margin-bottom:30px; }.customer-loading-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }.customer-loading-grid>div { height:220px; }
 @keyframes customer-shimmer { to { background-position:-200% 0; } }@keyframes customer-pop-in { from { transform:translateY(10px); opacity:0; } to { transform:translateY(0); opacity:1; } }@keyframes customer-toast-fade { 0% { opacity:0; } 12%,80% { opacity:1; } 100% { opacity:0; } }
 @media(min-width:1400px) { .customer-app { padding-top:12px; } }
@@ -101,3 +101,12 @@
 .customer-order-retry p { margin:5px 0 0; font-size:12px; line-height:1.6; }
 .customer-order-retry button { flex:none; }
 @media(max-width:560px) { .customer-order-retry { align-items:stretch; flex-direction:column; gap:10px; } }
+
+
+.customer-hero h1, .customer-state-card h1 {
+  font-weight: 600; line-height: 1.45; letter-spacing: normal;
+}
+.customer-hero h1 em { font-style: normal; }
+.customer-hero-stamp strong, .customer-combo-visual > strong {
+  line-height: 1.45; letter-spacing: normal;
+}
