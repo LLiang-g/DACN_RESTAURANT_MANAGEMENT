@@ -1,0 +1,22 @@
+.invoice-history { color:#294238; line-height:1.6; }
+.invoice-history button,.invoice-history input,.invoice-history select { font:inherit; }
+.invoice-history button { background:#fffef9; border:1px solid #d6e0d1; border-radius:9px; color:#294d3d; padding:9px 13px; cursor:pointer; }
+.invoice-history button:disabled { opacity:.5; cursor:not-allowed; }
+.invoice-history-statuses { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:20px; }
+.invoice-history-statuses button[aria-pressed=true] { background:#214638; border-color:#214638; color:#fff8e8; }
+.invoice-history-filters { display:grid; grid-template-columns:repeat(4,minmax(110px,1fr)); gap:12px; align-items:end; }
+.invoice-history-filters label { display:flex; flex-direction:column; gap:6px; font-size:12px; color:#5c735f; }
+.invoice-history-filters input,.invoice-history-filters select { min-height:42px; width:100%; background:#fffef9; border:1px solid #d6e0d1; border-radius:8px; padding:9px; color:#294238; }
+.invoice-history-note { color:#71806f; font-size:12px; margin:17px 0; }
+.invoice-history-toolbar { display:flex; gap:12px; align-items:center; justify-content:space-between; margin:18px 0; }
+.invoice-history-scroll { overflow-x:auto; }
+.invoice-history table { width:100%; border-collapse:collapse; min-width:740px; text-align:left; font-size:13px; }
+.invoice-history th { background:#edf2e7; color:#496347; font-weight:600; }
+.invoice-history th,.invoice-history td { padding:13px 10px; border-bottom:1px solid #e2e8dc; }
+.invoice-history td small { display:block; color:#7a8872; }
+.invoice-history-badge { display:inline-block; border-radius:7px; padding:4px 8px; background:#edf2e7; white-space:nowrap; }
+.invoice-history-badge.paid { background:#e2efdf; color:#355b38; }
+.invoice-history-badge.cancelled { background:#f4e8e3; color:#8a4d3b; }
+.invoice-history-pagination { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:20px; font-size:13px; }
+.invoice-history-error { background:#fff0e8; padding:12px; border-radius:8px; color:#944731; }
+@media(max-width:700px) { .invoice-history-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }

@@ -9,8 +9,8 @@ const label=(s:string)=>({CASH:'Tiền mặt',BANK:'Chuyển khoản trực ti�
 const money=(n:number)=>n.toLocaleString('vi-VN')+'đ';
 const message=(e:unknown)=> (e as {response?:{data?:{message?:string}}})?.response?.data?.message ?? 'Không xác định được kết quả. Tải lại lịch sử trước khi thu thêm tiền.';
 function key(){ if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20); }
-interface Props {invoiceId:number;blocked:boolean;onChanged:()=>void;onBusy:(busy:boolean)=>void;reviewMode?:boolean}
-export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,reviewMode=false}:Props){
+interface Props {invoiceId:number;blocked:boolean;onChanged:()=>void;onBusy:(busy:boolean)=>void;reviewMode?:boolean;readOnly?:boolean}
+export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,reviewMode=false,readOnly=false}:Props){
  const [summary,setSummary]=useState<CollectionSummary|null>(null),[history,setHistory]=useState<PaymentResponse[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(false),[now,setNow]=useState(Date.now());
  const [source,setSource]=useState('CASH'),[amount,setAmount]=useState(''),[reference,setReference]=useState(''),[txnRef,setTxnRef]=useState(''),[providerNo,setProviderNo]=useState(''),[note,setNote]=useState(''),[bankVerified,setBankVerified]=useState(false),[confirmed,setConfirmed]=useState(false);
@@ -35,7 +35,7 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
   finally{inflight.current=false;if(active.current)setBusy(false);onBusy(false);}
  }
  async function verifyEvidence(entryId:number,discard:boolean){
-  if(inflight.current||!ready||blocked)return;
+  if(inflight.current||!ready||blocked||readOnly)return;
   if(!confirm(discard?'Loại minh chứng chưa xác minh này?':'Đã kiểm tra tiền vào tài khoản quán?'))return;
   await run(()=>apiClient.post(`/api/pos/invoices/${invoiceId}/collection/${entryId}/verify`,{bankVerified:!discard,discard}));
  }
@@ -53,7 +53,7 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
   {error&&<p role="alert" className="collection-error">{error}</p>}{notice&&<p role="status">{notice}</p>}{!ready&&<p>Chưa tải đủ dữ liệu thanh toán. Tạm khóa thao tác thu tiền.</p>}
   {summary&&<><div className="collection-totals"><span>Tổng: <b>{money(summary.total)}</b></span><span>Đã nhận: <b>{money(summary.received)}</b></span><span>Còn thu: <b>{money(summary.remaining)}</b></span>{summary.excess>0&&<span>Cần đối chiếu / hoàn: <b>{money(summary.excess)}</b></span>}</div>
   {needsReview&&<p className="collection-warning">Có khoản VNPay cần ghép chứng từ. Admin đối chiếu hồ sơ trước khi thu thêm tiền.</p>}
-  {!reviewMode&&open&&<><p className="collection-method-hint">Chọn phương thức thanh toán. Chỉ mở phần minh chứng khi cần ghi nhận chuyển khoản hoặc xử lý giao dịch chưa có xác nhận.</p>
+  {!readOnly&&!reviewMode&&open&&<><p className="collection-method-hint">Chọn phương thức thanh toán. Chỉ mở phần minh chứng khi cần ghi nhận chuyển khoản hoặc xử lý giao dịch chưa có xác nhận.</p>
    <div className="collection-methods" role="group" aria-label="Phương thức thanh toán">
    <button className="collection-cash-button" disabled={disabled||!!pending||summary.remaining<=0} aria-expanded={showReceipt&&source==='CASH'} aria-controls="collection-receipt-form" onClick={()=>openReceipt('CASH')}>Thanh toán tiền mặt</button>
    <button disabled={disabled||!!pending||summary.remaining<=0} onClick={()=>void run(async()=>{const r=current&&replaceNeeded?await apiClient.post<PaymentResponse>(`/api/pos/invoices/${invoiceId}/payments/replace`,{previousRef:current.txnRef}):{data:await posApi.createPayment(invoiceId,'VNPAY')};setSelected(r.data.txnRef);})}>{current&&replaceNeeded?'Tạo QR thay thế':'Thanh toán VNPay / mở QR'}</button>
@@ -62,12 +62,12 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
   </>}
   {!!history.length&&<div className="collection-attempts"><label>Giao dịch QR <select value={current?.txnRef??''} onChange={e=>setSelected(e.target.value)}>{history.map(h=><option key={h.txnRef} value={h.txnRef}>{h.txnRef} · {label(h.status)}</option>)}</select></label>
    {current&&<><p>{money(current.amount)} · {label(current.status)}{expired?' · Đã hết hạn':''}</p>
-   {!reviewMode&&open&&current.status==='PENDING'&&!expired&&current.payUrl&&<><QRCodeSVG value={current.payUrl} size={180}/><p><a href={current.payUrl} target="_blank" rel="noreferrer">Mở trang VNPay</a></p><p>Còn {Math.max(0,Math.ceil((Date.parse(current.expiresAt??'')-now)/1000))} giây</p></>}
+   {!readOnly&&!reviewMode&&open&&current.status==='PENDING'&&!expired&&current.payUrl&&<><QRCodeSVG value={current.payUrl} size={180}/><p><a href={current.payUrl} target="_blank" rel="noreferrer">Mở trang VNPay</a></p><p>Còn {Math.max(0,Math.ceil((Date.parse(current.expiresAt??'')-now)/1000))} giây</p></>}
    {open&&current.amount!==summary.remaining&&<p className="collection-warning">Số còn thu đã thay đổi. Tạo QR thay thế để thu đúng số dư.</p>}
    </>}
   </div>}
-  {!reviewMode&&pending&&<div role="alert" className="collection-warning"><p>Có yêu cầu chưa xác định kết quả: {label(pending.source)}, {money(pending.amount)}. Yêu cầu được giữ nguyên để gửi lại an toàn.</p><button disabled={busy||!ready} onClick={()=>void run(()=>submit(pending))}>Kiểm tra / gửi lại yêu cầu cũ</button></div>}
-  {!reviewMode&&open&&!pending&&showReceipt&&<form id="collection-receipt-form" onSubmit={e=>{e.preventDefault();const payload:ReceiveCollection={requestKey:key(),source,amount:Number(amount),reference:source==='CASH'?'':reference,txnRef:source==='CASH'?'':txnRef,providerTxnNo:source==='CASH'?'':providerNo,note:source==='CASH'?'Thanh toán tiền mặt tại quầy':note,bankVerified:source==='CASH'?false:bankVerified,confirmed:source==='CASH'?true:confirmed};void run(()=>submit(payload));}}>
+  {!readOnly&&!reviewMode&&pending&&<div role="alert" className="collection-warning"><p>Có yêu cầu chưa xác định kết quả: {label(pending.source)}, {money(pending.amount)}. Yêu cầu được giữ nguyên để gửi lại an toàn.</p><button disabled={busy||!ready} onClick={()=>void run(()=>submit(pending))}>Kiểm tra / gửi lại yêu cầu cũ</button></div>}
+  {!readOnly&&!reviewMode&&open&&!pending&&showReceipt&&<form id="collection-receipt-form" onSubmit={e=>{e.preventDefault();const payload:ReceiveCollection={requestKey:key(),source,amount:Number(amount),reference:source==='CASH'?'':reference,txnRef:source==='CASH'?'':txnRef,providerTxnNo:source==='CASH'?'':providerNo,note:source==='CASH'?'Thanh toán tiền mặt tại quầy':note,bankVerified:source==='CASH'?false:bankVerified,confirmed:source==='CASH'?true:confirmed};void run(()=>submit(payload));}}>
    <div className="collection-form-heading"><h4>{source==='CASH'?'Thanh toán tiền mặt':'Ghi nhận tiền / minh chứng'}</h4><button type="button" disabled={busy} onClick={()=>setShowReceipt(false)}>Thu gọn</button></div>{source!=='CASH'&&<label>Nguồn <select value={source} onChange={e=>{setSource(e.target.value);setBankVerified(false);setConfirmed(false);}}><option value="BANK">Chuyển khoản trực tiếp vào quán</option><option value="VNPAY">Minh chứng của giao dịch VNPay</option></select></label>}
    {source==='CASH'&&<p className="collection-cash-due">Còn phải thu: <strong>{money(summary.remaining)}</strong></p>}
    <label>{source==='CASH'?'Tiền khách đưa':'Số tiền trong giao dịch'}<input required type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
@@ -81,7 +81,7 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
    {source==='CASH'&&Number(amount)>0&&Number(amount)<summary.remaining&&<p>Khách đang trả một phần. Sau khi thu còn thiếu {money(summary.remaining-Number(amount))}; hóa đơn chưa hoàn tất.</p>}
    <button className="pay-btn" disabled={disabled||(source!=='CASH'&&!confirmed)}>{source==='CASH'?'Xác nhận thu tiền mặt':bankVerified?'Xác nhận đã nhận chuyển khoản':'Lưu minh chứng — chưa thu tiền'}</button>
   </form>}
-  <h4>Lịch sử ghi nhận</h4>{summary.entries.length===0?<p>Chưa có khoản ghi nhận.</p>:<ul>{summary.entries.map(e=><li key={e.id}><b>{label(e.source)} · {money(e.amount)}</b> · {label(e.status)}{e.providerConfirmed?' · VNPay đã xác minh':''}<p>{e.source==='CASH'?'Mã ghi nhận #'+e.id:e.reference} {e.providerTxnNo} · {e.note}</p><small>Người ghi: {e.createdBy??'Hệ thống'} · Người xác nhận: {e.verifiedBy??'Hệ thống / chưa xác nhận'}</small>{e.source==='CASH'&&<p>Khách đưa {money(e.tender??0)}, thối {money(e.changeDue??0)}</p>}{reviewMode&&e.status==='EVIDENCE'&&<div><button disabled={busy||!ready||blocked} onClick={()=>void verifyEvidence(e.id,false)}>Xác nhận tiền đã vào quán</button><button disabled={busy||!ready||blocked} onClick={()=>void verifyEvidence(e.id,true)}>Loại minh chứng</button></div>}</li>)}</ul>}
+  <h4>Lịch sử ghi nhận</h4>{summary.entries.length===0?<p>Chưa có khoản ghi nhận.</p>:<ul>{summary.entries.map(e=><li key={e.id}><b>{label(e.source)} · {money(e.amount)}</b> · {label(e.status)}{e.providerConfirmed?' · VNPay đã xác minh':''}<p>{e.source==='CASH'?'Mã ghi nhận #'+e.id:e.reference} {e.providerTxnNo} · {e.note}</p><small>Người ghi: {e.createdBy??'Hệ thống'} · Người xác nhận: {e.verifiedBy??'Hệ thống / chưa xác nhận'}</small>{e.source==='CASH'&&<p>Khách đưa {money(e.tender??0)}, thối {money(e.changeDue??0)}</p>}{!readOnly&&reviewMode&&e.status==='EVIDENCE'&&<div><button disabled={busy||!ready||blocked} onClick={()=>void verifyEvidence(e.id,false)}>Xác nhận tiền đã vào quán</button><button disabled={busy||!ready||blocked} onClick={()=>void verifyEvidence(e.id,true)}>Loại minh chứng</button></div>}</li>)}</ul>}
   </>}
  </section>;
 }

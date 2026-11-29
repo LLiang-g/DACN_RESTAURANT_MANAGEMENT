@@ -8,6 +8,7 @@ import CollectionWorkspace from './CollectionWorkspace';
 interface Props {
   invoiceId: number;
   refreshVersion?: number;
+  readOnly?: boolean;
   onClose: () => void;
   onChanged: () => void;
 }
@@ -16,7 +17,7 @@ const statusLabels: Record<string, string> = {
   PENDING: 'Chờ duyệt', CONFIRMED: 'Chờ bếp', COOKING: 'Đang nấu',
   DONE: 'Đã xong', SERVED: 'Đã phục vụ', REJECTED: 'Đã hủy / Từ chối', RETURNED: 'Đã trả',
 };
-export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onClose, onChanged }: Props) {
+export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, readOnly = false, onClose, onChanged }: Props) {
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [printing, setPrinting] = useState(false);
@@ -67,6 +68,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
   };
 
   const handleMarkServed = async (orderItemId: number) => {
+    if (readOnly) return;
     setError(null);
     setProcessingItemId(orderItemId);
     try {
@@ -82,6 +84,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
 
   // Mở popup nhập lý do trả món
   const openReturnModal = (orderItemId: number) => {
+    if (readOnly) return;
     setError(null);
     setReturningItemId(orderItemId);
     setReturnReason('');
@@ -89,6 +92,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
 
   // Xác nhận trả món kèm lý do
   const handleConfirmReturn = async () => {
+    if (readOnly) return;
     if (returningItemId === null) return;
     if (!returnReason.trim()) {
       setError('Vui lòng nhập lý do trả món.');
@@ -111,6 +115,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
   };
 
   const handleCancelInvoice = async () => {
+    if (readOnly) return;
     if (!confirm('Xác nhận hủy hóa đơn này?')) return;
     setSubmitting(true);
     try {
@@ -125,6 +130,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
   };
 
   const handleFreeTable = async () => {
+    if (readOnly) return;
     if (!invoice) return;
     if (!confirm(`Xác nhận đưa bàn ${invoice.tableNumber} về Trống?`)) return;
     setError(null);
@@ -141,6 +147,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
   };
 
   const handleUndoReturn = async (orderItemId: number) => {
+    if (readOnly) return;
     setError(null);
     setProcessingItemId(orderItemId);
     try {
@@ -166,10 +173,12 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
     <div className="modal-backdrop" onClick={() => { if (!paymentBusy && !printing) onClose(); }}>
       <div className="modal invoice-modal" onClick={(e) => e.stopPropagation()}>
         {loading && <p>Đang tải...</p>}
+        {error && !invoice && <p role="alert" className="login-error">{error}</p>}
 
         {invoice && (
           <>
-            <h4>Hóa đơn — Bàn {invoice.tableNumber} ( {invoice.floor})</h4>
+            <h4>Hóa đơn #{invoice.invoiceId} — Bàn {invoice.tableNumber} ( {invoice.floor})</h4>
+            {readOnly && <p>Chế độ tra cứu — chỉ xem và in, không thay đổi hóa đơn hoặc trạng thái bàn.</p>}
 
             <ul className="invoice-items">
               {invoice.items.map((item) => (
@@ -178,7 +187,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
                   <span className={`item-status ${item.status.toLowerCase()}`}>{statusLabels[item.status] ?? item.status}</span>
                   <span>{item.lineTotal.toLocaleString('vi-VN')}đ</span>
 
-                  {item.status === 'DONE' && (
+                  {!readOnly && item.status === 'DONE' && (
                     <button
                       className="serve-btn"
                       disabled={processingItemId === item.orderItemId}
@@ -188,7 +197,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
                     </button>
                   )}
 
-                  {item.status === 'SERVED' && invoice.status === 'OPEN' && (
+                  {!readOnly && item.status === 'SERVED' && invoice.status === 'OPEN' && (
                     <button
                       className="return-btn"
                       disabled={processingItemId === item.orderItemId || waitingPayment}
@@ -198,7 +207,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
                     </button>
                   )}
 
-                  {item.status === 'RETURNED' && invoice.status === 'OPEN' &&  (
+                  {!readOnly && item.status === 'RETURNED' && invoice.status === 'OPEN' &&  (
                     <button
                       className="undo-return-btn"
                       disabled={processingItemId === item.orderItemId || waitingPayment}
@@ -222,7 +231,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
                         <span>— {ci.foodName} x{ci.quantity}</span>
                         <span className={`item-status ${ci.status.toLowerCase()}`}>{statusLabels[ci.status] ?? ci.status}</span>
 
-                        {ci.status === 'DONE' && (
+                        {!readOnly && ci.status === 'DONE' && (
                           <button
                             className="serve-btn"
                             disabled={processingItemId === ci.orderItemId}
@@ -231,7 +240,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
                             Phục vụ
                           </button>
                         )}
-                        {ci.status === 'SERVED' && invoice.status === 'OPEN' &&  (
+                        {!readOnly && ci.status === 'SERVED' && invoice.status === 'OPEN' &&  (
                           <button
                             className="return-btn"
                             disabled={processingItemId === ci.orderItemId || waitingPayment}
@@ -240,7 +249,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
                             Trả món
                           </button>
                         )}
-                        {ci.status === 'RETURNED' && invoice.status === 'OPEN' &&  (
+                        {!readOnly && ci.status === 'RETURNED' && invoice.status === 'OPEN' &&  (
                           <button
                             className="undo-return-btn"
                             disabled={processingItemId === ci.orderItemId || waitingPayment}
@@ -260,20 +269,20 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, onCl
               Tổng cộng: <strong>{invoice.totalAmount.toLocaleString('vi-VN')}đ</strong>
             </div>
 
-            <CollectionWorkspace invoiceId={invoiceId} blocked={hasPending || submitting || printing} onBusy={setPaymentBusy} onChanged={() => { void loadInvoice().catch(() => setError('Đã ghi nhận nhưng chưa tải được hóa đơn. Không thu lại tiền.')); onChanged(); }} />
+            <CollectionWorkspace readOnly={readOnly} invoiceId={invoiceId} blocked={hasPending || submitting || printing} onBusy={setPaymentBusy} onChanged={() => { void loadInvoice().catch(() => setError('Đã ghi nhận nhưng chưa tải được hóa đơn. Không thu lại tiền.')); onChanged(); }} />
             {error && <p className="login-error">{error}</p>}
 
             <div className="modal-actions">
-              <button className="free-table-btn" onClick={handleFreeTable} disabled={submitting || paymentBusy || invoice.status === 'OPEN'}>
+              {!readOnly && <button className="free-table-btn" onClick={handleFreeTable} disabled={submitting || paymentBusy || invoice.status === 'OPEN'}>
                 Đưa bàn về Trống
-              </button>
+              </button>}
               <button onClick={onClose} disabled={submitting || paymentBusy || printing}>Đóng</button>
 
               {invoice.status !== 'CANCELLED' && <button className="print-btn" onClick={handlePrint} disabled={submitting || paymentBusy || printing || processingItemId !== null || hasPending} title={hasPending ? 'Duyệt hoặc từ chối hết món trước khi in' : undefined}>
                 {printing ? 'Đang chuẩn bị in…' : invoice.status === 'PAID' ? 'In hóa đơn' : 'In phiếu tạm tính'}
               </button>}
 
-              {invoice.status === 'OPEN' && (
+              {!readOnly && invoice.status === 'OPEN' && (
                 <>
                   <button
                     className="cancel-invoice-btn"

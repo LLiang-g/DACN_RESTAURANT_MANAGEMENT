@@ -53,7 +53,7 @@ class PaidTableOverviewTest {
         assertThat(table.getStatus()).isEqualTo(TableStatus.AVAILABLE);
         verify(events).publishAfterCommit(eq("/topic/pos"),any(TableStatusEvent.class));
         verify(events).publishAfterCommit(eq("/topic/table/1"),any(TableStatusEvent.class));
-        verify(invoices,never()).delete(any());
+        verify(invoices,never()).delete(any(Invoice.class));
     }
     @Test void openInvoiceStillPreventsRelease(){
         when(invoices.existsByTableIdAndStatus(1L,InvoiceStatus.OPEN)).thenReturn(true);
