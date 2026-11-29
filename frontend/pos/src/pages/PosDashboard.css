@@ -891,3 +891,10 @@
 @media screen { .table-card .pos-table-card-bottom span { color:inherit; opacity:1; } }
 @media screen and (max-width:560px) { .pos-navigation .pos-nav-icon { display:none; } .pos-navigation button { gap:5px; padding:10px 5px; white-space:nowrap; font-size:11px; } .pos-nav-count { min-width:18px; padding:3px 4px; } }
 
+
+.table-card.serving.paid { background:#fff3dd; border-color:#d6b375; }
+.table-card.serving.paid:hover { background:#ffedca; border-color:#be9557; }
+.table-card.paid .pos-table-status-dot { background:#b77a29; box-shadow:0 0 0 3px #f8e4bd; }
+.table-card.paid .pos-table-status-text { color:#815b24!important; font-weight:600; }
+.table-card.serving.paid .pos-table-paid-time { color:#65451c; opacity:1; font-size:11px; margin:-4px 0 10px; line-height:1.5; }
+.pos-table-legend i.paid { background:#b77a29; }

@@ -26,6 +26,9 @@ export interface TableOverview {
   status: 'AVAILABLE' | 'SERVING';
   invoiceId: number | null;
   openedAt: string | null;
+  invoiceStatus?: 'OPEN' | 'PAID' | 'CANCELLED' | null;
+  paidAt?: string | null;
+  paidElapsedSeconds?: number | null;
 }
 
 export interface InvoiceItem {

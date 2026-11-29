@@ -121,6 +121,8 @@ export interface InvoiceOrder {
 }
 
 export interface InvoiceView {
+  status?: "OPEN" | "PAID" | "CANCELLED" | null
+  paidAt?: string | null
   invoiceId: number | null
   openedAt: string | null
   totalAmount: number

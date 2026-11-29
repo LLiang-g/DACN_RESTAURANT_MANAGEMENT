@@ -110,3 +110,7 @@
 .customer-hero-stamp strong, .customer-combo-visual > strong {
   line-height: 1.45; letter-spacing: normal;
 }
+
+.customer-paid-notice { margin:18px 0; padding:16px 20px; background:#edf4e9; border:1px solid #cedfc4; border-radius:12px; color:#31563f; line-height:1.6; }
+.customer-paid-notice strong { font-size:17px; }
+.customer-paid-notice p { margin:6px 0 0; font-size:13px; }

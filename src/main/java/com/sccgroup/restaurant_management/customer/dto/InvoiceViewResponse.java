@@ -16,7 +16,16 @@ public record InvoiceViewResponse(
         LocalDateTime openedAt,
         BigDecimal totalAmount,
         boolean callStaffPending,
-        List<OrderDto> orders) {
+        List<OrderDto> orders,
+        String status,
+        LocalDateTime paidAt) {
+
+    public InvoiceViewResponse(Long invoiceId, LocalDateTime openedAt, BigDecimal totalAmount,
+                               boolean callStaffPending, List<OrderDto> orders) {
+        this(invoiceId, openedAt, totalAmount, callStaffPending, orders,
+                invoiceId == null ? null : "OPEN", null);
+    }
+
 
     public record OrderDto(Long orderId, LocalDateTime createdAt, List<ItemDto> items, List<ComboDto> combos) {}
 
