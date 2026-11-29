@@ -10,4 +10,7 @@ public interface CollectionCaseRepository extends JpaRepository<CollectionCase,L
  List<CollectionCase> forInvoice(Long invoiceId);
  @Query("select c from CollectionCase c join fetch c.entry e join fetch e.invoice i where c.status not in ('COMPLETED','RESOLVED') order by c.id desc")
  List<CollectionCase> openCases(org.springframework.data.domain.Pageable page);
+ @Query("select c from CollectionCase c join fetch c.entry e join fetch e.invoice i where c.status in :statuses order by c.id desc")
+ List<CollectionCase> byStatuses(@org.springframework.data.repository.query.Param("statuses") List<String> statuses, org.springframework.data.domain.Pageable page);
 }
+

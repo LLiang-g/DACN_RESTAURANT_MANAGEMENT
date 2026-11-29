@@ -3,29 +3,43 @@ import { QRCodeSVG } from 'qrcode.react';
 import { apiClient } from '../api/client';
 import { posApi } from '../api/posApi';
 import type { PaymentResponse } from '../types/pos';
-import type { CollectionSummary, CollectionCase, ReceiveCollection } from '../types/collection';
+import type { CollectionSummary, ReceiveCollection } from '../types/collection';
 import './CollectionWorkspace.css';
 const label=(s:string)=>({CASH:'Tiền mặt',BANK:'Chuyển khoản trực tiếp',VNPAY:'VNPay',LEGACY:'Hóa đơn trước nâng cấp',VERIFIED:'Đã xác nhận',EVIDENCE:'Chờ xác minh',VOID:'Đã loại',PENDING:'Chờ thanh toán',RECONCILING:'Đang đối soát',EXPIRED:'Đã hết hạn',SUCCESS:'Thành công',FAILED:'Thất bại',REQUIRED:'Cần hoàn',PROCESSING:'Đang xử lý hoàn',COMPLETED:'Đã hoàn',RESOLVED:'Đã đối chiếu',REVIEW:'Cần đối chiếu'} as Record<string,string>)[s]??s;
 const money=(n:number)=>n.toLocaleString('vi-VN')+'đ';
 const message=(e:unknown)=> (e as {response?:{data?:{message?:string}}})?.response?.data?.message ?? 'Không xác định được kết quả. Tải lại lịch sử trước khi thu thêm tiền.';
 function key(){ if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20); }
-interface Props {invoiceId:number;blocked:boolean;onChanged:()=>void;onBusy:(busy:boolean)=>void}
-export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy}:Props){
- const [summary,setSummary]=useState<CollectionSummary|null>(null),[history,setHistory]=useState<PaymentResponse[]>([]),[cases,setCases]=useState<CollectionCase[]>([]);
+interface Props {invoiceId:number;blocked:boolean;onChanged:()=>void;onBusy:(busy:boolean)=>void;reviewMode?:boolean}
+export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,reviewMode=false}:Props){
+ const [summary,setSummary]=useState<CollectionSummary|null>(null),[history,setHistory]=useState<PaymentResponse[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(false),[now,setNow]=useState(Date.now());
  const [source,setSource]=useState('CASH'),[amount,setAmount]=useState(''),[reference,setReference]=useState(''),[txnRef,setTxnRef]=useState(''),[providerNo,setProviderNo]=useState(''),[note,setNote]=useState(''),[bankVerified,setBankVerified]=useState(false),[confirmed,setConfirmed]=useState(false);
- const [casePage,setCasePage]=useState(0);
  const [showReceipt,setShowReceipt]=useState(false);
  function openReceipt(nextSource:string){setSource(nextSource);setBankVerified(false);setConfirmed(false);setShowReceipt(true);}
- const [pending,setPending]=useState<ReceiveCollection|null>(null),[selected,setSelected]=useState(''),[showCases,setShowCases]=useState(false);
- const active=useRef(true),fingerprint=useRef(''),inflight=useRef(false);const storage='collection-request:'+invoiceId;
- const admin=(()=>{try{return JSON.parse(atob(((localStorage.getItem('accessToken')??'').split('.')[1]??'').replace(/-/g,'+').replace(/_/g,'/'))).role==='ADMIN';}catch{return false;}})();
- async function refresh(){const [s,h]=await Promise.all([apiClient.get<CollectionSummary>(`/api/pos/invoices/${invoiceId}/collection`),apiClient.get<PaymentResponse[]>(`/api/pos/invoices/${invoiceId}/payments/history`)]);if(!active.current)return;
+ const [pending,setPending]=useState<ReceiveCollection|null>(null),[selected,setSelected]=useState('');
+ const active=useRef(true),fingerprint=useRef(''),inflight=useRef(false),refreshSequence=useRef(0);const storage='collection-request:'+invoiceId;
+ async function refresh(){const sequence=++refreshSequence.current;const [s,h]=await Promise.all([apiClient.get<CollectionSummary>(`/api/pos/invoices/${invoiceId}/collection`),apiClient.get<PaymentResponse[]>(`/api/pos/invoices/${invoiceId}/payments/history`)]);if(!active.current||sequence!==refreshSequence.current)return;
   setSummary(s.data);setHistory(h.data);setReady(true);const fp=JSON.stringify([s.data.status,s.data.received,s.data.entries,s.data.cases]);if(fingerprint.current&&fingerprint.current!==fp)onChanged();fingerprint.current=fp;
  }
  useEffect(()=>{active.current=true;setReady(false);setShowReceipt(false);try{const saved=localStorage.getItem(storage);setPending(saved?JSON.parse(saved):null);}catch{setError('Không đọc được yêu cầu trước. Kiểm tra lịch sử thu tiền trước khi tiếp tục.');}
-  void refresh().catch(e=>setError(message(e)));const timer=setInterval(()=>{setNow(Date.now());void refresh().catch(()=>setReady(false));},3000);return()=>{active.current=false;clearInterval(timer);};},[invoiceId]);
- async function run(action:()=>Promise<unknown>){if(inflight.current)return;inflight.current=true;setBusy(true);onBusy(true);setError('');setNotice('');try{await action();setNotice('Đã ghi nhận thao tác.');try{await refresh();onChanged();}catch{setReady(false);setNotice('Đã ghi nhận nhưng chưa tải được dữ liệu mới. Không thu lại tiền; bấm tải lại.');}}catch(e){setError(message(e));}finally{inflight.current=false;setBusy(false);onBusy(false);}}
+  void refresh().catch(e=>setError(message(e)));const timer=setInterval(()=>{setNow(Date.now());if(inflight.current)return;void refresh().catch(()=>setReady(false));},3000);return()=>{active.current=false;refreshSequence.current++;clearInterval(timer);};},[invoiceId]);
+ async function run(action:()=>Promise<unknown>){
+  if(inflight.current)return;
+  inflight.current=true;refreshSequence.current++;setBusy(true);setReady(false);onBusy(true);setError('');setNotice('');
+  let succeeded=false;
+  try{await action();succeeded=true;}
+  catch(e){if(active.current)setError(message(e));}
+  // Even after a timeout, read the authoritative result before enabling another mutation.
+  try{await refresh();if(active.current){if(succeeded)setNotice('Đã ghi nhận thao tác.');onChanged();}}
+  catch{if(active.current){setReady(false);setNotice('Chưa tải được kết quả mới. Tạm khóa thao tác; bấm Tải lại trước khi tiếp tục.');}}
+  finally{inflight.current=false;if(active.current)setBusy(false);onBusy(false);}
+ }
+ async function verifyEvidence(entryId:number,discard:boolean){
+  if(inflight.current||!ready||blocked)return;
+  if(!confirm(discard?'Loại minh chứng chưa xác minh này?':'Đã kiểm tra tiền vào tài khoản quán?'))return;
+  await run(()=>apiClient.post(`/api/pos/invoices/${invoiceId}/collection/${entryId}/verify`,{bankVerified:!discard,discard}));
+ }
+
  const current=history.find(x=>x.txnRef===selected)??history[0];
  const expired=current?.expiresAt?Date.parse(current.expiresAt)<=now:false;
  const replaceNeeded=expired || (!!current && !!summary && current.amount!==summary.remaining);
@@ -35,11 +49,11 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy}
  const needsReview=!!summary?.cases.some(c=>c.status==='REVIEW');
  const disabled=busy||!ready||blocked||needsReview;
  return <section className="collection-workspace" aria-label="Thanh toán và đối soát">
-  <header><h3>Thanh toán hóa đơn</h3><button disabled={busy} onClick={()=>void run(refresh)}>Tải lại</button></header>
+  <header><h3>{reviewMode ? 'Chi tiết ghi nhận hóa đơn' : 'Thanh toán hóa đơn'}</h3><button disabled={busy} onClick={()=>void run(refresh)}>Tải lại</button></header>
   {error&&<p role="alert" className="collection-error">{error}</p>}{notice&&<p role="status">{notice}</p>}{!ready&&<p>Chưa tải đủ dữ liệu thanh toán. Tạm khóa thao tác thu tiền.</p>}
   {summary&&<><div className="collection-totals"><span>Tổng: <b>{money(summary.total)}</b></span><span>Đã nhận: <b>{money(summary.received)}</b></span><span>Còn thu: <b>{money(summary.remaining)}</b></span>{summary.excess>0&&<span>Cần đối chiếu / hoàn: <b>{money(summary.excess)}</b></span>}</div>
   {needsReview&&<p className="collection-warning">Có khoản VNPay cần ghép chứng từ. Admin đối chiếu hồ sơ trước khi thu thêm tiền.</p>}
-  {open&&<><p className="collection-method-hint">Chọn phương thức thanh toán. Chỉ mở phần minh chứng khi cần ghi nhận chuyển khoản hoặc xử lý giao dịch chưa có xác nhận.</p>
+  {!reviewMode&&open&&<><p className="collection-method-hint">Chọn phương thức thanh toán. Chỉ mở phần minh chứng khi cần ghi nhận chuyển khoản hoặc xử lý giao dịch chưa có xác nhận.</p>
    <div className="collection-methods" role="group" aria-label="Phương thức thanh toán">
    <button className="collection-cash-button" disabled={disabled||!!pending||summary.remaining<=0} aria-expanded={showReceipt&&source==='CASH'} aria-controls="collection-receipt-form" onClick={()=>openReceipt('CASH')}>Thanh toán tiền mặt</button>
    <button disabled={disabled||!!pending||summary.remaining<=0} onClick={()=>void run(async()=>{const r=current&&replaceNeeded?await apiClient.post<PaymentResponse>(`/api/pos/invoices/${invoiceId}/payments/replace`,{previousRef:current.txnRef}):{data:await posApi.createPayment(invoiceId,'VNPAY')};setSelected(r.data.txnRef);})}>{current&&replaceNeeded?'Tạo QR thay thế':'Thanh toán VNPay / mở QR'}</button>
@@ -48,13 +62,12 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy}
   </>}
   {!!history.length&&<div className="collection-attempts"><label>Giao dịch QR <select value={current?.txnRef??''} onChange={e=>setSelected(e.target.value)}>{history.map(h=><option key={h.txnRef} value={h.txnRef}>{h.txnRef} · {label(h.status)}</option>)}</select></label>
    {current&&<><p>{money(current.amount)} · {label(current.status)}{expired?' · Đã hết hạn':''}</p>
-   {open&&current.status==='PENDING'&&!expired&&current.payUrl&&<><QRCodeSVG value={current.payUrl} size={180}/><p><a href={current.payUrl} target="_blank" rel="noreferrer">Mở trang VNPay</a></p><p>Còn {Math.max(0,Math.ceil((Date.parse(current.expiresAt??'')-now)/1000))} giây</p></>}
-   <button disabled={busy} onClick={()=>void run(async()=>{await posApi.reconcilePayment(current.txnRef);})}>Kiểm tra với VNPay</button>
+   {!reviewMode&&open&&current.status==='PENDING'&&!expired&&current.payUrl&&<><QRCodeSVG value={current.payUrl} size={180}/><p><a href={current.payUrl} target="_blank" rel="noreferrer">Mở trang VNPay</a></p><p>Còn {Math.max(0,Math.ceil((Date.parse(current.expiresAt??'')-now)/1000))} giây</p></>}
    {open&&current.amount!==summary.remaining&&<p className="collection-warning">Số còn thu đã thay đổi. Tạo QR thay thế để thu đúng số dư.</p>}
-   <p>Mã cũ có thể báo tiền về muộn. Hóa đơn đã thu đủ sẽ không đóng hoặc tính doanh thu lần hai.</p></>}
+   </>}
   </div>}
-  {pending&&<div role="alert" className="collection-warning"><p>Có yêu cầu chưa xác định kết quả: {label(pending.source)}, {money(pending.amount)}. Yêu cầu được giữ nguyên để gửi lại an toàn.</p><button disabled={busy||!ready} onClick={()=>void run(()=>submit(pending))}>Kiểm tra / gửi lại yêu cầu cũ</button></div>}
-  {open&&!pending&&showReceipt&&<form id="collection-receipt-form" onSubmit={e=>{e.preventDefault();const payload:ReceiveCollection={requestKey:key(),source,amount:Number(amount),reference:source==='CASH'?'':reference,txnRef:source==='CASH'?'':txnRef,providerTxnNo:source==='CASH'?'':providerNo,note:source==='CASH'?'Thanh toán tiền mặt tại quầy':note,bankVerified:source==='CASH'?false:bankVerified,confirmed:source==='CASH'?true:confirmed};void run(()=>submit(payload));}}>
+  {!reviewMode&&pending&&<div role="alert" className="collection-warning"><p>Có yêu cầu chưa xác định kết quả: {label(pending.source)}, {money(pending.amount)}. Yêu cầu được giữ nguyên để gửi lại an toàn.</p><button disabled={busy||!ready} onClick={()=>void run(()=>submit(pending))}>Kiểm tra / gửi lại yêu cầu cũ</button></div>}
+  {!reviewMode&&open&&!pending&&showReceipt&&<form id="collection-receipt-form" onSubmit={e=>{e.preventDefault();const payload:ReceiveCollection={requestKey:key(),source,amount:Number(amount),reference:source==='CASH'?'':reference,txnRef:source==='CASH'?'':txnRef,providerTxnNo:source==='CASH'?'':providerNo,note:source==='CASH'?'Thanh toán tiền mặt tại quầy':note,bankVerified:source==='CASH'?false:bankVerified,confirmed:source==='CASH'?true:confirmed};void run(()=>submit(payload));}}>
    <div className="collection-form-heading"><h4>{source==='CASH'?'Thanh toán tiền mặt':'Ghi nhận tiền / minh chứng'}</h4><button type="button" disabled={busy} onClick={()=>setShowReceipt(false)}>Thu gọn</button></div>{source!=='CASH'&&<label>Nguồn <select value={source} onChange={e=>{setSource(e.target.value);setBankVerified(false);setConfirmed(false);}}><option value="BANK">Chuyển khoản trực tiếp vào quán</option><option value="VNPAY">Minh chứng của giao dịch VNPay</option></select></label>}
    {source==='CASH'&&<p className="collection-cash-due">Còn phải thu: <strong>{money(summary.remaining)}</strong></p>}
    <label>{source==='CASH'?'Tiền khách đưa':'Số tiền trong giao dịch'}<input required type="number" min="0.01" step="0.01" value={amount} onChange={e=>setAmount(e.target.value)}/></label>
@@ -68,9 +81,7 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy}
    {source==='CASH'&&Number(amount)>0&&Number(amount)<summary.remaining&&<p>Khách đang trả một phần. Sau khi thu còn thiếu {money(summary.remaining-Number(amount))}; hóa đơn chưa hoàn tất.</p>}
    <button className="pay-btn" disabled={disabled||(source!=='CASH'&&!confirmed)}>{source==='CASH'?'Xác nhận thu tiền mặt':bankVerified?'Xác nhận đã nhận chuyển khoản':'Lưu minh chứng — chưa thu tiền'}</button>
   </form>}
-  <h4>Lịch sử ghi nhận</h4>{summary.entries.length===0?<p>Chưa có khoản ghi nhận.</p>:<ul>{summary.entries.map(e=><li key={e.id}><b>{label(e.source)} · {money(e.amount)}</b> · {label(e.status)}{e.providerConfirmed?' · VNPay đã xác minh':''}<p>{e.source==='CASH'?'Mã ghi nhận #'+e.id:e.reference} {e.providerTxnNo} · {e.note}</p><small>Người ghi: {e.createdBy??'Hệ thống'} · Người xác nhận: {e.verifiedBy??'Hệ thống / chưa xác nhận'}</small>{e.source==='CASH'&&<p>Khách đưa {money(e.tender??0)}, thối {money(e.changeDue??0)}</p>}{e.status==='EVIDENCE'&&<div><button disabled={busy} onClick={()=>{if(confirm('Đã kiểm tra tiền vào tài khoản quán?'))void run(()=>apiClient.post(`/api/pos/invoices/${invoiceId}/collection/${e.id}/verify`,{bankVerified:true,discard:false}));}}>Xác nhận tiền đã vào quán</button><button disabled={busy} onClick={()=>{if(confirm('Loại minh chứng chưa xác minh này?'))void run(()=>apiClient.post(`/api/pos/invoices/${invoiceId}/collection/${e.id}/verify`,{bankVerified:false,discard:true}));}}>Loại minh chứng</button></div>}</li>)}</ul>}
+  <h4>Lịch sử ghi nhận</h4>{summary.entries.length===0?<p>Chưa có khoản ghi nhận.</p>:<ul>{summary.entries.map(e=><li key={e.id}><b>{label(e.source)} · {money(e.amount)}</b> · {label(e.status)}{e.providerConfirmed?' · VNPay đã xác minh':''}<p>{e.source==='CASH'?'Mã ghi nhận #'+e.id:e.reference} {e.providerTxnNo} · {e.note}</p><small>Người ghi: {e.createdBy??'Hệ thống'} · Người xác nhận: {e.verifiedBy??'Hệ thống / chưa xác nhận'}</small>{e.source==='CASH'&&<p>Khách đưa {money(e.tender??0)}, thối {money(e.changeDue??0)}</p>}{reviewMode&&e.status==='EVIDENCE'&&<div><button disabled={busy||!ready||blocked} onClick={()=>void verifyEvidence(e.id,false)}>Xác nhận tiền đã vào quán</button><button disabled={busy||!ready||blocked} onClick={()=>void verifyEvidence(e.id,true)}>Loại minh chứng</button></div>}</li>)}</ul>}
   </>}
-  <button disabled={busy} onClick={()=>void run(async()=>{setCasePage(0);setCases((await apiClient.get<CollectionCase[]>('/api/pos/collection-cases?page=0')).data);setShowCases(true);})}>Hồ sơ cần đối chiếu / hoàn toàn quán</button>
-  {showCases&&<div><h4>Hồ sơ chưa hoàn tất — trang {casePage+1}</h4><button disabled={busy||casePage===0} onClick={()=>void run(async()=>{const next=casePage-1;setCases((await apiClient.get<CollectionCase[]>(`/api/pos/collection-cases?page=${next}`)).data);setCasePage(next);})}>Trang trước</button><button disabled={busy||cases.length<50} onClick={()=>void run(async()=>{const next=casePage+1;setCases((await apiClient.get<CollectionCase[]>(`/api/pos/collection-cases?page=${next}`)).data);setCasePage(next);})}>Trang sau</button>{cases.map(c=><div key={c.id} className="collection-case"><b>Hóa đơn #{c.invoiceId} · {label(c.status)} · {money(c.amount)}</b><p>{c.reason}</p>{admin&&<>{c.status==='REVIEW'&&<><button disabled={busy} onClick={()=>{const reference=prompt('Mã giao dịch ngân hàng/VNPay đã đối chiếu:');const note=reference?prompt('Giải thích vì sao là cùng khoản tiền (ít nhất 5 ký tự):'):null;if(reference&&note&&confirm('Đã xác minh đây là cùng khoản tiền, không thu trùng?'))void run(async()=>{await apiClient.post(`/api/pos/collection-cases/${c.id}/match`,{reference,note,confirmed:true});setCases((await apiClient.get<CollectionCase[]>(`/api/pos/collection-cases?page=${casePage}`)).data);});}}>Đã đối chiếu: cùng khoản tiền</button><button disabled={busy} onClick={()=>{const reference=prompt('Mã chứng từ khoản tiền nhận thêm:');const note=reference?prompt('Nội dung đối chiếu (ít nhất 5 ký tự):'):null;if(reference&&note&&confirm('Xác nhận có khoản tiền thứ hai thực tế, ngoài khoản đã ghi nhận?'))void run(async()=>{await apiClient.post(`/api/pos/collection-cases/${c.id}/additional`,{reference,note,confirmed:true});setCases((await apiClient.get<CollectionCase[]>(`/api/pos/collection-cases?page=${casePage}`)).data);});}}>Đã đối chiếu: khoản tiền khác</button></>}<button disabled={busy||c.status!=='REQUIRED'} onClick={()=>void run(async()=>{await apiClient.post(`/api/pos/collection-cases/${c.id}/start`,{});setCases((await apiClient.get<CollectionCase[]>(`/api/pos/collection-cases?page=${casePage}`)).data);})}>Bắt đầu hoàn</button><button disabled={busy||c.status!=='PROCESSING'} onClick={()=>{const reference=prompt('Mã chứng từ đã thực tế hoàn tiền:');const note=reference?prompt('Ghi chú hoàn tiền (tối thiểu 5 ký tự):'):null;if(reference&&note&&confirm('Xác nhận đã thực tế trả đủ tiền cho khách?'))void run(async()=>{await apiClient.post(`/api/pos/collection-cases/${c.id}/complete`,{reference,note,confirmed:true});setCases((await apiClient.get<CollectionCase[]>(`/api/pos/collection-cases?page=${casePage}`)).data);});}}>Ghi nhận đã hoàn</button></>}{!admin&&<p>Admin xử lý xác nhận hoàn tiền.</p>}</div>)}</div>}
  </section>;
 }

@@ -6,4 +6,7 @@ public interface CollectionEntryRepository extends JpaRepository<CollectionEntry
  Optional<CollectionEntry> findByRequestKey(String key);
  Optional<CollectionEntry> findBySourceKey(String key);
  List<CollectionEntry> findByInvoiceIdOrderByIdAsc(Long invoiceId);
+ @org.springframework.data.jpa.repository.Query("select e from CollectionEntry e join fetch e.invoice i where e.status='EVIDENCE' order by e.id desc")
+ List<CollectionEntry> pendingEvidence(org.springframework.data.domain.Pageable page);
 }
+
