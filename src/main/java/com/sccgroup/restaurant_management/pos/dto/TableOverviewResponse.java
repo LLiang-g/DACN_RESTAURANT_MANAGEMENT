@@ -8,5 +8,8 @@ public record TableOverviewResponse(
         String floor,
         String status,
         Long invoiceId,
-        LocalDateTime openedAt
+        LocalDateTime openedAt,
+        String invoiceStatus,
+        LocalDateTime paidAt,
+        Long paidElapsedSeconds
 ) {}

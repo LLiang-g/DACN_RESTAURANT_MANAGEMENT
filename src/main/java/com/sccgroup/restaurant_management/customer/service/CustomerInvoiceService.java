@@ -80,15 +80,17 @@ public class CustomerInvoiceService {
 
     @Transactional(readOnly = true)
     public InvoiceViewResponse getInvoice(Long tableId) {
-        if (!tableRepository.existsById(tableId)) {
-            throw new ResourceNotFoundException("Không tìm thấy bàn với ID " + tableId);
-        }
+        var table = tableRepository.findById(tableId)
+                .orElseThrow(() -> new ResourceNotFoundException("Table not found: " + tableId));
         boolean callPending = callStaffRequestRepository
                 .findFirstByTableIdAndStatusOrderByCreatedAtDesc(tableId, CallStaffStatus.PENDING).isPresent();
 
-        Optional<Invoice> found = invoiceRepository
-                .findFirstByTableIdAndStatusOrderByOpenedAtDesc(tableId, InvoiceStatus.OPEN);
-        if (found.isEmpty()) {
+        // AVAILABLE ends visibility; never fall back to a historical paid invoice.
+        Optional<Invoice> found = table.getStatus() == com.sccgroup.restaurant_management.domain.entity.floor.TableStatus.SERVING
+                ? invoiceRepository.findFirstByTableIdAndTableStatusOrderByIdDesc(tableId, com.sccgroup.restaurant_management.domain.entity.floor.TableStatus.SERVING)
+                : Optional.empty();
+        if (found.isEmpty() || (found.get().getStatus() != InvoiceStatus.OPEN
+                && found.get().getStatus() != InvoiceStatus.PAID)) {
             return new InvoiceViewResponse(null, null, BigDecimal.ZERO, callPending, List.of());
         }
         Invoice invoice = found.get();
@@ -115,7 +117,8 @@ public class CustomerInvoiceService {
 
         Map<Long, List<InvoiceViewResponse.ItemDto>> itemsByOrder = new LinkedHashMap<>();
         Map<Long, java.time.LocalDateTime> orderTimes = new HashMap<>();
-        BigDecimal total = InvoiceTotalCalculator.previewTotal(items, combos);
+        BigDecimal total = invoice.getStatus() == InvoiceStatus.PAID && invoice.getCollectionTotal() != null
+                ? invoice.getCollectionTotal() : InvoiceTotalCalculator.previewTotal(items, combos);
         for (OrderItem orderItem : items) {
             Long orderId = orderItem.getOrder().getId();
             orderTimes.put(orderId, orderItem.getOrder().getCreatedAt());
@@ -127,7 +130,7 @@ public class CustomerInvoiceService {
                     remainingCookingSeconds(orderItem),
                     orderItem.getOrderCombo() == null ? null : orderItem.getOrderCombo().getId(),
                     optionNames.getOrDefault(orderItem.getId(), List.of()),
-                    CANCELLABLE.contains(orderItem.getStatus())));
+                    invoice.getStatus() == InvoiceStatus.OPEN && CANCELLABLE.contains(orderItem.getStatus())));
         }
 
         Map<Long, List<InvoiceViewResponse.ComboDto>> combosByOrder = new HashMap<>();
@@ -146,7 +149,8 @@ public class CustomerInvoiceService {
         itemsByOrder.forEach((orderId, list) -> orders.add(new InvoiceViewResponse.OrderDto(
                 orderId, orderTimes.get(orderId), list, combosByOrder.getOrDefault(orderId, List.of()))));
 
-        return new InvoiceViewResponse(invoice.getId(), invoice.getOpenedAt(), total, callPending, orders);
+        return new InvoiceViewResponse(invoice.getId(), invoice.getOpenedAt(), total, callPending, orders,
+                invoice.getStatus().name(), invoice.getPaidAt());
     }
 
     /**

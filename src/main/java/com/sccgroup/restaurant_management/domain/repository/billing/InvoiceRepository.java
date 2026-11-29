@@ -13,7 +13,12 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
+public interface InvoiceRepository extends JpaRepository<Invoice, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Invoice> {
+    @Override
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "table")
+    org.springframework.data.domain.Page<Invoice> findAll(org.springframework.data.jpa.domain.Specification<Invoice> spec, org.springframework.data.domain.Pageable pageable);
+
+    Optional<Invoice> findFirstByTableIdAndTableStatusOrderByIdDesc(Long tableId, com.sccgroup.restaurant_management.domain.entity.floor.TableStatus status);
     @Query("select i.table.id from Invoice i where i.id = :id")
     Optional<Long> findTableIdById(@Param("id") Long id);
 

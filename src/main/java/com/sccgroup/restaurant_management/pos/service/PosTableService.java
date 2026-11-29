@@ -66,7 +66,12 @@ public class PosTableService {
                             table.getFloor(),
                             table.getStatus().name(),
                             invoice != null ? invoice.getId() : null,
-                            invoice != null ? invoice.getOpenedAt() : null
+                            invoice != null ? invoice.getOpenedAt() : null,
+                            invoice != null ? invoice.getStatus().name() : null,
+                            invoice != null ? invoice.getPaidAt() : null,
+                            invoice != null && invoice.getStatus() == InvoiceStatus.PAID && invoice.getPaidAt() != null
+                                    ? Math.max(0L, java.time.Duration.between(invoice.getPaidAt(), java.time.LocalDateTime.now()).getSeconds())
+                                    : null
                     );
                 })
                 .toList();
@@ -89,6 +94,10 @@ public class PosTableService {
 
         realtimeEventPublisher.publishAfterCommit(
                 "/topic/pos",
+                new TableStatusEvent(table.getId(), TableStatus.AVAILABLE.name())
+        );
+        realtimeEventPublisher.publishAfterCommit(
+                "/topic/table/" + table.getId(),
                 new TableStatusEvent(table.getId(), TableStatus.AVAILABLE.name())
         );
     }

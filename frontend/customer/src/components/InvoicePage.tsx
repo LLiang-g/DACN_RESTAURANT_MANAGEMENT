@@ -37,16 +37,19 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
   // Nhận tín hiệu realtime của bàn (/topic/table/{id}) rồi tải lại; kèm tải định kỳ dự phòng
   useEffect(() => {
     let alive = true
-    const load = () =>
-      getInvoice(tableId)
+    let sequence = 0
+    const load = () => {
+      const request = ++sequence
+      return getInvoice(tableId)
         .then((loadedInvoice) => {
-          if (!alive) return
+          if (!alive || request !== sequence) return
           setError(null)
           setInvoice(loadedInvoice)
           setLoadedAt(Date.now())
           setNow(Date.now())
         })
-        .catch((loadError: Error) => alive && setError(loadError.message))
+        .catch((loadError: Error) => alive && request === sequence && setError(loadError.message))
+    }
     load()
     const timer = setInterval(load, POLL_INTERVAL_MS)
     const tick = setInterval(() => setNow(Date.now()), COUNTDOWN_TICK_MS)
@@ -60,6 +63,7 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
   }, [tableId])
 
   async function cancel(item: InvoiceItem) {
+    if (invoice?.status === "PAID") return
     const confirmMessage = item.comboOrderId
       ? `Món "${item.foodName}" thuộc combo, hủy sẽ hủy cả combo này. Tiếp tục?`
       : `Hủy món "${item.foodName}"?`
@@ -77,6 +81,7 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
   }
 
   async function cancelWholeOrder(orderId: number) {
+    if (invoice?.status === "PAID") return
     if (!window.confirm(`Hủy cả đơn #${orderId}?`)) return
     setBusyId(-orderId)
     setError(null)
@@ -97,11 +102,13 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
       {!invoice && !error && <p className="customer-muted">Đang tải...</p>}
       {invoice && invoice.orders.length === 0 && <div className="customer-empty"><span aria-hidden="true">≡</span><h3>Bàn chưa có đơn gọi món</h3><p>Quay lại Thực đơn để bắt đầu lựa chọn món yêu thích.</p></div>}
 
+      {invoice?.status === "PAID" && <div className="customer-paid-notice" role="status"><strong>Đã thanh toán</strong><p>Bạn vẫn có thể xem các món đã gọi trong khi còn ở bàn. Hóa đơn này không thể thay đổi.</p></div>}
+
       {invoice?.orders.slice().sort((a, b) => b.orderId - a.orderId).map((invoiceOrder) => (
         <div key={invoiceOrder.orderId} className="customer-order">
           <div className="customer-order-head">
             <span>Đơn #{invoiceOrder.orderId} · {new Date(invoiceOrder.createdAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
-            {invoiceOrder.items.some((orderItem) => orderItem.cancellable) && invoiceOrder.items.every((orderItem) => orderItem.cancellable || orderItem.status === "REJECTED" || orderItem.status === "RETURNED") && (
+            {invoice?.status !== "PAID" && invoiceOrder.items.some((orderItem) => orderItem.cancellable) && invoiceOrder.items.every((orderItem) => orderItem.cancellable || orderItem.status === "REJECTED" || orderItem.status === "RETURNED") && (
               <button className="customer-danger" disabled={busyId === -invoiceOrder.orderId} onClick={() => cancelWholeOrder(invoiceOrder.orderId)}>Hủy cả đơn</button>
             )}
           </div>
@@ -117,7 +124,7 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
               </div>
               <div className="customer-right">
                 {!invoiceItem.comboOrderId && <div>{formatVnd(invoiceItem.unitPrice * invoiceItem.quantity)}</div>}
-                {invoiceItem.cancellable && (
+                {invoice?.status !== "PAID" && invoiceItem.cancellable && (
                   <button className="customer-danger" disabled={busyId === invoiceItem.id} onClick={() => cancel(invoiceItem)}>Hủy</button>
                 )}
               </div>
@@ -134,8 +141,8 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
 
       {invoice && invoice.orders.length > 0 && (
         <div className="customer-invoice-total">
-          <b>Tạm tính: {formatVnd(invoice.totalAmount)}</b>
-          <span className="customer-muted">Thanh toán tại quầy</span>
+          <b>{invoice.status === "PAID" ? "Tổng đã thanh toán" : "Tạm tính"}: {formatVnd(invoice.totalAmount)}</b>
+          <span className="customer-muted">{invoice.status === "PAID" ? "Đã thanh toán · Chỉ xem" : "Thanh toán tại quầy"}</span>
         </div>
       )}
     </section>

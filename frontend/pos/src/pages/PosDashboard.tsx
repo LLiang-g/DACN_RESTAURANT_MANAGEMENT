@@ -8,18 +8,20 @@ import CallStaffPanel from '../components/CallStaffPanel';
 import InvoiceDetailModal from '../components/InvoiceDetailModal';
 import './PosDashboard.css';
 import CollectionCaseBrowser from '../components/CollectionCaseBrowser';
+import InvoiceHistoryPanel from '../components/InvoiceHistoryPanel';
 
-type Tab = 'tables' | 'pending' | 'callStaff';
+type Tab = 'tables' | 'pending' | 'callStaff' | 'invoices' | 'collections';
 interface Props { onLogout: () => void; }
 const tabs: { key: Tab; label: string; icon: string; description: string }[] = [
   { key: 'tables', label: 'Sơ đồ bàn', icon: '▦', description: 'Theo dõi không gian, mở hóa đơn và phục vụ khách.' },
   { key: 'pending', label: 'Duyệt đơn', icon: '≡', description: 'Kiểm tra món mới và chuyển yêu cầu xuống bếp.' },
   { key: 'callStaff', label: 'Gọi nhân viên', icon: '◉', description: 'Tiếp nhận và xử lý yêu cầu hỗ trợ từ các bàn.' },
+  { key: 'invoices', label: 'Hóa đơn', icon: '▤', description: 'Tra cứu hóa đơn theo bàn, ngày và trạng thái; xem chi tiết và in lại.' },
+  { key: 'collections', label: 'Đối chiếu & hoàn tiền', icon: '⇄', description: 'Xem minh chứng, đối chiếu và ghi nhận hoàn tiền toàn quán.' },
 ];
 
 export default function PosDashboard({ onLogout }: Props) {
   const username = localStorage.getItem('username') ?? 'Lễ tân';
-  const [showCases,setShowCases]=useState(false);
   const [tab, setTab] = useState<Tab>('tables');
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [tables, setTables] = useState<TableOverview[]>([]);
@@ -96,24 +98,23 @@ export default function PosDashboard({ onLogout }: Props) {
       <main className="pos-main">
         <header className="pos-topbar"><span>Quầy lễ tân <span className="pos-topbar-divider">/</span> <strong>{currentTab.label}</strong></span>
           <span className={`pos-connection ${connected ? 'is-connected' : ''}`}><i aria-hidden="true" />{connected ? 'Kết nối trực tiếp' : 'Đang kết nối lại'}</span>
-          <button onClick={()=>setShowCases(true)}>Đối chiếu / hoàn tiền</button>
         </header>
         <div className="pos-content">
           <div className="pos-page-heading"><div><p className="pos-eyebrow">SẴN SÀNG CHO MỘT LƯỢT PHỤC VỤ MỚI</p><h1>{currentTab.label}</h1><p>{currentTab.description}</p></div>
             <button className="pos-refresh" onClick={() => void refresh()} disabled={loading}><span aria-hidden="true">↻</span>{loading ? 'Đang cập nhật' : 'Làm mới dữ liệu'}</button>
           </div>
 
-          <section className="pos-stats" aria-label="Tổng quan vận hành">
+          {tab !== 'collections' && tab !== 'invoices' && <section className="pos-stats" aria-label="Tổng quan vận hành">
             <button onClick={() => setTab('tables')} className="pos-stat"><span className="pos-stat-label">Đang phục vụ <span className="pos-stat-symbol">↗</span></span><strong>{stat(servingCount)}<small>/ {hasLoaded ? tables.length : '—'} bàn</small></strong><span className="pos-stat-caption">Khách đang tại bàn</span></button>
             <button onClick={() => setTab('tables')} className="pos-stat"><span className="pos-stat-label">Bàn sẵn sàng <span className="pos-stat-dot" /></span><strong>{stat(availableCount)}<small>bàn</small></strong><span className="pos-stat-caption">Có thể đón khách mới</span></button>
             <button onClick={() => setTab('pending')} className={`pos-stat ${pendingCount ? 'needs-attention' : ''}`}><span className="pos-stat-label">Món chờ duyệt <span className="pos-stat-symbol">≡</span></span><strong>{stat(pendingCount)}<small>món</small></strong><span className="pos-stat-caption">{pendingOrders.length} đơn cần kiểm tra</span></button>
             <button onClick={() => setTab('callStaff')} className={`pos-stat ${callStaffRequests.length ? 'needs-attention' : ''}`}><span className="pos-stat-label">Yêu cầu hỗ trợ <span className="pos-stat-symbol">◉</span></span><strong>{stat(callStaffRequests.length)}<small>yêu cầu</small></strong><span className="pos-stat-caption">Từ các bàn đang phục vụ</span></button>
-          </section>
+          </section>}
           {loadError && <div className="pos-data-error" role="alert">{loadError}<button onClick={() => void refresh()} disabled={loading}>Thử lại</button></div>}
 
           <div className={`pos-workspace ${tab !== 'tables' ? 'single-column' : ''}`}>
             <section className="pos-surface" aria-busy={loading}>
-              {!hasLoaded ? <div className="pos-skeleton" aria-label="Đang tải dữ liệu"><div /><div /><div /><div /><div /><div /></div> : <>
+              {tab === 'collections' ? <CollectionCaseBrowser refreshVersion={invoiceRefreshVersion} /> : tab === 'invoices' ? <InvoiceHistoryPanel tables={tables} refreshVersion={invoiceRefreshVersion} /> : !hasLoaded ? <div className="pos-skeleton" aria-label="Đang tải dữ liệu"><div /><div /><div /><div /><div /><div /></div> : <>
                 {tab === 'tables' && <TableOverviewPanel tables={tables} onSelectInvoice={setSelectedInvoiceId} />}
                 {tab === 'pending' && <><div className="pos-section-heading"><div><h2>Đơn mới cần kiểm tra</h2><p>Duyệt từng món để chuyển xuống đúng khu bếp.</p></div><span className="pos-soft-badge">{pendingOrders.length} đơn</span></div><PendingOrdersPanel orders={pendingOrders} onActionDone={refresh} /></>}
                 {tab === 'callStaff' && <><div className="pos-section-heading"><div><h2>Khách cần hỗ trợ</h2><p>Xác nhận sau khi nhân viên đã tiếp nhận yêu cầu.</p></div><span className="pos-soft-badge">{callStaffRequests.length} yêu cầu</span></div><CallStaffPanel requests={callStaffRequests} onActionDone={refresh} /></>}
@@ -134,7 +135,6 @@ export default function PosDashboard({ onLogout }: Props) {
         </div>
       </main>
       {toast && <button className="call-staff-toast" role="status" onClick={() => { setToast(null); setTab('callStaff'); }}>Bàn {tables.find(table => table.tableId === toast.tableId)?.tableNumber ?? toast.tableId} vừa gọi nhân viên <span>Tiếp nhận →</span></button>}
-      {showCases && <CollectionCaseBrowser onClose={()=>setShowCases(false)}/>}
       {selectedInvoiceId !== null && <InvoiceDetailModal invoiceId={selectedInvoiceId} refreshVersion={invoiceRefreshVersion} onClose={() => setSelectedInvoiceId(null)} onChanged={refresh} />}
     </div>
   );

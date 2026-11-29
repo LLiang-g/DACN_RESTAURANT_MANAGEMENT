@@ -103,6 +103,8 @@ public class CollectionService {
  @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED) public Summary verify(Long invoiceId,Long entryId,boolean bankVerified,boolean discard,AppUserPrincipal actor){
   staff(actor);Invoice i=lock(invoiceId);CollectionEntry e=entries.findById(entryId).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy khoản ghi nhận"));
   if(!e.getInvoice().getId().equals(invoiceId))throw new ResourceNotFoundException("Khoản ghi nhận không thuộc hóa đơn");
+  if(discard&&"VOID".equals(e.getStatus()))return summary(invoiceId);
+  if(!discard&&bankVerified&&"VERIFIED".equals(e.getStatus()))return summary(invoiceId);
   if(discard){if(!"EVIDENCE".equals(e.getStatus())&&!"VOID".equals(e.getStatus()))throw new ConflictException("CANNOT_VOID_RECEIVED_MONEY","Khoản đã thu phải xử lý hoàn tiền, không xóa");e.voidEvidence();}
   else {if(!bankVerified)throw new BusinessException("BANK_VERIFICATION_REQUIRED","Phải đối chiếu tiền vào tài khoản quán");if("VOID".equals(e.getStatus()))throw new ConflictException("EVIDENCE_VOID","Minh chứng đã loại");if("EVIDENCE".equals(e.getStatus())){BigDecimal before=received(invoiceId);e.verify(actor.getAccountId());apply(i,e,before);}}
   audit(i,actor,discard?"EVIDENCE_VOID":"EVIDENCE_VERIFIED","Entry #"+entryId);changed(i);return summary(invoiceId);
@@ -125,6 +127,22 @@ public class CollectionService {
    var legacy=entries.saveAndFlush(new CollectionEntry(i,"LEGACY:"+i.getId(),"LEGACY",total(i),null,null,i.getBankTransactionRef(),null,"Số tiền hóa đơn đã đóng trước nâng cấp",null,true));before=total(i);
   }
   var e=entries.saveAndFlush(new CollectionEntry(i,key,"VNPAY",tx.getAmount(),null,null,tx.getTxnRef(),no,"Tiền về được VNPay xác minh",null,true));e.confirmProvider(no);apply(i,e,before);audit(i,null,"COLLECTION_PROVIDER_RECEIVED",key);changed(i);
+ }
+ public record EvidenceView(Long invoiceId, EntryView entry){}
+ @Transactional(readOnly=true) public List<EvidenceView> pendingEvidence(AppUserPrincipal actor,int page){
+  staff(actor);checkListPage(page);
+  return entries.pendingEvidence(org.springframework.data.domain.PageRequest.of(page,50)).stream().map(e->new EvidenceView(e.getInvoice().getId(),view(e))).toList();
+ }
+ private void checkListPage(int page){if(page<0||page>100000)throw new BusinessException("INVALID_PAGE","Invalid page");}
+ @Transactional(readOnly=true) public List<CaseView> caseList(AppUserPrincipal actor,int page,String scope){
+  staff(actor);checkListPage(page);
+  List<String> statuses=switch(scope){
+   case "review" -> List.of("REVIEW");
+   case "refund" -> List.of("REQUIRED","PROCESSING");
+   case "closed" -> List.of("RESOLVED","COMPLETED");
+   default -> throw new BusinessException("INVALID_SCOPE","Invalid case scope");
+  };
+  return cases.byStatuses(statuses,org.springframework.data.domain.PageRequest.of(page,50)).stream().map(this::view).toList();
  }
  @Transactional(readOnly=true) public List<CaseView> openCases(AppUserPrincipal actor,int page){staff(actor);if(page<0||page>100000)throw new BusinessException("INVALID_PAGE","Trang không hợp lệ");return cases.openCases(org.springframework.data.domain.PageRequest.of(page,50)).stream().map(this::view).toList();}
  @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED) public CaseView caseAction(Long id,String action,CaseAction r,AppUserPrincipal actor){

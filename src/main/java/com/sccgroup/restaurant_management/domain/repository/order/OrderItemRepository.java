@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
+    @Query("select oi from OrderItem oi join fetch oi.food join fetch oi.order o left join fetch oi.orderCombo where o.invoice.id in :invoiceIds")
+    List<OrderItem> findForInvoiceHistory(@Param("invoiceIds") java.util.Collection<Long> invoiceIds);
+
 
     // Scalar lookups must precede invoice/item entity loading in mutation paths.
     @Query("select oi.order.invoice.id from OrderItem oi where oi.id = :id")
