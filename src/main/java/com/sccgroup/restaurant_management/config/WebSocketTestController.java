@@ -1,9 +1,11 @@
 package com.sccgroup.restaurant_management.config;
 
+import org.springframework.context.annotation.Profile;
 import com.sccgroup.restaurant_management.common.exception.ResourceNotFoundException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.bind.annotation.*;
 
+@Profile("e2e | api-test")
 @RestController
 public class WebSocketTestController {
 

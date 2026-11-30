@@ -1,5 +1,6 @@
 package com.sccgroup.restaurant_management.domain.controller;
 
+import org.springframework.context.annotation.Profile;
 import com.sccgroup.restaurant_management.common.exception.ResourceNotFoundException;
 import com.sccgroup.restaurant_management.domain.entity.billing.Invoice;
 import com.sccgroup.restaurant_management.domain.entity.floor.RestaurantTable;
@@ -10,6 +11,7 @@ import java.time.LocalDateTime;
 
 record InvoiceDto(Long id, Long tableId, String status, LocalDateTime openedAt) {}
 
+@Profile("e2e | api-test")
 @RestController
 @RequestMapping("/api/test")
 public class InvoiceTestController {

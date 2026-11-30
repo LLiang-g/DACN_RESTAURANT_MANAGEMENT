@@ -22,6 +22,8 @@ import com.sccgroup.restaurant_management.domain.repository.menu.OptionRepositor
 import com.sccgroup.restaurant_management.domain.repository.account.KitchenAccountRepository;
 import com.sccgroup.restaurant_management.kds.repository.KitchenStationRepository;
 import com.sccgroup.restaurant_management.domain.repository.floor.RestaurantTableRepository;
+import com.sccgroup.restaurant_management.domain.repository.billing.InvoiceRepository;
+import com.sccgroup.restaurant_management.common.exception.ConflictException;
 import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,7 @@ public class AdminDataService {
     private final ComboRepository combos;
     private final ComboItemRepository comboItems;
     private final RestaurantTableRepository tables;
+    private final InvoiceRepository invoices;
     private final StaffAccountRepository staffAccounts;
     private final KitchenAccountRepository kitchenAccounts;
     private final ActivityLogRepository activityLogs;
@@ -56,7 +59,7 @@ public class AdminDataService {
                             IngredientRepository ingredients, RecipeRepository recipes,
                             StockTransactionRepository stockTransactions, OptionGroupRepository optionGroups,
                             OptionRepository options, ComboRepository combos, ComboItemRepository comboItems,
-                            RestaurantTableRepository tables, StaffAccountRepository staffAccounts,
+                            RestaurantTableRepository tables, InvoiceRepository invoices, StaffAccountRepository staffAccounts,
                             KitchenAccountRepository kitchenAccounts, ActivityLogRepository activityLogs,
                             PasswordEncoder passwordEncoder, AdminLogService logService,
                             AdminEventPublisher adminEvents) {
@@ -71,6 +74,7 @@ public class AdminDataService {
         this.combos = combos;
         this.comboItems = comboItems;
         this.tables = tables;
+        this.invoices = invoices;
         this.staffAccounts = staffAccounts;
         this.kitchenAccounts = kitchenAccounts;
         this.activityLogs = activityLogs;
@@ -483,8 +487,12 @@ public class AdminDataService {
 
     @Transactional
     public void deleteTable(Long id, Actor actor) {
+        RestaurantTable table = tables.findByIdForUpdate(id).orElseThrow(() -> missing("Table", id));
+        if (invoices.existsByTableId(id)) {
+            throw new ConflictException("TABLE_HAS_INVOICES", "Không thể xóa bàn đã có hóa đơn.");
+        }
         log(actor, "delete", "table", id, null);
-        tables.delete(restaurantTable(id));
+        tables.delete(table);
     }
 
     public List<StaffAccount> staffAccounts() {

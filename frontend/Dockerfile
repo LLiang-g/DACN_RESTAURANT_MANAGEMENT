@@ -36,6 +36,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /out /usr/share/nginx/html
 
 # 80: customer | 81: pos | 82: kds | 83: admin
+COPY docker/40-customer-runtime-config.sh /docker-entrypoint.d/40-customer-runtime-config.sh
+RUN sed -i 's/\r$//' /docker-entrypoint.d/40-customer-runtime-config.sh && chmod +x /docker-entrypoint.d/40-customer-runtime-config.sh
+ENV CUSTOMER_PUBLIC_BASE_URL=http://localhost:5173/
+
 EXPOSE 80 81 82 83
 
 CMD ["nginx", "-g", "daemon off;"]

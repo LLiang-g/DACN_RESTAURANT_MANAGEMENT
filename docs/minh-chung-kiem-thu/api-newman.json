@@ -1,0 +1,2016 @@
+{
+  "date": "2026-11-30T01:54:18.864Z",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 148,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 297,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 148,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 147,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 147,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 263,
+      "pending": 0,
+      "failed": 7
+    },
+    "testScripts": {
+      "total": 147,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 150,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "requests": [
+    {
+      "name": "Confirm isolated E2E fixtures",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Admin login",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Save adminToken",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Admin profile",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Wrong password",
+      "status": 401,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Missing credentials",
+      "status": 400,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Admin requires authentication",
+      "status": 401,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Invalid admin token",
+      "status": 401,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Upload food image",
+      "status": 500,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": false
+        },
+        {
+          "name": "Save uploadedImage",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "List kitchen-stations",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create station",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save stationId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read station",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update station",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted station",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List categories",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create category",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save categoryId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read category",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update category",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted category",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List ingredients",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create ingredient",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save ingredientId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read ingredient",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update ingredient",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted ingredient",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List foods",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create food",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save foodId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read food",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update food",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted food",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List option-groups",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create group",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save groupId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read group",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update group",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted group",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List options",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create option",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save optionId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read option",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update option",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted option",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List combos",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create combo",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save comboId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read combo",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update combo",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted combo",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List tables",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create table",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save tableId",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read table",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update table",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify persisted table",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create recipe",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save recipeId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update recipe",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Recipes persisted",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Add combo food",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Combo food persisted",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Stock IMPORT",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify stock IMPORT",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Stock EXPORT",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify stock EXPORT",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Stock ADJUST",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify stock ADJUST",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Stock history",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List staff-accounts",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create staff",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save staffId",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update staff",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login staff",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Save staffToken",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List kitchen-accounts",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create kitchen",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save kitchenId",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Update kitchen",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Login kitchen",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Save kitchenToken",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Receptionist denied admin",
+      "status": 403,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Kitchen denied admin",
+      "status": 403,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Non-admin login rejected",
+      "status": 403,
+      "checks": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Unknown food",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Negative food price",
+      "status": 400,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Negative stock quantity",
+      "status": 400,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POS fixture login",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Save posToken",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "KDS fixture login",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Save hotToken",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Menu",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Food details",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Availability",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Place order for cash workflow",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save cashInvoice",
+          "passed": true
+        },
+        {
+          "name": "Save cashOrder",
+          "passed": true
+        },
+        {
+          "name": "Save cashItem",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retry same order",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Customer invoice",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Call staff",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save callId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List staff requests",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Resolve staff request",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POS table layout",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POS pending orders",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Invoice history pagination",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Invoice detail",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Approve item",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Kitchen queue",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Start cooking",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Confirm stock deduction",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Finish cooking",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Serve cooked item",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Return served item",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Undo return",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Pay cash",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Release paid table",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create item for customer cancellation",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save cancelItemInvoice",
+          "passed": true
+        },
+        {
+          "name": "Save cancelItemOrder",
+          "passed": true
+        },
+        {
+          "name": "Save cancelItemItem",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Customer cancels one item",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create order for full cancellation",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save cancelOrderInvoice",
+          "passed": true
+        },
+        {
+          "name": "Save cancelOrderOrder",
+          "passed": true
+        },
+        {
+          "name": "Save cancelOrderItem",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Customer cancels whole order",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create item to reject",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save rejectInvoice",
+          "passed": true
+        },
+        {
+          "name": "Save rejectOrder",
+          "passed": true
+        },
+        {
+          "name": "Save rejectItem",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Reject pending item",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Cancel open invoice",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Prepare invoice for bank evidence",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save bankInvoice",
+          "passed": true
+        },
+        {
+          "name": "Save bankOrder",
+          "passed": true
+        },
+        {
+          "name": "Save bankItem",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Approve item for bank transfer",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Record unverified transfer",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Save entryId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read pending evidence",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify transfer evidence",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Retry evidence verification",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read collection summary",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read payment history",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List open settlement cases",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "List cases by scope",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Unknown refund case is rejected",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Prepare invoice for MOCK",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save mockInvoice",
+          "passed": true
+        },
+        {
+          "name": "Save mockOrder",
+          "passed": true
+        },
+        {
+          "name": "Save mockItem",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Approve item for MOCK",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create MOCK QR",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save txnRef",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read pending payment",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Read payment status",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Reject replacement while MOCK QR is active",
+      "status": 409,
+      "checks": [
+        {
+          "name": "HTTP 409",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "MOCK webhook rejects absent secret",
+      "status": 401,
+      "checks": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Confirm MOCK payment",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Reject invalid VNPay IPN signature",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": false
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "Return redirects on invalid VNPay input",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 303",
+          "passed": false
+        },
+        {
+          "name": "Invalid return destination",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "Result rejects missing token",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 400",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "name": "Reconcile rejects unknown reference",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create test invoice",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Broadcast receipt",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Intentional not found",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /combos/{{comboId}}/items/{{foodId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /recipes/{{recipeId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /options/{{optionId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /combos/{{comboId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /option-groups/{{groupId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /foods/{{foodId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Create unused ingredient for deletion",
+      "status": 201,
+      "checks": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Save unusedIngredientId",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete unused ingredient",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /categories/{{categoryId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /kitchen-stations/{{stationId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /tables/{{tableId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /staff-accounts/{{staffId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Delete /kitchen-accounts/{{kitchenId}}",
+      "status": 204,
+      "checks": [
+        {
+          "name": "HTTP 204",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Verify deleted food",
+      "status": 404,
+      "checks": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "Activity logs include test writes",
+      "status": 200,
+      "checks": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Response contract / business state",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "failedChecks": [
+    {
+      "request": "Upload food image",
+      "check": "HTTP 201"
+    },
+    {
+      "request": "Upload food image",
+      "check": "Save uploadedImage"
+    },
+    {
+      "request": "Reject invalid VNPay IPN signature",
+      "check": "HTTP 200"
+    },
+    {
+      "request": "Reject invalid VNPay IPN signature",
+      "check": "Response contract / business state"
+    },
+    {
+      "request": "Return redirects on invalid VNPay input",
+      "check": "HTTP 303"
+    },
+    {
+      "request": "Return redirects on invalid VNPay input",
+      "check": "Invalid return destination"
+    },
+    {
+      "request": "Result rejects missing token",
+      "check": "HTTP 400"
+    }
+  ]
+}

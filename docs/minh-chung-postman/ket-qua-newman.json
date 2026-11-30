@@ -1,0 +1,701 @@
+{
+  "collection": "POS & Payment — A-08 supplement",
+  "commit": "55b8388",
+  "date": "09:13 23/11/26",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 50,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 101,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 50,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 38,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 38,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 76,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 38,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 63,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "rows": [
+    {
+      "name": "POS login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "http": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "pass": true
+        },
+        {
+          "name": "JWT and role",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Kitchen login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "http": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "pass": true
+        },
+        {
+          "name": "JWT and role",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 GET /api/pos/tables",
+      "method": "GET",
+      "path": "/api/pos/tables",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen GET /api/pos/tables",
+      "method": "GET",
+      "path": "/api/pos/tables",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/tables/{{tableId}}/free",
+      "method": "PATCH",
+      "path": "/api/pos/tables/999999999/free",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/tables/{{tableId}}/free",
+      "method": "PATCH",
+      "path": "/api/pos/tables/999999999/free",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 GET /api/pos/orders/pending",
+      "method": "GET",
+      "path": "/api/pos/orders/pending",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen GET /api/pos/orders/pending",
+      "method": "GET",
+      "path": "/api/pos/orders/pending",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 GET /api/pos/invoices/{{invoiceId}}",
+      "method": "GET",
+      "path": "/api/pos/invoices/999999999",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen GET /api/pos/invoices/{{invoiceId}}",
+      "method": "GET",
+      "path": "/api/pos/invoices/999999999",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 POST /api/pos/invoices/{{invoiceId}}/pay",
+      "method": "POST",
+      "path": "/api/pos/invoices/999999999/pay",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen POST /api/pos/invoices/{{invoiceId}}/pay",
+      "method": "POST",
+      "path": "/api/pos/invoices/999999999/pay",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/invoices/{{invoiceId}}/cancel",
+      "method": "PATCH",
+      "path": "/api/pos/invoices/999999999/cancel",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/invoices/{{invoiceId}}/cancel",
+      "method": "PATCH",
+      "path": "/api/pos/invoices/999999999/cancel",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/order-items/{{itemId}}/approve",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/approve",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/order-items/{{itemId}}/approve",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/approve",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/order-items/{{itemId}}/reject",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/reject",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/order-items/{{itemId}}/reject",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/reject",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/order-items/{{itemId}}/served",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/served",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/order-items/{{itemId}}/served",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/served",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/order-items/{{itemId}}/return",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/return",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/order-items/{{itemId}}/return",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/return",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/order-items/{{itemId}}/undo-return",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/undo-return",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/order-items/{{itemId}}/undo-return",
+      "method": "PATCH",
+      "path": "/api/pos/order-items/999999999/undo-return",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 GET /api/pos/call-staff-requests/pending",
+      "method": "GET",
+      "path": "/api/pos/call-staff-requests/pending",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen GET /api/pos/call-staff-requests/pending",
+      "method": "GET",
+      "path": "/api/pos/call-staff-requests/pending",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 PATCH /api/pos/call-staff-requests/{{callId}}/resolve",
+      "method": "PATCH",
+      "path": "/api/pos/call-staff-requests/999999999/resolve",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen PATCH /api/pos/call-staff-requests/{{callId}}/resolve",
+      "method": "PATCH",
+      "path": "/api/pos/call-staff-requests/999999999/resolve",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 POST /api/pos/invoices/{{invoiceId}}/payments",
+      "method": "POST",
+      "path": "/api/pos/invoices/999999999/payments",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen POST /api/pos/invoices/{{invoiceId}}/payments",
+      "method": "POST",
+      "path": "/api/pos/invoices/999999999/payments",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "401 GET /api/pos/payments/{{txnRef}}",
+      "method": "GET",
+      "path": "/api/pos/payments/a08-nonexistent-security-probe",
+      "http": 401,
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "403 kitchen GET /api/pos/payments/{{txnRef}}",
+      "method": "GET",
+      "path": "/api/pos/payments/a08-nonexistent-security-probe",
+      "http": 403,
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Read /api/pos/tables",
+      "method": "GET",
+      "path": "/api/pos/tables",
+      "http": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "pass": true
+        },
+        {
+          "name": "Array response",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Read /api/pos/orders/pending",
+      "method": "GET",
+      "path": "/api/pos/orders/pending",
+      "http": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "pass": true
+        },
+        {
+          "name": "Array response",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Read /api/pos/call-staff-requests/pending",
+      "method": "GET",
+      "path": "/api/pos/call-staff-requests/pending",
+      "http": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "pass": true
+        },
+        {
+          "name": "Array response",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Read existing invoice if present",
+      "method": "GET",
+      "path": "/api/pos/invoices/900001",
+      "http": 200,
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "pass": true
+        },
+        {
+          "name": "Invoice response",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Payment transaction not found",
+      "method": "GET",
+      "path": "/api/pos/payments/a08-nonexistent-transaction-70e4b12",
+      "http": 404,
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    },
+    {
+      "name": "Payment provider required",
+      "method": "POST",
+      "path": "/api/pos/invoices/999999999/payments",
+      "http": 400,
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "pass": true
+        },
+        {
+          "name": "Error contract",
+          "pass": true
+        }
+      ],
+      "error": null
+    }
+  ],
+  "failures": []
+}

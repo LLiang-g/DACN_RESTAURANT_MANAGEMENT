@@ -22,6 +22,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long>, org.spr
     @Query("select i.table.id from Invoice i where i.id = :id")
     Optional<Long> findTableIdById(@Param("id") Long id);
 
+    boolean existsByTableId(Long tableId);
     boolean existsByTableIdAndStatus(Long tableId, InvoiceStatus status);
     boolean existsByTableIdAndIdGreaterThan(Long tableId, Long id);
 

@@ -8,38 +8,10 @@ Hệ thống gồm giao diện Khách hàng, Lễ tân (POS), Bếp (KDS), Quả
 - Có kết nối Internet để tải image và thư viện trong lần build đầu.
 - Chạy các lệnh tại thư mục gốc project, nơi có file `docker-compose.yml`.
 
-## 2. Chuẩn bị cấu hình
+## 2. Cấu hình cục bộ
 
-Nếu chưa có file `.env`, sao chép từ mẫu:
+Docker Compose đã có giá trị mặc định cho MySQL và JWT. Bản chạy cục bộ lắng nghe trên 127.0.0.1. Nếu cần đổi cổng hoặc cấu hình riêng, tạo .env từ .env.example và điền các biến cần đổi. Với volume MySQL có sẵn, giữ mật khẩu đã dùng khi khởi tạo volume.
 
-```powershell
-Copy-Item .env.example .env
-```
-
-Không chép đè nếu đã có `.env`. Điền các giá trị sau:
-
-```dotenv
-MYSQL_ROOT_PASSWORD=mat_khau_mysql_cua_ban
-JWT_SECRET=thay_bang_khoa_base64_vua_tao
-API_DOCS_ENABLED=true
-DEMO_ACCOUNTS_ENABLED=false
-```
-
-Tạo khóa JWT bằng PowerShell, rồi chép kết quả vào `JWT_SECRET`:
-
-```powershell
-$jwtBytes = New-Object byte[] 32
-$jwtRng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-$jwtRng.GetBytes($jwtBytes)
-[Convert]::ToBase64String($jwtBytes)
-$jwtRng.Dispose()
-```
-
-Lưu ý:
-
-- Nếu database Docker đã tồn tại, dùng đúng mật khẩu MySQL khi khởi tạo database. Sửa `.env` không tự đổi mật khẩu trong database cũ.
-- Các tài khoản demo được cung cấp trong dữ liệu SQL, không cần bật lại chức năng tạo tài khoản demo.
-- Không đưa file `.env` chứa cấu hình thật lên Git.
 
 ## 3. Khởi động bằng Docker
 

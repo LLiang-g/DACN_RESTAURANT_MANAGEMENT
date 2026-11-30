@@ -60,8 +60,8 @@ services:
     build:
       context: ${E2E_PROJECT_ROOT:?Use run.cjs}/frontend
       dockerfile: ${E2E_INFRA_DIR:?Use run.cjs}/Frontend.Dockerfile
-      args:
-        VITE_CUSTOMER_URL: http://127.0.0.1:${E2E_CUSTOMER_PORT:-15173}/
+    environment:
+      CUSTOMER_PUBLIC_BASE_URL: http://127.0.0.1:${E2E_CUSTOMER_PORT:-15173}/
     ports:
       - '127.0.0.1:${E2E_CUSTOMER_PORT:-15173}:80'
       - '127.0.0.1:${E2E_POS_PORT:-15174}:81'

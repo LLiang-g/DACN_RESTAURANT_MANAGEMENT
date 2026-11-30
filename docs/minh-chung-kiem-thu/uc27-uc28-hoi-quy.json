@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-30T02:19:54.016Z",
+  "status": "passed",
+  "tests": [
+    {
+      "title": " / admin.spec.cjs / [ADMIN-19] UI individual and batch QR print",
+      "caseIds": [
+        "ADMIN-19"
+      ],
+      "status": "passed",
+      "durationMs": 5376
+    },
+    {
+      "title": " / report-regressions.spec.cjs / UC27-02 deleting a table with an invoice returns a conflict",
+      "caseIds": [],
+      "status": "passed",
+      "durationMs": 4525
+    }
+  ]
+}

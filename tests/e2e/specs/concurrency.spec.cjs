@@ -6,3 +6,11 @@ test('[CONCURRENT-04] API two tables compete for final ingredient portion',async
 test('[CONCURRENT-05] API start cooking vs customer cancel',async()=>{const o=await order(),id=await itemId(o.invoiceId);await approve(id);const r=await Promise.all([response('/api/kds/items/'+id+'/start',{role:'hot',method:'POST'}),response('/api/customer/tables/900002/order-items/'+id+'/cancel',{role:null,method:'POST'})]);expect(r.filter(x=>x.ok)).toHaveLength(1);expect(r.every(x=>x.ok||[400,409].includes(x.status))).toBe(true);const state=sql('SELECT status FROM order_item WHERE id='+id);expect(['COOKING','REJECTED']).toContain(state);expect(Number(sql('SELECT COUNT(*) FROM stock_transaction'))).toBe(state==='COOKING'?1:0);});
 test('[CONCURRENT-06] API partial collection vs returning served item',async()=>{const o=await cooked({served:true});const r=await Promise.all([response('/api/pos/invoices/'+o.invoiceId+'/collection',{method:'POST',data:{requestKey:crypto.randomUUID(),source:'CASH',amount:20000,note:'E2E collected cash',confirmed:true}}),response('/api/pos/order-items/'+o.id+'/return',{method:'PATCH',data:{reason:'E2E return'}})]);expect(r.filter(x=>x.ok)).toHaveLength(1);expect(r.every(x=>x.ok||[400,409].includes(x.status))).toBe(true);const c=await api('/api/pos/invoices/'+o.invoiceId+'/collection');expect(c.received===0||c.received===20000).toBe(true);expect(c.status==='PAID'||sql('SELECT status FROM order_item')==='RETURNED').toBe(true);});
 test('[CONCURRENT-07] API simultaneous identical collection requests count once',async()=>{const o=await order();await approve(await itemId(o.invoiceId));const key=crypto.randomUUID();const r=await Promise.all([receive(o.invoiceId,{requestKey:key}),receive(o.invoiceId,{requestKey:key})]);expect(r[0].received).toBe(20000);expect(r[1].received).toBe(20000);expect(sql('SELECT COUNT(*) FROM collection_entry')).toBe('1');});
+
+test('[CONCURRENT-10] two guests at one table submit distinct orders', async () => {
+  const orders = await Promise.all([order(), order()]);
+  expect(orders[0].orderId).not.toBe(orders[1].orderId);
+  expect(orders[0].invoiceId).toBe(orders[1].invoiceId);
+  expect(sql('SELECT COUNT(*) FROM customer_order WHERE invoice_id=' + orders[0].invoiceId)).toBe('2');
+  expect(sql("SELECT COUNT(*) FROM invoice WHERE table_id=900002 AND status='OPEN'")).toBe('1');
+});
