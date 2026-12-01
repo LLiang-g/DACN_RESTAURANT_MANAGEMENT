@@ -46,7 +46,7 @@ export default function InvoiceHistoryPanel({tables,refreshVersion=0}:{tables:Ta
    <button type="submit">Áp dụng bộ lọc</button>
    <button type="button" onClick={()=>{setDraft({invoiceId:'',tableId:'',from:'',to:''});setFilter(f=>({...initial,status:f.status}));}}>Xóa bộ lọc</button>
   </form>
-  <p className="invoice-history-note">Tra cứu theo ngày mở hóa đơn. Tổng đang mở là số tiền các món đã duyệt, chưa gồm món chờ duyệt. Chi tiết tại đây chỉ để xem và in; thao tác phục vụ/thanh toán tại Sơ đồ bàn.</p>
+  <p className="invoice-history-note">Hóa đơn đang mở chưa gồm món chờ duyệt.</p>
   <div className="invoice-history-toolbar"><span>{data?`${data.totalElements} hóa đơn`:'Danh sách hóa đơn'}</span><button disabled={loading} onClick={()=>setRevision(v=>v+1)}>Tải lại hóa đơn</button></div>
   {error&&<p role="alert" className="invoice-history-error">{error}</p>}
   {loading&&<p role="status">Đang tải hóa đơn…</p>}

@@ -31,6 +31,7 @@ export default function App() {
   const [foodModal, setFoodModal] = useState<MenuFood | null>(null)
   const [comboModal, setComboModal] = useState<MenuCombo | null>(null)
   const [cart, setCart] = useState<CartLine[]>([])
+  const menuAnchorRef = useRef<HTMLDivElement>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const submitInFlight = useRef(false)
@@ -85,7 +86,22 @@ export default function App() {
   const combos = menu.combos.filter(combo => (!availableOnly || combo.available)
     && `${combo.name} ${combo.items.map(item => item.foodName).join(" ")}`.toLocaleLowerCase("vi").includes(query))
   const resultCount = tab === COMBO_TAB ? combos.length : foods.length
-  const heroImage = menu.categories.flatMap(item => item.foods).find(food => food.available && food.image)?.image
+  const selectedQuantities = new Map<string, number>()
+  for (const line of cart) {
+    const key = line.kind === 'food' ? `food:${line.foodId}` : `combo:${line.comboId}`
+    selectedQuantities.set(key, (selectedQuantities.get(key) ?? 0) + line.quantity)
+  }
+  const selectedQuantity = (kind: 'food' | 'combo', id: number) => selectedQuantities.get(`${kind}:${id}`) ?? 0
+  function selectCategory(key: string) {
+    setActiveTab(key)
+    setSearch("")
+    const marker = menuAnchorRef.current
+    if (marker) {
+      const top = marker.getBoundingClientRect().top + window.scrollY
+      if (window.scrollY > top) window.scrollTo({top, behavior: 'auto'})
+    }
+  }
+
   function addLine(line: CartLine) {
     setCart((currentCart) => addToCart(currentCart, line))
     setFoodModal(null)
@@ -155,10 +171,10 @@ export default function App() {
   }
 
   return (
-    <div className="customer-app">
+    <div className={`customer-app${cart.length > 0 && !invoiceOpen ? " has-cart" : ""}`}>
       {(pendingOrder || pendingReadError) && <section className="customer-order-retry" role="status" aria-live="polite">
         <div><strong>{sending ? 'Đang gửi đơn, vui lòng chờ' : 'Lần gửi trước chưa rõ kết quả'}</strong>
-          <p>{pendingReadError || 'Gửi lại nguyên đơn trước để kiểm tra. Hệ thống dùng cùng mã gửi để tránh tạo thêm đơn.'}</p>
+          <p>{pendingReadError || 'Chưa xác nhận được đơn. Vui lòng kiểm tra lại trước khi gọi thêm.'}</p>
           {sendError && <p className="customer-error">{sendError}</p>}
         </div>
         {pendingOrder && <button className="customer-secondary" disabled={sending || !!pendingReadError} onClick={() => sendAttempt(pendingOrder)}>Gửi lại đơn trước</button>}
@@ -174,35 +190,32 @@ export default function App() {
       </div>
       {staffMessage && <div className="customer-toast" role="status">{staffMessage}</div>}
       {invoiceOpen ? <InvoicePage tableId={tableId} /> : <>
-        <section className="customer-hero" aria-label="Chào mừng tại bàn"><div className="customer-hero-copy"><p className="customer-eyebrow">MỘT CHÚT THƯ THẢ, MỘT BỮA THẬT NGON</p><h1>Chọn món bạn thích.<br /><em>Để bếp lo phần còn lại.</em></h1><p>Khám phá thực đơn, chọn khẩu vị riêng và tận hưởng thời gian bên nhau.</p><a href="#customer-menu" className="customer-hero-link">Khám phá thực đơn <span aria-hidden="true">↘</span></a></div><div className="customer-hero-art"><FoodImage src={heroImage} alt="Một món trong thực đơn nhà hàng" /><span className="customer-hero-stamp">NẤU THEO ĐƠN<br /><strong>Thưởng thức<br />tại bàn</strong></span></div></section>
-        <div className="customer-menu-toolbar" id="customer-menu"><div><p className="customer-eyebrow">BẠN MUỐN DÙNG GÌ HÔM NAY?</p><h2>Thực đơn tại bàn</h2></div><label className="customer-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Tìm món trong danh mục…" aria-label="Tìm món trong danh mục" value={search} onChange={event => setSearch(event.target.value)} /></label></div>
-        <CategoryTabs tabs={tabs} activeKey={tab} onSelect={key => { setActiveTab(key); setSearch("") }} />
-        <div className="customer-category-heading"><div><h3>{tab === COMBO_TAB ? "Cùng nhau dùng combo" : category?.name ?? "Thực đơn"}</h3><span>{resultCount} {tab === COMBO_TAB ? "combo" : "món"} để lựa chọn</span></div><label className="customer-availability"><input type="checkbox" checked={availableOnly} onChange={event => setAvailableOnly(event.target.checked)} /> Chỉ hiện còn món</label></div>
+        <div className="customer-menu-toolbar" id="customer-menu"><div><h2>Thực đơn tại bàn</h2></div><label className="customer-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Tìm món trong danh mục…" aria-label="Tìm món trong danh mục" value={search} onChange={event => setSearch(event.target.value)} /></label></div>
+        <div ref={menuAnchorRef} className="customer-menu-anchor" />
+        <CategoryTabs tabs={tabs} activeKey={tab} onSelect={selectCategory} />
+        <div className="customer-category-heading"><div><h3>{tab === COMBO_TAB ? "Combo" : category?.name ?? "Thực đơn"}</h3><span>{resultCount} {tab === COMBO_TAB ? "combo" : "món"}</span></div><label className="customer-availability"><input type="checkbox" checked={availableOnly} onChange={event => setAvailableOnly(event.target.checked)} /> Chỉ hiện còn món</label></div>
         <main className="customer-list">
-          {tab === COMBO_TAB ? combos.map(combo => <button type="button" key={combo.id} className={`customer-card customer-combo-card${combo.available ? "" : " off"}`} disabled={!combo.available} onClick={() => setComboModal(combo)} aria-label={`Chọn combo ${combo.name}`}>
-            <div className="customer-combo-visual"><span className="customer-combo-kicker">ĐI CÙNG NHAU, ĂN CÙNG NHAU</span><strong>{combo.name}</strong><span>{combo.items.reduce((sum,item) => sum + item.quantity,0)} phần trong combo</span><div className="customer-combo-rings" aria-hidden="true"><i /><i /><i /></div></div>
+          {tab === COMBO_TAB ? combos.map(combo => <button type="button" key={combo.id} className={`customer-card customer-combo-card${combo.available ? "" : " off"}${selectedQuantity("combo", combo.id) ? " is-selected" : ""}`} data-selected-quantity={selectedQuantity("combo", combo.id)} disabled={!combo.available} onClick={() => setComboModal(combo)} aria-label={`Chọn combo ${combo.name}`}>
+            <div className="customer-combo-visual">{selectedQuantity("combo", combo.id) > 0 && <span className="customer-selected-badge">✓ Đã chọn {selectedQuantity("combo", combo.id)}</span>}<strong>{combo.name}</strong><span>{combo.items.reduce((sum,item) => sum + item.quantity,0)} phần trong combo</span><div className="customer-combo-rings" aria-hidden="true"><i /><i /><i /></div></div>
             <div className="customer-card-body"><div className="customer-card-name">{combo.name}</div><p className="customer-description">{combo.items.map(item => `${item.quantity} ${item.foodName}`).join(" · ")}</p><div className="customer-food-meta"><span>{combo.available ? combo.remainingPortions != null ? `Còn ${combo.remainingPortions} suất` : "Sẵn sàng phục vụ" : "Tạm hết"}</span>{combo.originalPrice > combo.price && <span className="customer-discount">Tiết kiệm {formatVnd(combo.originalPrice-combo.price)}</span>}</div><div className="customer-price-row"><div>{combo.originalPrice > combo.price && <s>{formatVnd(combo.originalPrice)}</s>}<b>{formatVnd(combo.price)}</b></div><span className="customer-add-icon" aria-hidden="true">{combo.available ? "+" : "—"}</span></div></div>
-          </button>) : foods.map(food => <button type="button" key={food.id} className={`customer-card${food.available ? "" : " off"}`} disabled={!food.available} onClick={() => setFoodModal(food)} aria-label={`Chọn món ${food.name}`}>
-            <div className="customer-food-visual"><FoodImage src={food.image} alt={food.name} />{!food.available && <span className="customer-image-badge">Tạm hết</span>}</div>
-            <div className="customer-card-body"><div className="customer-card-name">{food.name}</div><p className="customer-description">{food.description || "Chọn món để xem chi tiết và tùy chọn khẩu vị."}</p><div className="customer-food-meta"><span>{food.estimatedCookingTime != null ? `~${food.estimatedCookingTime} phút` : "Chế biến theo đơn"}</span>{food.available && food.remainingPortions != null && <span>Còn {food.remainingPortions} suất</span>}</div><div className="customer-price-row"><b>{formatVnd(food.price)}</b><span className="customer-add-icon" aria-hidden="true">{food.available ? "+" : "—"}</span></div></div>
+          </button>) : foods.map(food => <button type="button" key={food.id} className={`customer-card${food.available ? "" : " off"}${selectedQuantity("food", food.id) ? " is-selected" : ""}`} data-selected-quantity={selectedQuantity("food", food.id)} disabled={!food.available} onClick={() => setFoodModal(food)} aria-label={`Chọn món ${food.name}`}>
+            <div className="customer-food-visual">{selectedQuantity("food", food.id) > 0 && <span className="customer-selected-badge">✓ Đã chọn {selectedQuantity("food", food.id)}</span>}<FoodImage src={food.image} alt={food.name} />{!food.available && <span className="customer-image-badge">Tạm hết</span>}</div>
+            <div className="customer-card-body"><div className="customer-card-name">{food.name}</div>{food.description && <p className="customer-description">{food.description}</p>}<div className="customer-food-meta"><span>{food.estimatedCookingTime != null ? `~${food.estimatedCookingTime} phút` : "Chế biến theo đơn"}</span>{food.available && food.remainingPortions != null && <span>Còn {food.remainingPortions} suất</span>}</div><div className="customer-price-row"><b>{formatVnd(food.price)}</b><span className="customer-add-icon" aria-hidden="true">{food.available ? "+" : "—"}</span></div></div>
           </button>)}
         </main>
         {resultCount === 0 && <div className="customer-empty"><span aria-hidden="true">⌕</span><h3>Chưa tìm thấy món phù hợp</h3><p>Thử danh mục khác hoặc thay đổi từ khóa, bộ lọc.</p><button className="customer-secondary" onClick={() => { setSearch(""); setAvailableOnly(false) }}>Xóa bộ lọc</button></div>}
-        <footer className="customer-footer"><span className="customer-logo" aria-hidden="true">S·</span><div><strong>Một bữa ngon, một khoảng thời gian vui.</strong><p>Cần hỗ trợ? Nhân viên nhà hàng luôn sẵn sàng.</p></div><span>SMART DINING</span></footer>
       </>}
-      {cart.length > 0 && !invoiceOpen && <button className="customer-cartbar" onClick={() => setCartOpen(true)}><span className="customer-cart-count">{cartCount(cart)}</span><span className="customer-cartbar-label">Xem giỏ món<small>{cart.length} lựa chọn của bạn</small></span><strong>{formatVnd(cartTotal(cart))}</strong><span aria-hidden="true">→</span></button>}
-      {addedToastKey > 0 && <div key={addedToastKey} className="customer-popup-toast" role="status">✓ Đã thêm vào giỏ món</div>}
+      {cart.length > 0 && !invoiceOpen && <button className="customer-cartbar" onClick={() => setCartOpen(true)}><span className="customer-cart-count">{cartCount(cart)}</span><span className="customer-cartbar-label">Xem giỏ món<small>{cartCount(cart)} phần đã chọn</small></span><strong>{formatVnd(cartTotal(cart))}</strong><span aria-hidden="true">→</span></button>}
+      {addedToastKey > 0 && !cartOpen && <div key={addedToastKey} className="customer-popup-toast" role="status">✓ Đã thêm vào giỏ món</div>}
       {foodModal && <FoodModal food={foodModal} onAdd={addLine} onClose={() => setFoodModal(null)} />}
       {comboModal && <ComboModal combo={comboModal} onAdd={addLine} onClose={() => setComboModal(null)} />}
-      {cartOpen && <Sheet title="Giỏ món của bạn" onClose={() => setCartOpen(false)} dismissible={!sending}>
-        <p className="customer-sheet-intro">Bàn {table.tableNumber} · Kiểm tra món trước khi gửi đến nhà hàng.</p>
+      {cartOpen && <Sheet title="Giỏ món của bạn" onClose={() => setCartOpen(false)} dismissible={!sending} className="customer-cart-sheet" footer={<div className="customer-cart-checkout"><div className="customer-cart-checkout-total"><div><small>Tổng tạm tính</small><span>{cartCount(cart)} phần · {cart.length} lựa chọn</span></div><b>{formatVnd(cartTotal(cart))}</b></div><button className="customer-primary" disabled={sending || !!pendingReadError || (!pendingOrder && cart.length===0)} onClick={submit}>{sending ? "Đang gửi…" : pendingOrder ? "Gửi lại đơn trước" : "Gửi đơn gọi món"}<span aria-hidden="true"> →</span></button></div>}>
+        <p className="customer-sheet-intro">Bàn {table.tableNumber}</p>
         {cart.length === 0 && <div className="customer-empty"><h3>Giỏ món đang trống</h3><p>Quay lại thực đơn để chọn món bạn thích.</p></div>}
-        {cart.map(line => <div key={line.key} className="customer-cartline"><div className="customer-card-body"><div className="customer-card-name">{line.name}</div><p className="customer-muted">{line.kind === "food" ? line.optionNames.join(", ") : line.selections.filter(selection => selection.optionNames.length).map(selection => `${selection.foodName}: ${selection.optionNames.join(", ")}`).join("; ")}</p><b>{formatVnd(lineTotal(line))}</b></div><div className="customer-stepper"><button disabled={sending} aria-label={`Giảm ${line.name}`} onClick={() => setCart(current => changeQuantity(current,line.key,-1))}>−</button><span>{line.quantity}</span><button disabled={sending || line.quantity >= 99} aria-label={`Tăng ${line.name}`} onClick={() => setCart(current => changeQuantity(current,line.key,1))}>+</button></div></div>)}
+        <div className="customer-cart-items">{cart.map(line => <div key={line.key} className="customer-cartline"><div className="customer-card-body"><div className="customer-card-name">{line.name}</div><p className="customer-muted">{line.kind === "food" ? line.optionNames.join(", ") : line.selections.filter(selection => selection.optionNames.length).map(selection => `${selection.foodName}: ${selection.optionNames.join(", ")}`).join("; ")}</p><b>{formatVnd(lineTotal(line))}</b></div><div className="customer-stepper"><button disabled={sending} aria-label={`Giảm ${line.name}`} onClick={() => setCart(current => changeQuantity(current,line.key,-1))}>−</button><span>{line.quantity}</span><button disabled={sending || line.quantity >= 99} aria-label={`Tăng ${line.name}`} onClick={() => setCart(current => changeQuantity(current,line.key,1))}>+</button></div></div>)}</div>
         {sendError && <p className="customer-error" role="alert">{sendError}</p>}
-        <div className="customer-sheet-foot"><div><small>Tạm tính</small><b>{formatVnd(cartTotal(cart))}</b></div><button className="customer-primary" disabled={sending || !!pendingReadError || (!pendingOrder && cart.length===0)} onClick={submit}>{sending ? "Đang gửi…" : pendingOrder ? "Gửi lại đơn trước" : "Gửi đơn gọi món"}<span aria-hidden="true"> →</span></button></div>
-        <p className="customer-order-note">Đơn sẽ được lễ tân xác nhận trước khi bếp chế biến.</p>
       </Sheet>}
-      {result && <Sheet title="Nhà hàng đã nhận đơn" onClose={() => setResult(null)}><div className="customer-success-mark" aria-hidden="true">✓</div><h4 className="customer-success-title">Cảm ơn bạn đã gọi món!</h4><p className="customer-sheet-intro">Đơn #{result.orderId} đang chờ lễ tân xác nhận. Bạn có thể theo dõi trạng thái tại mục Đơn đã gọi.</p><div className="customer-success-total"><span>Tạm tính đơn vừa gửi</span><strong>{formatVnd(result.totalAmount)}</strong></div><div className="customer-sheet-foot"><button className="customer-secondary" onClick={() => { setResult(null); setInvoiceOpen(true); window.scrollTo(0,0) }}>Theo dõi đơn</button><button className="customer-primary" onClick={() => setResult(null)}>Gọi thêm món</button></div></Sheet>}
+      {result && <Sheet title="Nhà hàng đã nhận đơn" onClose={() => setResult(null)}><div className="customer-success-mark" aria-hidden="true">✓</div><p className="customer-sheet-intro">Đơn #{result.orderId} đang chờ duyệt.</p><div className="customer-success-total"><span>Tạm tính đơn vừa gửi</span><strong>{formatVnd(result.totalAmount)}</strong></div><div className="customer-sheet-foot"><button className="customer-secondary" onClick={() => { setResult(null); setInvoiceOpen(true); window.scrollTo(0,0) }}>Theo dõi đơn</button><button className="customer-primary" onClick={() => setResult(null)}>Gọi thêm món</button></div></Sheet>}
       <TodayFoodChat />
       <ScrollToTopButton />
     </div>

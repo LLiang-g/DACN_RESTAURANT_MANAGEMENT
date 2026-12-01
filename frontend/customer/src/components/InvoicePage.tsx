@@ -97,12 +97,12 @@ export default function InvoicePage({ tableId }: { tableId: number }) {
 
   return (
     <section className="customer-invoice-page">
-      <div className="customer-invoice-heading"><p className="customer-eyebrow">MỌI MÓN, MỌI TRẠNG THÁI</p><h2 className="customer-invoice-title">Đơn đã gọi của bạn</h2><p>Theo dõi món đang được chuẩn bị và xem tổng tạm tính tại bàn.</p></div>
+      <div className="customer-invoice-heading"><h2 className="customer-invoice-title">Đơn đã gọi của bạn</h2></div>
       {error && <p className="customer-error">{error}</p>}
       {!invoice && !error && <p className="customer-muted">Đang tải...</p>}
       {invoice && invoice.orders.length === 0 && <div className="customer-empty"><span aria-hidden="true">≡</span><h3>Bàn chưa có đơn gọi món</h3><p>Quay lại Thực đơn để bắt đầu lựa chọn món yêu thích.</p></div>}
 
-      {invoice?.status === "PAID" && <div className="customer-paid-notice" role="status"><strong>Đã thanh toán</strong><p>Bạn vẫn có thể xem các món đã gọi trong khi còn ở bàn. Hóa đơn này không thể thay đổi.</p></div>}
+      {invoice?.status === "PAID" && <div className="customer-paid-notice" role="status"><strong>Đã thanh toán</strong></div>}
 
       {invoice?.orders.slice().sort((a, b) => b.orderId - a.orderId).map((invoiceOrder) => (
         <div key={invoiceOrder.orderId} className="customer-order">

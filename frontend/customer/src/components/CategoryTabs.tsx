@@ -35,9 +35,28 @@ export default function CategoryTabs({ tabs, activeKey, onSelect }: {
 
   useEffect(() => {
     updateThumb()
+    const observer = new ResizeObserver(updateThumb)
+    if (scrollRef.current) observer.observe(scrollRef.current)
+    if (trackRef.current) observer.observe(trackRef.current)
     window.addEventListener("resize", updateThumb)
-    return () => window.removeEventListener("resize", updateThumb)
+    return () => { observer.disconnect(); window.removeEventListener("resize", updateThumb) }
   }, [updateThumb, tabs])
+
+  useEffect(() => {
+    const scroller = scrollRef.current
+    const selected = scroller?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')
+    if (!scroller || !selected) return
+    const outer = scroller.getBoundingClientRect(), inner = selected.getBoundingClientRect()
+    if (inner.left < outer.left || inner.right > outer.right) {
+      scroller.scrollBy({left: inner.left - outer.left - (scroller.clientWidth - inner.width) / 2, behavior: 'auto'})
+    }
+  }, [activeKey, tabs])
+
+  function moveCategories(direction: number) {
+    const scroller = scrollRef.current
+    if (!scroller) return
+    scroller.scrollBy({left: direction * Math.max(160, scroller.clientWidth * .7), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})
+  }
 
   // Đổi vị trí chuột trên vạch thành vị trí cuộn
   function scrollToTrackPosition(clientX: number) {
@@ -60,12 +79,16 @@ export default function CategoryTabs({ tabs, activeKey, onSelect }: {
 
   return (
     <nav className="customer-tabs" aria-label="Danh mục thực đơn">
+      <div className="customer-tabs-row">
+      {thumb.visible && <button className="customer-tabs-arrow" aria-label="Danh mục trước" disabled={thumb.left <= 1} onClick={() => moveCategories(-1)}>‹</button>}
       <div className="customer-tabs-scroll" ref={scrollRef} onScroll={updateThumb}>
         {tabs.map((tabItem) => (
           <button key={tabItem.key} aria-pressed={tabItem.key === activeKey} className={tabItem.key === activeKey ? "active" : ""} onClick={() => onSelect(tabItem.key)}>
             {tabItem.label}
           </button>
         ))}
+      </div>
+      {thumb.visible && <button className="customer-tabs-arrow" aria-label="Danh mục sau" disabled={thumb.left + thumb.width >= (trackRef.current?.clientWidth ?? 0) - 1} onClick={() => moveCategories(1)}>›</button>}
       </div>
       <div
         className="customer-tabs-track"

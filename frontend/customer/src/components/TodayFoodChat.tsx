@@ -42,21 +42,20 @@ export default function TodayFoodChat() {
     if (!text) return
     setMessages(current => [...current,
       { id: nextId.current++, role: 'user', text },
-      { id: nextId.current++, role: 'assistant', text: 'Mình đã nhận tin nhắn trong bản xem trước. Tính năng gợi ý bằng AI đang được chuẩn bị, chưa có phản hồi từ AI thật nhé.' },
+      { id: nextId.current++, role: 'assistant', text: 'Tính năng này chưa kết nối AI.' },
     ])
     setDraft('')
     inputRef.current?.focus()
   }
   return <>
-    <button ref={triggerRef} className="today-food-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+    <button aria-label="Hôm nay ăn gì?" ref={triggerRef} className="today-food-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
       <span className="today-food-trigger-icon"><ChatIcon /></span><span><strong>Hôm nay ăn gì?</strong><small>Trợ lý chọn món</small></span><span className="today-food-ai-tag">AI</span>
     </button>
     {open && <div className="today-food-backdrop" onClick={event => { if (event.target === event.currentTarget) setOpen(false) }}>
       <div ref={dialogRef} className="today-food-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={noteId} tabIndex={-1}>
-        <header className="today-food-head"><span className="today-food-avatar"><ChatIcon /></span><div><p>TRỢ LÝ CHỌN MÓN</p><h2 id={titleId}>Hôm nay ăn gì?</h2><span>Thêm một chút cảm hứng cho bữa ngon</span></div><button className="today-food-close" onClick={() => setOpen(false)} aria-label="Đóng Hôm nay ăn gì?">×</button></header>
-        <p className="today-food-preview" id={noteId}><span aria-hidden="true">◌</span> Bản xem trước giao diện · Chưa kết nối AI</p>
+        <header className="today-food-head"><span className="today-food-avatar"><ChatIcon /></span><div><h2 id={titleId}>Hôm nay ăn gì?</h2></div><button className="today-food-close" onClick={() => setOpen(false)} aria-label="Đóng Hôm nay ăn gì?">×</button></header>
+        <p className="today-food-preview" id={noteId}><span aria-hidden="true">◌</span> Chưa kết nối AI</p>
         <div ref={logRef} className="today-food-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Cuộc trò chuyện chọn món">
-          <div className="today-food-intro"><span aria-hidden="true">✦</span><h3>Một bữa ngon, đúng ý bạn.</h3><p>Bắt đầu từ điều bạn đang thèm.</p></div>
           {messages.map(message => <div key={message.id} className={`today-food-message ${message.role}`}><span className="today-food-sender">{message.role === 'user' ? 'Bạn' : 'Hôm nay ăn gì?'}</span><p>{message.text}</p></div>)}
         </div>
         <div className="today-food-prompts" aria-label="Gợi ý bắt đầu trò chuyện">{prompts.map(prompt => <button key={prompt} onClick={() => { setDraft(prompt); inputRef.current?.focus() }}>{prompt}<span aria-hidden="true">↗</span></button>)}</div>

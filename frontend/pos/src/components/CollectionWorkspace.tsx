@@ -9,8 +9,8 @@ const label=(s:string)=>({CASH:'Tiền mặt',BANK:'Chuyển khoản trực ti�
 const money=(n:number)=>n.toLocaleString('vi-VN')+'đ';
 const message=(e:unknown)=> (e as {response?:{data?:{message?:string}}})?.response?.data?.message ?? 'Không xác định được kết quả. Tải lại lịch sử trước khi thu thêm tiền.';
 function key(){ if(crypto.randomUUID)return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20); }
-interface Props {invoiceId:number;blocked:boolean;onChanged:()=>void;onBusy:(busy:boolean)=>void;reviewMode?:boolean;readOnly?:boolean}
-export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,reviewMode=false,readOnly=false}:Props){
+interface Props {invoiceId:number;blocked:boolean;onChanged:()=>void;onBusy:(busy:boolean)=>void;reviewMode?:boolean;readOnly?:boolean;showTotals?:boolean;onSummary?:(summary:CollectionSummary)=>void}
+export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,reviewMode=false,readOnly=false,showTotals=true,onSummary}:Props){
  const [summary,setSummary]=useState<CollectionSummary|null>(null),[history,setHistory]=useState<PaymentResponse[]>([]);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(false),[now,setNow]=useState(Date.now());
  const [source,setSource]=useState('CASH'),[amount,setAmount]=useState(''),[reference,setReference]=useState(''),[txnRef,setTxnRef]=useState(''),[providerNo,setProviderNo]=useState(''),[note,setNote]=useState(''),[bankVerified,setBankVerified]=useState(false),[confirmed,setConfirmed]=useState(false);
@@ -19,7 +19,7 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
  const [pending,setPending]=useState<ReceiveCollection|null>(null),[selected,setSelected]=useState('');
  const active=useRef(true),fingerprint=useRef(''),inflight=useRef(false),refreshSequence=useRef(0);const storage='collection-request:'+invoiceId;
  async function refresh(){const sequence=++refreshSequence.current;const [s,h]=await Promise.all([apiClient.get<CollectionSummary>(`/api/pos/invoices/${invoiceId}/collection`),apiClient.get<PaymentResponse[]>(`/api/pos/invoices/${invoiceId}/payments/history`)]);if(!active.current||sequence!==refreshSequence.current)return;
-  setSummary(s.data);setHistory(h.data);setReady(true);const fp=JSON.stringify([s.data.status,s.data.received,s.data.entries,s.data.cases]);if(fingerprint.current&&fingerprint.current!==fp)onChanged();fingerprint.current=fp;
+  setSummary(s.data);onSummary?.(s.data);setHistory(h.data);setReady(true);const fp=JSON.stringify([s.data.status,s.data.received,s.data.entries,s.data.cases]);if(fingerprint.current&&fingerprint.current!==fp)onChanged();fingerprint.current=fp;
  }
  useEffect(()=>{active.current=true;setReady(false);setShowReceipt(false);try{const saved=localStorage.getItem(storage);setPending(saved?JSON.parse(saved):null);}catch{setError('Không đọc được yêu cầu trước. Kiểm tra lịch sử thu tiền trước khi tiếp tục.');}
   void refresh().catch(e=>setError(message(e)));const timer=setInterval(()=>{setNow(Date.now());if(inflight.current)return;void refresh().catch(()=>setReady(false));},3000);return()=>{active.current=false;refreshSequence.current++;clearInterval(timer);};},[invoiceId]);
@@ -49,11 +49,11 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
  const needsReview=!!summary?.cases.some(c=>c.status==='REVIEW');
  const disabled=busy||!ready||blocked||needsReview;
  return <section className="collection-workspace" aria-label="Thanh toán và đối soát">
-  <header><h3>{reviewMode ? 'Chi tiết ghi nhận hóa đơn' : 'Thanh toán hóa đơn'}</h3><button disabled={busy} onClick={()=>void run(refresh)}>Tải lại</button></header>
+  <header><h3>{readOnly ? 'Lịch sử thanh toán' : reviewMode ? 'Chi tiết ghi nhận hóa đơn' : 'Thanh toán hóa đơn'}</h3><button disabled={busy} onClick={()=>void run(refresh)}>Tải lại</button></header>
   {error&&<p role="alert" className="collection-error">{error}</p>}{notice&&<p role="status">{notice}</p>}{!ready&&<p>Chưa tải đủ dữ liệu thanh toán. Tạm khóa thao tác thu tiền.</p>}
-  {summary&&<><div className="collection-totals"><span>Tổng: <b>{money(summary.total)}</b></span><span>Đã nhận: <b>{money(summary.received)}</b></span><span>Còn thu: <b>{money(summary.remaining)}</b></span>{summary.excess>0&&<span>Cần đối chiếu / hoàn: <b>{money(summary.excess)}</b></span>}</div>
+  {summary&&<>{showTotals&&<div className="collection-totals"><span>Tổng: <b>{money(summary.total)}</b></span><span>Đã nhận: <b>{money(summary.received)}</b></span><span>Còn thu: <b>{money(summary.remaining)}</b></span>{summary.excess>0&&<span>Cần đối chiếu / hoàn: <b>{money(summary.excess)}</b></span>}</div>}
   {needsReview&&<p className="collection-warning">Có khoản VNPay cần ghép chứng từ. Admin đối chiếu hồ sơ trước khi thu thêm tiền.</p>}
-  {!readOnly&&!reviewMode&&open&&<><p className="collection-method-hint">Chọn phương thức thanh toán. Chỉ mở phần minh chứng khi cần ghi nhận chuyển khoản hoặc xử lý giao dịch chưa có xác nhận.</p>
+  {!readOnly&&!reviewMode&&open&&<>
    <div className="collection-methods" role="group" aria-label="Phương thức thanh toán">
    <button className="collection-cash-button" disabled={disabled||!!pending||summary.remaining<=0} aria-expanded={showReceipt&&source==='CASH'} aria-controls="collection-receipt-form" onClick={()=>openReceipt('CASH')}>Thanh toán tiền mặt</button>
    <button disabled={disabled||!!pending||summary.remaining<=0} onClick={()=>void run(async()=>{const r=current&&replaceNeeded?await apiClient.post<PaymentResponse>(`/api/pos/invoices/${invoiceId}/payments/replace`,{previousRef:current.txnRef}):{data:await posApi.createPayment(invoiceId,'VNPAY')};setSelected(r.data.txnRef);})}>{current&&replaceNeeded?'Tạo QR thay thế':'Thanh toán VNPay / mở QR'}</button>

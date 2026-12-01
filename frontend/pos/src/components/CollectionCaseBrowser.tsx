@@ -77,7 +77,6 @@ export default function CollectionCaseBrowser({refreshVersion = 0}: {refreshVers
 
   const count = view === 'evidence' ? evidence.length : cases.length;
   return <section className="collection-browser" aria-label="Đối chiếu và hoàn tiền">
-    <p>Tra cứu toàn quán, kể cả hóa đơn đã đóng hoặc bàn đã đón khách mới. Hoàn tiền được thực hiện tại quán rồi ghi nhận chứng từ ở đây.</p>
     <div className="collection-browser-tabs" role="group" aria-label="Nhóm hồ sơ">
       {views.map(v => <button key={v.key} disabled={busy} aria-pressed={view === v.key} onClick={() => {setView(v.key); setPage(0); setInvoice(null);}}>{v.title}</button>)}
     </div>
@@ -98,6 +97,7 @@ export default function CollectionCaseBrowser({refreshVersion = 0}: {refreshVers
     {!loading && cases.map(c => <article className="collection-browser-card" key={c.id}>
       <strong>Hồ sơ #{c.id} · Hóa đơn #{c.invoiceId} · {labels[c.status] ?? c.status} · {money(c.amount)}</strong>
       <p>{c.reason}</p>{c.refundReference && <p>Chứng từ: {c.refundReference}</p>}{c.completionNote && <p>{c.completionNote}</p>}
+      {admin && c.status === 'PROCESSING' && <p>Ghi nhận sau khi đã hoàn tiền thực tế.</p>}
       <div className="collection-browser-actions">
         <button disabled={busy} onClick={() => setInvoice(c.invoiceId)}>Xem ghi nhận hóa đơn</button>
         {admin && c.status === 'REVIEW' && <><button disabled={busy} onClick={() => void action(c, 'match')}>Cùng khoản tiền</button><button disabled={busy} onClick={() => void action(c, 'additional')}>Khoản tiền khác</button></>}

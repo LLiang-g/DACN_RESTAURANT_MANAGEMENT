@@ -30,3 +30,10 @@
 
 .login-story h1 { font-weight: 600; line-height: 1.45; letter-spacing: normal; }
 .login-story h1 em { font-style: normal; }
+
+.login-page--compact { display:block; }
+.login-page--compact .login-entry { min-height:100dvh; padding:32px 24px; }
+.login-page--compact .login-form { width:min(380px,100%); margin:0; padding:28px; background:#fffef9; border:1px solid #dfe6d4; border-radius:16px; }
+.login-page--compact .login-form-mark { margin-bottom:0; }
+.login-product { margin:0; color:#54705c; font-size:12px; font-weight:700; letter-spacing:1px; }
+.login-page--compact .login-form h2 { font-size:28px; line-height:1.4; letter-spacing:normal; }

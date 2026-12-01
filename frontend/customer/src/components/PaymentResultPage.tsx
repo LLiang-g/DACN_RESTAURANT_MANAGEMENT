@@ -52,7 +52,7 @@ export default function PaymentResultPage() {
       <div role="status" aria-live="polite"><h1>{presentation?.title ?? (error?'Chưa xác minh được kết quả':'Đang lấy kết quả từ nhà hàng')}</h1>{presentation&&<p className="payment-result-description">{presentation.description}</p>}</div>
       {result&&<dl><div><dt>Giá trị giao dịch QR</dt><dd>{result.amount.toLocaleString('vi-VN')}đ</dd></div><div><dt>Mã tham chiếu</dt><dd>{result.txnRef}</dd></div><div><dt>Hóa đơn tại nhà hàng</dt><dd>{({OPEN:'Chưa hoàn tất thanh toán',PAID:'Đã thanh toán',CANCELLED:'Đã hủy'})[result.invoiceStatus]}</dd></div></dl>}
       {error&&<p className="payment-result-error" role="alert">{error}</p>}
-      {waitingLong&&<p className="payment-result-note">Chưa có xác nhận mới sau các lần kiểm tra. Bạn có thể kiểm tra lại hoặc nhờ nhân viên hỗ trợ; trang này không tự chuyển giao dịch thành thất bại.</p>}
+      {waitingLong&&<p className="payment-result-note">Chưa nhận được xác nhận. Vui lòng kiểm tra lại hoặc nhờ nhân viên hỗ trợ.</p>}
       <div className="payment-result-actions">{token&&<button disabled={busy} onClick={()=>setAttemptVersion(v=>v+1)}>{busy?'Đang kiểm tra…':'Kiểm tra lại'}</button>}{result&&<a href={`/?table=${result.tableId}`}>Về thực đơn bàn</a>}</div>
       <p className="payment-result-note">Bạn có thể đưa màn hình này cho nhân viên. Nếu tiền đã bị trừ nhưng nhà hàng chưa xác nhận, hãy cung cấp mã giao dịch để kiểm tra.</p>
     </section>

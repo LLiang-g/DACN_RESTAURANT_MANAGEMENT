@@ -898,3 +898,6 @@
 .table-card.paid .pos-table-status-text { color:#815b24!important; font-weight:600; }
 .table-card.serving.paid .pos-table-paid-time { color:#65451c; opacity:1; font-size:11px; margin:-4px 0 10px; line-height:1.5; }
 .pos-table-legend i.paid { background:#b77a29; }
+
+.pos-sidebar .pos-user { margin-top:auto; }
+.pos-page-heading h1 { margin-bottom:0; }

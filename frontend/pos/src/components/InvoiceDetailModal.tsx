@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { InvoiceDetail } from '../types/pos';
+import type { CollectionSummary } from '../types/collection';
 import { posApi } from '../api/posApi';
 import InvoiceReceipt, { receiptError } from './InvoiceReceipt';
 import { flushSync } from 'react-dom';
 import CollectionWorkspace from './CollectionWorkspace';
+import './InvoiceDetailModal.css';
 
 interface Props {
   invoiceId: number;
@@ -29,6 +31,12 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, read
   // State cho popup nhập lý do trả món ở giữa màn hình
   const [returningItemId, setReturningItemId] = useState<number | null>(null);
   const [returnReason, setReturnReason] = useState('');
+  const [mobilePanel, setMobilePanel] = useState<'items' | 'payment'>('items');
+  const [collectionSummary, setCollectionSummary] = useState<CollectionSummary | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnDialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
 
   const loadInvoice = () => {
     setLoading(true);
@@ -169,179 +177,122 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, read
   // MỚI: đang chờ tiền về thì khóa các thao tác có thể làm đổi hóa đơn
   const waitingPayment = paymentBusy || !!invoice?.collection?.entries.some(e => e.status !== 'VOID');
 
+  const actionBusy = submitting || paymentBusy || printing || processingItemId !== null;
+  const canClose = !actionBusy;
+  const summary = collectionSummary?.invoiceId === invoiceId ? collectionSummary : invoice?.collection;
+  const total = summary?.total ?? invoice?.totalAmount ?? 0;
+  const received = summary?.received ?? invoice?.paidAmount ?? 0;
+  const remaining = summary?.remaining ?? Math.max(0, total - received);
+  const money = (value: number) => value.toLocaleString('vi-VN') + 'đ';
+  const invoiceStatus = summary?.status ?? invoice?.status;
+  const invoiceStatusLabel = invoiceStatus === 'PAID' ? 'Đã thanh toán' : invoiceStatus === 'CANCELLED' ? 'Đã hủy' : 'Đang mở';
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    const frame = requestAnimationFrame(() => dialogRef.current?.focus());
+    return () => {
+      cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (canClose) {
+          if (returningItemId !== null) setReturningItemId(null);
+          else onClose();
+        }
+      }
+      if (event.key !== 'Tab') return;
+      const scope = returningItemId !== null ? returnDialogRef.current : dialogRef.current;
+      const targets = Array.from(scope?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]') ?? [])
+        .filter(element => element.getClientRects().length > 0);
+      const first = targets[0], last = targets[targets.length - 1];
+      if (!first || !last) { event.preventDefault(); scope?.focus(); return; }
+      if (event.shiftKey && (document.activeElement === first || !scope?.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !scope?.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canClose, onClose, returningItemId]);
+
+  const itemActions = (id: number, status: string) => readOnly ? null : <div className="invoice-line__actions">
+    {status === 'DONE' && <button className="serve-btn" disabled={actionBusy} onClick={() => void handleMarkServed(id)}>Phục vụ</button>}
+    {status === 'SERVED' && invoice?.status === 'OPEN' && <button className="return-btn" disabled={actionBusy || waitingPayment} onClick={() => openReturnModal(id)}>Trả món</button>}
+    {status === 'RETURNED' && invoice?.status === 'OPEN' && <button className="undo-return-btn" disabled={actionBusy || waitingPayment} onClick={() => void handleUndoReturn(id)}>Hoàn tác</button>}
+  </div>;
+
   return (
-    <div className="modal-backdrop" onClick={() => { if (!paymentBusy && !printing) onClose(); }}>
-      <div className="modal invoice-modal" onClick={(e) => e.stopPropagation()}>
-        {loading && <p>Đang tải...</p>}
-        {error && !invoice && <p role="alert" className="login-error">{error}</p>}
-
-        {invoice && (
-          <>
-            <h4>Hóa đơn #{invoice.invoiceId} — Bàn {invoice.tableNumber} ( {invoice.floor})</h4>
-            {readOnly && <p>Chế độ tra cứu — chỉ xem và in, không thay đổi hóa đơn hoặc trạng thái bàn.</p>}
-
-            <ul className="invoice-items">
-              {invoice.items.map((item) => (
-                <li key={`item-${item.orderItemId}`}>
-                  <span>{item.foodName} x{item.quantity}</span>
-                  <span className={`item-status ${item.status.toLowerCase()}`}>{statusLabels[item.status] ?? item.status}</span>
-                  <span>{item.lineTotal.toLocaleString('vi-VN')}đ</span>
-
-                  {!readOnly && item.status === 'DONE' && (
-                    <button
-                      className="serve-btn"
-                      disabled={processingItemId === item.orderItemId}
-                      onClick={() => handleMarkServed(item.orderItemId)}
-                    >
-                      Phục vụ
-                    </button>
-                  )}
-
-                  {!readOnly && item.status === 'SERVED' && invoice.status === 'OPEN' && (
-                    <button
-                      className="return-btn"
-                      disabled={processingItemId === item.orderItemId || waitingPayment}
-                      onClick={() => openReturnModal(item.orderItemId)}
-                    >
-                      Trả món
-                    </button>
-                  )}
-
-                  {!readOnly && item.status === 'RETURNED' && invoice.status === 'OPEN' &&  (
-                    <button
-                      className="undo-return-btn"
-                      disabled={processingItemId === item.orderItemId || waitingPayment}
-                      onClick={() => handleUndoReturn(item.orderItemId)}
-                    >
-                      Hoàn tác
-                    </button>
-                  )}
-                </li>
-              ))}
-
-              {invoice.combos.map((combo) => (
-                <li key={`combo-${combo.orderComboId}`} className="invoice-combo-line">
-                  <div className="invoice-combo-header">
-                    <span>{combo.comboName} x{combo.quantity} <em>(combo)</em></span>
-                    <span>{combo.lineTotal.toLocaleString('vi-VN')}đ</span>
-                  </div>
-                  <ul className="invoice-combo-items">
-                    {combo.items.map((ci) => (
-                      <li key={ci.orderItemId}>
-                        <span>— {ci.foodName} x{ci.quantity}</span>
-                        <span className={`item-status ${ci.status.toLowerCase()}`}>{statusLabels[ci.status] ?? ci.status}</span>
-
-                        {!readOnly && ci.status === 'DONE' && (
-                          <button
-                            className="serve-btn"
-                            disabled={processingItemId === ci.orderItemId}
-                            onClick={() => handleMarkServed(ci.orderItemId)}
-                          >
-                            Phục vụ
-                          </button>
-                        )}
-                        {!readOnly && ci.status === 'SERVED' && invoice.status === 'OPEN' &&  (
-                          <button
-                            className="return-btn"
-                            disabled={processingItemId === ci.orderItemId || waitingPayment}
-                            onClick={() => openReturnModal(ci.orderItemId)}
-                          >
-                            Trả món
-                          </button>
-                        )}
-                        {!readOnly && ci.status === 'RETURNED' && invoice.status === 'OPEN' &&  (
-                          <button
-                            className="undo-return-btn"
-                            disabled={processingItemId === ci.orderItemId || waitingPayment}
-                            onClick={() => handleUndoReturn(ci.orderItemId)}
-                          >
-                            Hoàn tác
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-
-            <div className="invoice-total">
-              Tổng cộng: <strong>{invoice.totalAmount.toLocaleString('vi-VN')}đ</strong>
-            </div>
-
-            <CollectionWorkspace readOnly={readOnly} invoiceId={invoiceId} blocked={hasPending || submitting || printing} onBusy={setPaymentBusy} onChanged={() => { void loadInvoice().catch(() => setError('Đã ghi nhận nhưng chưa tải được hóa đơn. Không thu lại tiền.')); onChanged(); }} />
-            {error && <p className="login-error">{error}</p>}
-
-            <div className="modal-actions">
-              {!readOnly && <button className="free-table-btn" onClick={handleFreeTable} disabled={submitting || paymentBusy || invoice.status === 'OPEN'}>
-                Đưa bàn về Trống
-              </button>}
-              <button onClick={onClose} disabled={submitting || paymentBusy || printing}>Đóng</button>
-
-              {invoice.status !== 'CANCELLED' && <button className="print-btn" onClick={handlePrint} disabled={submitting || paymentBusy || printing || processingItemId !== null || hasPending} title={hasPending ? 'Duyệt hoặc từ chối hết món trước khi in' : undefined}>
-                {printing ? 'Đang chuẩn bị in…' : invoice.status === 'PAID' ? 'In hóa đơn' : 'In phiếu tạm tính'}
-              </button>}
-
-              {!readOnly && invoice.status === 'OPEN' && (
-                <>
-                  <button
-                    className="cancel-invoice-btn"
-                    onClick={handleCancelInvoice}
-                    disabled={submitting || waitingPayment}
-                  >
-                    Hủy hóa đơn
-                  </button>
-
-
-                </>
-              )}
-            </div>
-            <InvoiceReceipt invoice={invoice} />
-          </>
-        )}
-
-        {/* Modal con hiển thị ô input nhập lý do trả món ngay giữa màn hình */}
-        {returningItemId !== null && (
-          <div
-            className="modal-backdrop"
-            style={{ zIndex: 1100 }}
-            onClick={() => setReturningItemId(null)}
-          >
-            <div
-              className="modal return-reason-modal"
-              style={{ maxWidth: '400px', width: '90%', padding: '20px' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h4>Nhập lý do trả món</h4>
-              <input
-                type="text"
-                placeholder="VD: Khách đổi ý, món làm nguội..."
-                value={returnReason}
-                onChange={(e) => setReturnReason(e.target.value)}
-                autoFocus
-                style={{ width: '100%', padding: '8px', marginTop: '10px', marginBottom: '16px', boxSizing: 'border-box' }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleConfirmReturn();
-                }}
-              />
-              <div className="modal-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                <button
-                  onClick={() => setReturningItemId(null)}
-                  disabled={processingItemId === returningItemId}
-                >
-                  Hủy
-                </button>
-                <button
-                  className="return-btn"
-                  onClick={handleConfirmReturn}
-                  disabled={!returnReason.trim() || processingItemId === returningItemId}
-                >
-                  Xác nhận trả món
-                </button>
-              </div>
-            </div>
+    <div className="modal-backdrop invoice-dialog-backdrop" onClick={() => { if (canClose) onClose(); }}>
+      <div className="modal invoice-modal invoice-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialogRef} tabIndex={-1} onClick={event => event.stopPropagation()}>
+        <header className="invoice-dialog__header">
+          <div><span className="invoice-dialog__number">Hóa đơn #{invoiceId}</span><h2 id={titleId}>{invoice ? `Bàn ${invoice.tableNumber}` : 'Chi tiết hóa đơn'}</h2>{invoice && <span className="invoice-dialog__floor">{invoice.floor}</span>}</div>
+          <div className="invoice-dialog__header-actions">
+            {invoice && <span className={`invoice-dialog__status ${(invoiceStatus ?? '').toLowerCase()}`}>{invoiceStatusLabel}</span>}
+            {readOnly && <span className="invoice-dialog__readonly">Chỉ xem</span>}
+            <button className="invoice-dialog__close" aria-label="Đóng hóa đơn" disabled={!canClose} onClick={onClose}>×</button>
           </div>
-        )}
+        </header>
+        {invoice && <div className="invoice-dialog__summary" aria-label="Tổng tiền hóa đơn">
+          <div><span>Tổng hóa đơn</span><strong>{money(total)}</strong></div>
+          <div><span>Đã nhận</span><strong>{money(received)}</strong></div>
+          <div className="invoice-dialog__balance"><span>Còn thu</span><strong>{money(remaining)}</strong></div>
+        </div>}
+        {!!summary?.excess && summary.excess > 0 && <p className="invoice-dialog__warning" role="status">Cần đối chiếu / hoàn: <strong>{money(summary.excess)}</strong></p>}
+        {error && <p role="alert" className="invoice-dialog__error">{error}</p>}
+        {loading && <span className="invoice-dialog__loading" role="status">{invoice ? 'Đang cập nhật…' : 'Đang tải hóa đơn…'}</span>}
+        {invoice && <>
+          <div className="invoice-dialog__mobile-tabs" role="group" aria-label="Phần hóa đơn">
+            <button aria-pressed={mobilePanel === 'items'} onClick={() => setMobilePanel('items')}>Món đã gọi</button>
+            <button aria-pressed={mobilePanel === 'payment'} onClick={() => setMobilePanel('payment')}>{readOnly ? 'Lịch sử thanh toán' : 'Thanh toán'}</button>
+          </div>
+          <div className="invoice-dialog__body" data-mobile-panel={mobilePanel}>
+            <section className="invoice-dialog__items" aria-label="Món đã gọi">
+              <div className="invoice-dialog__section-title"><h3>Món đã gọi</h3><span>{invoice.items.length + invoice.combos.length} mục</span></div>
+              {invoice.items.length === 0 && invoice.combos.length === 0 && <p className="invoice-dialog__empty">Chưa có món.</p>}
+              <ul className="invoice-dialog__lines">
+                {invoice.items.map(item => <li key={`item-${item.orderItemId}`} className={`invoice-line ${['REJECTED','RETURNED'].includes(item.status) ? 'is-inactive' : ''}`}>
+                  <div className="invoice-line__main"><span className="invoice-line__quantity">×{item.quantity}</span><strong>{item.foodName}</strong><span className="invoice-line__amount">{money(item.lineTotal)}</span></div>
+                  <div className="invoice-line__meta"><span className={`item-status ${item.status.toLowerCase()}`}>{statusLabels[item.status] ?? item.status}</span>{itemActions(item.orderItemId,item.status)}</div>
+                </li>)}
+                {invoice.combos.map(combo => <li key={`combo-${combo.orderComboId}`} className="invoice-line invoice-line--combo">
+                  <div className="invoice-line__main"><span className="invoice-line__quantity">×{combo.quantity}</span><strong>{combo.comboName}<small>Combo</small></strong><span className="invoice-line__amount">{money(combo.lineTotal)}</span></div>
+                  <ul className="invoice-dialog__combo-items">{combo.items.map(item => <li key={item.orderItemId}>
+                    <div className="invoice-line__main"><strong>{item.foodName} <span className="invoice-line__child-quantity">×{item.quantity}</span></strong><span className={`item-status ${item.status.toLowerCase()}`}>{statusLabels[item.status] ?? item.status}</span></div>
+                    {itemActions(item.orderItemId,item.status)}
+                  </li>)}</ul>
+                </li>)}
+              </ul>
+              {hasPending && <p className="invoice-dialog__warning">Còn món chờ duyệt. Cần xử lý trước khi thanh toán hoặc in.</p>}
+            </section>
+            <section className="invoice-dialog__payment" aria-label={readOnly ? 'Lịch sử thanh toán' : 'Thanh toán'}>
+              <CollectionWorkspace readOnly={readOnly} showTotals={false} onSummary={setCollectionSummary} invoiceId={invoiceId} blocked={hasPending || submitting || printing || processingItemId !== null} onBusy={setPaymentBusy} onChanged={() => { void loadInvoice().catch(() => setError('Đã ghi nhận nhưng chưa tải được hóa đơn. Không thu lại tiền.')); onChanged(); }} />
+            </section>
+          </div>
+        </>}
+        <footer className="invoice-dialog__footer">
+          <div className="invoice-dialog__secondary-actions">
+            {invoice && !readOnly && invoice.status !== 'OPEN' && <button className="free-table-btn" onClick={() => void handleFreeTable()} disabled={actionBusy}>Đưa bàn về Trống</button>}
+            {invoice && !readOnly && invoice.status === 'OPEN' && <button className="cancel-invoice-btn" onClick={() => void handleCancelInvoice()} disabled={actionBusy || waitingPayment}>Hủy hóa đơn</button>}
+          </div>
+          <div className="invoice-dialog__primary-actions">
+            <button onClick={onClose} disabled={!canClose}>Đóng</button>
+            {invoice && invoice.status !== 'CANCELLED' && <button className="print-btn" onClick={() => void handlePrint()} disabled={actionBusy || hasPending} title={hasPending ? 'Duyệt hoặc từ chối hết món trước khi in' : undefined}>{printing ? 'Đang chuẩn bị in…' : invoice.status === 'PAID' ? 'In hóa đơn' : 'In phiếu tạm tính'}</button>}
+          </div>
+        </footer>
+        {invoice && <InvoiceReceipt invoice={invoice} />}
+        {returningItemId !== null && <div className="modal-backdrop" onClick={() => { if (canClose) setReturningItemId(null); }}>
+          <div className="modal return-reason-modal" ref={returnDialogRef} role="dialog" aria-modal="true" aria-label="Trả món" tabIndex={-1} onClick={event => event.stopPropagation()}>
+            <h4>Nhập lý do trả món</h4>
+            <input type="text" placeholder="VD: Khách đổi ý, món làm nguội..." value={returnReason} onChange={event => setReturnReason(event.target.value)} autoFocus onKeyDown={event => { if (event.key === 'Enter' && !actionBusy) void handleConfirmReturn(); }} />
+            <div className="modal-actions"><button onClick={() => setReturningItemId(null)} disabled={actionBusy}>Hủy</button><button className="return-btn" onClick={() => void handleConfirmReturn()} disabled={!returnReason.trim() || actionBusy}>Xác nhận trả món</button></div>
+          </div>
+        </div>}
       </div>
     </div>
   );

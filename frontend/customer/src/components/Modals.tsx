@@ -4,7 +4,7 @@ import type { MenuCombo, MenuFood } from "../types/types"
 import { NO_SELECTED_OPTIONS, formatVnd, type CartLine, type SelectedOptions } from "../store/cart"
 import OptionPicker from "./OptionPicker"
 
-export function Sheet({ title, onClose, children, dismissible = true }: { title: string; onClose: () => void; children: ReactNode; dismissible?: boolean }) {
+export function Sheet({ title, onClose, children, dismissible = true, footer, className = "" }: { title: string; onClose: () => void; children: ReactNode; dismissible?: boolean; footer?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const closeRef = useRef(onClose)
@@ -29,7 +29,7 @@ export function Sheet({ title, onClose, children, dismissible = true }: { title:
     document.addEventListener("keydown", onKeyDown)
     return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown",onKeyDown); document.body.style.overflow = overflow; previous?.focus() }
   }, [])
-  return <div className="customer-overlay" onClick={() => { if (dismissible) onClose() }}><div ref={ref} className="customer-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onClick={event => event.stopPropagation()}><div className="customer-sheet-head"><div><p className="customer-eyebrow">MỘT LỰA CHỌN THẬT NGON</p><h3 id={titleId}>{title}</h3></div><button className="customer-icon-btn" onClick={onClose} disabled={!dismissible} aria-label="Đóng">✕</button></div>{children}</div></div>
+  return <div className="customer-overlay" onClick={() => { if (dismissible) onClose() }}><div ref={ref} className={`customer-sheet ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onClick={event => event.stopPropagation()}><div className="customer-sheet-head"><div><h3 id={titleId}>{title}</h3></div><button className="customer-icon-btn" onClick={onClose} disabled={!dismissible} aria-label="Đóng">✕</button></div><div className="customer-sheet-body">{children}</div>{footer && <div className="customer-sheet-footer">{footer}</div>}</div></div>
 }
 export function QuantityStepper({ value, onChange }: { value: number; onChange: (newValue: number) => void }) {
   return (

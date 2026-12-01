@@ -29,7 +29,7 @@ export default function TableOverviewPanel({tables, onSelectInvoice}: Props) {
     && `${t.tableNumber} ${t.floor}`.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')));
   const byFloor = visible.reduce<Record<string,TableOverview[]>>((acc,t) => {(acc[t.floor] ??= []).push(t); return acc;},{});
   return <div className="table-overview">
-    <div className="pos-section-heading"><div><h2>Không gian nhà hàng</h2><p>Bàn đã thanh toán vẫn cần nhân viên xác nhận trước khi đưa về Trống.</p></div><span className="pos-soft-badge">{visible.length} bàn</span></div>
+    <div className="pos-section-heading"><div><h2>Không gian nhà hàng</h2></div><span className="pos-soft-badge">{visible.length} bàn</span></div>
     <div className="pos-table-toolbar"><label className="pos-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Tìm bàn hoặc tầng" placeholder="Tìm số bàn, tầng…" value={search} onChange={e=>setSearch(e.target.value)}/></label><select aria-label="Lọc tầng" value={floor} onChange={e=>setFloor(e.target.value)}><option value="ALL">Tất cả tầng</option>{floors.map(f=><option key={f} value={f}>{f}</option>)}</select></div>
     <div className="pos-table-filters" aria-label="Lọc trạng thái bàn">{([{value:'ALL',label:'Tất cả'},{value:'SERVING',label:'Đang phục vụ'},{value:'PAID',label:'Đã thanh toán'},{value:'AVAILABLE',label:'Bàn trống'}] as const).map(f=><button key={f.value} aria-pressed={status===f.value} className={status===f.value?'active':''} onClick={()=>setStatus(f.value)}>{f.label}</button>)}</div>
     {Object.entries(byFloor).sort(([a],[b])=>a.localeCompare(b,'vi',{numeric:true})).map(([name,list])=><section key={name}><div className="pos-floor-heading"><h3>{name}</h3><span>{list.length} bàn</span></div><div className="table-grid">{[...list].sort((a,b)=>a.tableNumber.localeCompare(b.tableNumber,'vi',{numeric:true})).map(t=>{
@@ -41,6 +41,6 @@ export default function TableOverviewPanel({tables, onSelectInvoice}: Props) {
       </button>;
     })}</div></section>)}
     {visible.length===0&&<div className="pos-empty-state"><span aria-hidden="true">▦</span><h3>{tables.length===0?'Chưa có bàn để hiển thị':'Không tìm thấy bàn phù hợp'}</h3><p>Thử đổi tầng, trạng thái hoặc từ khóa tìm kiếm.</p><button onClick={()=>{setFloor('ALL');setStatus('ALL');setSearch('');}}>Xóa bộ lọc</button></div>}
-    <div className="pos-table-legend"><span><i className="serving"/> Đang phục vụ</span><span><i className="paid"/> Đã thanh toán, chưa trả bàn</span><span><i/> Bàn trống</span><small>Thanh toán không tự đưa bàn về Trống</small></div>
+    <div className="pos-table-legend"><span><i className="serving"/> Đang phục vụ</span><span><i className="paid"/> Đã thanh toán, chưa trả bàn</span><span><i/> Bàn trống</span></div>
   </div>;
 }
