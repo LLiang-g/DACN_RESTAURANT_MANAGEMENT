@@ -1,20 +1,20 @@
-import { useState, type FormEvent } from "react";
-import { login } from "../services/adminApi";
+import { useState, type FormEvent } from 'react';
+import { login } from '../services/adminApi';
 
 interface LoginPageProps {
   onLoginSuccess: () => void;
 }
 
 export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!username.trim()) {
-      setError("Vui lòng nhập tên đăng nhập");
+      setError('Vui lòng nhập tên đăng nhập');
       return;
     }
     setLoading(true);
@@ -22,10 +22,10 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
     try {
       await login(username.trim(), password);
-      setPassword("");
+      setPassword('');
       onLoginSuccess();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Đăng nhập thất bại");
+      setError(err instanceof Error ? err.message : 'Đăng nhập thất bại');
     } finally {
       setLoading(false);
     }
@@ -35,7 +35,10 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
     <div className="login-wrapper">
       <div className="login-card">
         <div className="login-header">
-          <div className="login-brand"><span className="brand-logo" aria-hidden="true" />Smart POS & KDS</div>
+          <div className="login-brand">
+            <span className="brand-logo" aria-hidden="true" />
+            Smart POS & KDS
+          </div>
           <h1 className="login-title">Đăng nhập</h1>
           <p className="login-subtitle">Đăng nhập để quản lý nhà hàng</p>
         </div>
@@ -83,16 +86,10 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn-primary btn-block"
-            disabled={loading}
-          >
-            {loading ? "Đang xác thực..." : "Đăng nhập"}
+          <button type="submit" className="btn-primary btn-block" disabled={loading}>
+            {loading ? 'Đang xác thực...' : 'Đăng nhập'}
           </button>
         </form>
-
-
       </div>
     </div>
   );

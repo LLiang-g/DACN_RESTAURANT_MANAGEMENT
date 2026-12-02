@@ -34,9 +34,23 @@ public class OrderCombo {
         this.comboPrice = comboPrice;
     }
 
-    public Long getId() { return id; }
-    public Order getOrder() { return order; }
-    public Combo getCombo() { return combo; }
-    public Integer getQuantity() { return quantity; }
-    public BigDecimal getComboPrice() { return comboPrice; }
+    public Long getId() {
+        return id;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
+
+    public Combo getCombo() {
+        return combo;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public BigDecimal getComboPrice() {
+        return comboPrice;
+    }
 }

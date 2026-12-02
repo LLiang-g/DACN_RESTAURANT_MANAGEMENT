@@ -26,7 +26,15 @@ public class OrderItemOption {
         this.option = option;
     }
 
-    public Long getId() { return id; }
-    public OrderItem getOrderItem() { return orderItem; }
-    public Option getOption() { return option; }
+    public Long getId() {
+        return id;
+    }
+
+    public OrderItem getOrderItem() {
+        return orderItem;
+    }
+
+    public Option getOption() {
+        return option;
+    }
 }

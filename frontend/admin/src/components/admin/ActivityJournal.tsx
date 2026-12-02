@@ -1,31 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
-import { getActivityLogs, getStockTransactions } from "../../services/adminApi";
-import { formatDateTime } from "../../utils/format";
-import { journalRows, filterJournal } from "../../utils/journal";
-import type { ActivityLog, StockTransaction } from "../../types";
+import { useEffect, useMemo, useState } from 'react';
+import { getActivityLogs, getStockTransactions } from '../../services/adminApi';
+import { formatDateTime } from '../../utils/format';
+import { journalRows, filterJournal } from '../../utils/journal';
+import type { ActivityLog, StockTransaction } from '../../types';
 
-export default function ActivityJournal({
-  includeStock = false,
-}: {
-  includeStock?: boolean;
-}) {
+export default function ActivityJournal({ includeStock = false }: { includeStock?: boolean }) {
   const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [stock, setStock] = useState<StockTransaction[]>([]);
-  const [day, setDay] = useState("");
-  const [error, setError] = useState("");
+  const [day, setDay] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let active = true;
-    Promise.all([
-      getActivityLogs(),
-      includeStock ? getStockTransactions() : Promise.resolve([]),
-    ])
+    Promise.all([getActivityLogs(), includeStock ? getStockTransactions() : Promise.resolve([])])
       .then(([a, s]) => {
         if (active) {
           setActivities(a);
           setStock(s);
-          setError("");
+          setError('');
         }
       })
       .catch((e) => {
@@ -46,7 +39,7 @@ export default function ActivityJournal({
     <section>
       <div className="toolbar">
         <label>
-          Ngày hoạt động{" "}
+          Ngày hoạt động{' '}
           <input
             aria-label="Ngày hoạt động"
             className="field"
@@ -55,7 +48,7 @@ export default function ActivityJournal({
             onChange={(e) => setDay(e.target.value)}
           />
         </label>
-        <button className="btn-outline" onClick={() => setDay("")}>
+        <button className="btn-outline" onClick={() => setDay('')}>
           Tất cả ngày
         </button>
         <button
@@ -79,8 +72,8 @@ export default function ActivityJournal({
           <p>
             {rows.length} bản ghi · Mới nhất trước
             {includeStock
-              ? " · Gồm nhật ký hoạt động và giao dịch kho (mỗi nguồn được ghi riêng)"
-              : ""}
+              ? ' · Gồm nhật ký hoạt động và giao dịch kho (mỗi nguồn được ghi riêng)'
+              : ''}
           </p>
           <div className="table-wrap stock-scroll">
             <table className="table">

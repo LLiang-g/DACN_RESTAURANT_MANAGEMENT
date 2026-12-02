@@ -12,7 +12,7 @@ const stripOrigin: ProxyOptions['configure'] = (proxy) => {
   proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('origin'));
   proxy.on('proxyReqWs', (proxyReq) => proxyReq.removeHeader('origin'));
 };
-  
+
 export default defineConfig({
   plugins: [react()],
   // sockjs-client cần biến global của Node; trong trình duyệt thay bằng globalThis

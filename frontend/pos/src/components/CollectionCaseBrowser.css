@@ -1,13 +1,72 @@
-.collection-browser { color:#294238; line-height:1.6; }
-.collection-browser > p { color:#6b7e70; margin:0 0 18px; }
-.collection-browser-tabs,.collection-browser-toolbar,.collection-browser-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:14px 0; }
-.collection-browser button { font:inherit; padding:10px 14px; border:1px solid #d7e1d3; border-radius:9px; background:#fffef9; color:#294e3f; cursor:pointer; }
-.collection-browser button:disabled { opacity:.5; cursor:not-allowed; }
-.collection-browser-tabs button[aria-pressed=true] { background:#214638; color:#fff8e8; border-color:#214638; }
-.collection-browser-card { border:1px solid #dce5d6; background:#fbfcf6; padding:20px; margin:12px 0; border-radius:12px; overflow-wrap:anywhere; }
-.collection-browser-card p { margin:9px 0; }
-.collection-browser-card small { display:block; color:#6f7e70; }
-.collection-browser-card > button { margin-top:12px; }
-.collection-browser-detail { margin-top:24px; border-top:2px solid #dce5d6; padding-top:18px; }
-.collection-browser-detail > header { display:flex; justify-content:space-between; align-items:center; gap:14px; }
-@media(max-width:600px) { .collection-browser-tabs > button { flex:1 1 45%; } .collection-browser-card { padding:14px; } }
+.collection-browser {
+  color: #294238;
+  line-height: 1.6;
+}
+.collection-browser > p {
+  color: #6b7e70;
+  margin: 0 0 18px;
+}
+.collection-browser-tabs,
+.collection-browser-toolbar,
+.collection-browser-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 14px 0;
+}
+.collection-browser button {
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid #d7e1d3;
+  border-radius: 9px;
+  background: #fffef9;
+  color: #294e3f;
+  cursor: pointer;
+}
+.collection-browser button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.collection-browser-tabs button[aria-pressed='true'] {
+  background: #214638;
+  color: #fff8e8;
+  border-color: #214638;
+}
+.collection-browser-card {
+  border: 1px solid #dce5d6;
+  background: #fbfcf6;
+  padding: 20px;
+  margin: 12px 0;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.collection-browser-card p {
+  margin: 9px 0;
+}
+.collection-browser-card small {
+  display: block;
+  color: #6f7e70;
+}
+.collection-browser-card > button {
+  margin-top: 12px;
+}
+.collection-browser-detail {
+  margin-top: 24px;
+  border-top: 2px solid #dce5d6;
+  padding-top: 18px;
+}
+.collection-browser-detail > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+@media (max-width: 600px) {
+  .collection-browser-tabs > button {
+    flex: 1 1 45%;
+  }
+  .collection-browser-card {
+    padding: 14px;
+  }
+}

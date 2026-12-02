@@ -8,15 +8,15 @@ import com.sccgroup.restaurant_management.domain.entity.floor.RestaurantTable;
 import com.sccgroup.restaurant_management.domain.entity.inventory.Ingredient;
 import com.sccgroup.restaurant_management.domain.entity.inventory.Recipe;
 import com.sccgroup.restaurant_management.domain.entity.menu.*;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/admin")
 public class AdminDataController {
+
     private final AdminDataService service;
 
     public AdminDataController(AdminDataService service) {
@@ -40,7 +40,11 @@ public class AdminDataController {
     }
 
     @PutMapping("/kitchen-stations/{id}")
-    public KitchenStation updateStation(@PathVariable Long id, @RequestBody AdminDtos.StationRequest r, Authentication a) {
+    public KitchenStation updateStation(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.StationRequest r,
+        Authentication a
+    ) {
         return service.updateStation(id, r, actor(a));
     }
 
@@ -62,12 +66,19 @@ public class AdminDataController {
 
     @PostMapping("/categories")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.CategoryResponse createCategory(@RequestBody AdminDtos.CategoryRequest r, Authentication a) {
+    public AdminDtos.CategoryResponse createCategory(
+        @RequestBody AdminDtos.CategoryRequest r,
+        Authentication a
+    ) {
         return service.createCategory(r, actor(a));
     }
 
     @PutMapping("/categories/{id}")
-    public AdminDtos.CategoryResponse updateCategory(@PathVariable Long id, @RequestBody AdminDtos.CategoryRequest r, Authentication a) {
+    public AdminDtos.CategoryResponse updateCategory(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.CategoryRequest r,
+        Authentication a
+    ) {
         return service.updateCategory(id, r, actor(a));
     }
 
@@ -89,12 +100,19 @@ public class AdminDataController {
 
     @PostMapping("/foods")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.FoodResponse createFood(@RequestBody AdminDtos.FoodRequest r, Authentication a) {
+    public AdminDtos.FoodResponse createFood(
+        @RequestBody AdminDtos.FoodRequest r,
+        Authentication a
+    ) {
         return service.createFood(r, actor(a));
     }
 
     @PutMapping("/foods/{id}")
-    public AdminDtos.FoodResponse updateFood(@PathVariable Long id, @RequestBody AdminDtos.FoodRequest r, Authentication a) {
+    public AdminDtos.FoodResponse updateFood(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.FoodRequest r,
+        Authentication a
+    ) {
         return service.updateFood(id, r, actor(a));
     }
 
@@ -116,12 +134,19 @@ public class AdminDataController {
 
     @PostMapping("/ingredients")
     @ResponseStatus(HttpStatus.CREATED)
-    public Ingredient createIngredient(@RequestBody AdminDtos.IngredientRequest r, Authentication a) {
+    public Ingredient createIngredient(
+        @RequestBody AdminDtos.IngredientRequest r,
+        Authentication a
+    ) {
         return service.createIngredient(r, actor(a));
     }
 
     @PutMapping("/ingredients/{id}")
-    public Ingredient updateIngredient(@PathVariable Long id, @RequestBody AdminDtos.IngredientRequest r, Authentication a) {
+    public Ingredient updateIngredient(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.IngredientRequest r,
+        Authentication a
+    ) {
         return service.updateIngredient(id, r, actor(a));
     }
 
@@ -138,12 +163,19 @@ public class AdminDataController {
 
     @PostMapping("/recipes")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.RecipeResponse createRecipe(@RequestBody AdminDtos.RecipeRequest r, Authentication a) {
+    public AdminDtos.RecipeResponse createRecipe(
+        @RequestBody AdminDtos.RecipeRequest r,
+        Authentication a
+    ) {
         return service.createRecipe(r, actor(a));
     }
 
     @PutMapping("/recipes/{id}")
-    public AdminDtos.RecipeResponse updateRecipe(@PathVariable Long id, @RequestBody AdminDtos.RecipeRequest r, Authentication a) {
+    public AdminDtos.RecipeResponse updateRecipe(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.RecipeRequest r,
+        Authentication a
+    ) {
         return service.updateRecipe(id, r, actor(a));
     }
 
@@ -160,7 +192,10 @@ public class AdminDataController {
 
     @PostMapping("/stock-transactions")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.StockTransactionResponse createStockTransaction(@RequestBody AdminDtos.StockRequest r, Authentication a) {
+    public AdminDtos.StockTransactionResponse createStockTransaction(
+        @RequestBody AdminDtos.StockRequest r,
+        Authentication a
+    ) {
         return service.createStockTransaction(r, actor(a));
     }
 
@@ -176,12 +211,19 @@ public class AdminDataController {
 
     @PostMapping("/option-groups")
     @ResponseStatus(HttpStatus.CREATED)
-    public OptionGroup createOptionGroup(@RequestBody AdminDtos.OptionGroupRequest r, Authentication a) {
+    public OptionGroup createOptionGroup(
+        @RequestBody AdminDtos.OptionGroupRequest r,
+        Authentication a
+    ) {
         return service.createOptionGroup(r, actor(a));
     }
 
     @PutMapping("/option-groups/{id}")
-    public OptionGroup updateOptionGroup(@PathVariable Long id, @RequestBody AdminDtos.OptionGroupRequest r, Authentication a) {
+    public OptionGroup updateOptionGroup(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.OptionGroupRequest r,
+        Authentication a
+    ) {
         return service.updateOptionGroup(id, r, actor(a));
     }
 
@@ -203,12 +245,19 @@ public class AdminDataController {
 
     @PostMapping("/options")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.OptionResponse createOption(@RequestBody AdminDtos.OptionRequest r, Authentication a) {
+    public AdminDtos.OptionResponse createOption(
+        @RequestBody AdminDtos.OptionRequest r,
+        Authentication a
+    ) {
         return service.createOption(r, actor(a));
     }
 
     @PutMapping("/options/{id}")
-    public AdminDtos.OptionResponse updateOption(@PathVariable Long id, @RequestBody AdminDtos.OptionRequest r, Authentication a) {
+    public AdminDtos.OptionResponse updateOption(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.OptionRequest r,
+        Authentication a
+    ) {
         return service.updateOption(id, r, actor(a));
     }
 
@@ -235,7 +284,11 @@ public class AdminDataController {
     }
 
     @PutMapping("/combos/{id}")
-    public Combo updateCombo(@PathVariable Long id, @RequestBody AdminDtos.ComboRequest r, Authentication a) {
+    public Combo updateCombo(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.ComboRequest r,
+        Authentication a
+    ) {
         return service.updateCombo(id, r, actor(a));
     }
 
@@ -252,13 +305,21 @@ public class AdminDataController {
 
     @PostMapping("/combos/{comboId}/items")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.ComboItemResponse addComboItem(@PathVariable Long comboId, @RequestBody AdminDtos.ComboItemRequest r, Authentication a) {
+    public AdminDtos.ComboItemResponse addComboItem(
+        @PathVariable Long comboId,
+        @RequestBody AdminDtos.ComboItemRequest r,
+        Authentication a
+    ) {
         return service.addComboItem(comboId, r, actor(a));
     }
 
     @DeleteMapping("/combos/{comboId}/items/{foodId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteComboItem(@PathVariable Long comboId, @PathVariable Long foodId, Authentication a) {
+    public void deleteComboItem(
+        @PathVariable Long comboId,
+        @PathVariable Long foodId,
+        Authentication a
+    ) {
         service.deleteComboItem(comboId, foodId, actor(a));
     }
 
@@ -279,7 +340,11 @@ public class AdminDataController {
     }
 
     @PutMapping("/tables/{id}")
-    public RestaurantTable updateTable(@PathVariable Long id, @RequestBody AdminDtos.TableRequest r, Authentication a) {
+    public RestaurantTable updateTable(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.TableRequest r,
+        Authentication a
+    ) {
         return service.updateTable(id, r, actor(a));
     }
 
@@ -291,18 +356,29 @@ public class AdminDataController {
 
     @GetMapping("/staff-accounts")
     public List<AdminDtos.AccountResponse> staffAccounts() {
-        return service.staffAccounts().stream().map(x -> new AdminDtos.AccountResponse(x.getId(), x.getUsername(), x.getRole(), null)).toList();
+        return service
+            .staffAccounts()
+            .stream()
+            .map(x -> new AdminDtos.AccountResponse(x.getId(), x.getUsername(), x.getRole(), null))
+            .toList();
     }
 
     @PostMapping("/staff-accounts")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.AccountResponse createStaff(@RequestBody AdminDtos.StaffAccountRequest r, Authentication a) {
+    public AdminDtos.AccountResponse createStaff(
+        @RequestBody AdminDtos.StaffAccountRequest r,
+        Authentication a
+    ) {
         StaffAccount x = service.createStaffAccount(r, actor(a));
         return new AdminDtos.AccountResponse(x.getId(), x.getUsername(), x.getRole(), null);
     }
 
     @PutMapping("/staff-accounts/{id}")
-    public AdminDtos.AccountResponse updateStaff(@PathVariable Long id, @RequestBody AdminDtos.StaffAccountRequest r, Authentication a) {
+    public AdminDtos.AccountResponse updateStaff(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.StaffAccountRequest r,
+        Authentication a
+    ) {
         StaffAccount x = service.updateStaffAccount(id, r, actor(a));
         return new AdminDtos.AccountResponse(x.getId(), x.getUsername(), x.getRole(), null);
     }
@@ -315,20 +391,48 @@ public class AdminDataController {
 
     @GetMapping("/kitchen-accounts")
     public List<AdminDtos.AccountResponse> kitchenAccounts() {
-        return service.kitchenAccounts().stream().map(x -> new AdminDtos.AccountResponse(x.getId(), x.getUsername(), null, x.getKitchenStation().getId())).toList();
+        return service
+            .kitchenAccounts()
+            .stream()
+            .map(x ->
+                new AdminDtos.AccountResponse(
+                    x.getId(),
+                    x.getUsername(),
+                    null,
+                    x.getKitchenStation().getId()
+                )
+            )
+            .toList();
     }
 
     @PostMapping("/kitchen-accounts")
     @ResponseStatus(HttpStatus.CREATED)
-    public AdminDtos.AccountResponse createKitchen(@RequestBody AdminDtos.KitchenAccountRequest r, Authentication a) {
+    public AdminDtos.AccountResponse createKitchen(
+        @RequestBody AdminDtos.KitchenAccountRequest r,
+        Authentication a
+    ) {
         KitchenAccount x = service.createKitchenAccount(r, actor(a));
-        return new AdminDtos.AccountResponse(x.getId(), x.getUsername(), null, x.getKitchenStation().getId());
+        return new AdminDtos.AccountResponse(
+            x.getId(),
+            x.getUsername(),
+            null,
+            x.getKitchenStation().getId()
+        );
     }
 
     @PutMapping("/kitchen-accounts/{id}")
-    public AdminDtos.AccountResponse updateKitchen(@PathVariable Long id, @RequestBody AdminDtos.KitchenAccountRequest r, Authentication a) {
+    public AdminDtos.AccountResponse updateKitchen(
+        @PathVariable Long id,
+        @RequestBody AdminDtos.KitchenAccountRequest r,
+        Authentication a
+    ) {
         KitchenAccount x = service.updateKitchenAccount(id, r, actor(a));
-        return new AdminDtos.AccountResponse(x.getId(), x.getUsername(), null, x.getKitchenStation().getId());
+        return new AdminDtos.AccountResponse(
+            x.getId(),
+            x.getUsername(),
+            null,
+            x.getKitchenStation().getId()
+        );
     }
 
     @DeleteMapping("/kitchen-accounts/{id}")
@@ -344,6 +448,9 @@ public class AdminDataController {
 
     private AdminDataService.Actor actor(Authentication authentication) {
         AppUserPrincipal principal = (AppUserPrincipal) authentication.getPrincipal();
-        return new AdminDataService.Actor(principal.getAccountId(), AccountType.valueOf(principal.getAccountType()));
+        return new AdminDataService.Actor(
+            principal.getAccountId(),
+            AccountType.valueOf(principal.getAccountType())
+        );
     }
 }

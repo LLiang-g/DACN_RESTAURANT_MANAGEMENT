@@ -4,13 +4,12 @@ import com.sccgroup.restaurant_management.common.exception.BusinessException;
 import com.sccgroup.restaurant_management.common.exception.ResourceNotFoundException;
 import com.sccgroup.restaurant_management.payment.provider.VnPayProvider;
 import com.sccgroup.restaurant_management.payment.service.PaymentService;
+import java.math.BigDecimal;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payments/vnpay")
@@ -23,8 +22,11 @@ public class VnPayController {
     private final PaymentService paymentService;
     private final com.sccgroup.restaurant_management.payment.service.PaymentReturnService returns;
 
-    public VnPayController(VnPayProvider vnPayProvider, PaymentService paymentService,
-                           com.sccgroup.restaurant_management.payment.service.PaymentReturnService returns) {
+    public VnPayController(
+        VnPayProvider vnPayProvider,
+        PaymentService paymentService,
+        com.sccgroup.restaurant_management.payment.service.PaymentReturnService returns
+    ) {
         this.returns = returns;
         this.vnPayProvider = vnPayProvider;
         this.paymentService = paymentService;
@@ -44,8 +46,9 @@ public class VnPayController {
             return rsp("99", "Invalid amount");
         }
 
-        boolean success = "00".equals(params.get("vnp_ResponseCode"))
-                && "00".equals(params.get("vnp_TransactionStatus"));
+        boolean success =
+            "00".equals(params.get("vnp_ResponseCode")) &&
+            "00".equals(params.get("vnp_TransactionStatus"));
 
         // Only a final failure is allowed to release the invoice for another payment.
         if (!success && !"02".equals(params.get("vnp_TransactionStatus"))) {
@@ -53,15 +56,20 @@ public class VnPayController {
         }
 
         try {
-            paymentService.applyResult(params.get("vnp_TxnRef"), amount, success, params.get("vnp_TransactionNo"));
+            paymentService.applyResult(
+                params.get("vnp_TxnRef"),
+                amount,
+                success,
+                params.get("vnp_TransactionNo")
+            );
             return rsp("00", "Confirm Success");
         } catch (ResourceNotFoundException e) {
             return rsp("01", "Order not found");
         } catch (BusinessException e) {
             log.warn("IPN VNPay bị từ chối: {} - {}", e.getCode(), e.getMessage());
             return "PAYMENT_AMOUNT_MISMATCH".equals(e.getCode())
-                    ? rsp("04", "Invalid amount")
-                    : rsp("99", e.getCode());
+                ? rsp("04", "Invalid amount")
+                : rsp("99", e.getCode());
         } catch (Exception e) {
             log.error("Lỗi xử lý IPN VNPay", e);
             return rsp("99", "Unknown error");
@@ -70,21 +78,24 @@ public class VnPayController {
 
     /** Browser navigation only. Neither return nor result lookup applies a payment result. */
     @GetMapping("/return")
-    public org.springframework.http.ResponseEntity<Void> returnPage(@RequestParam Map<String, String> params) {
+    public org.springframework.http.ResponseEntity<Void> returnPage(
+        @RequestParam Map<String, String> params
+    ) {
         return org.springframework.http.ResponseEntity.status(303)
-                .location(returns.returnLocation(params))
-                .header("Cache-Control", "no-store")
-                .header("Referrer-Policy", "no-referrer")
-                .build();
+            .location(returns.returnLocation(params))
+            .header("Cache-Control", "no-store")
+            .header("Referrer-Policy", "no-referrer")
+            .build();
     }
 
     @GetMapping("/result")
     public org.springframework.http.ResponseEntity<com.sccgroup.restaurant_management.payment.service.PaymentReturnService.Result> result(
-            @RequestHeader(value="X-Payment-Result-Token", required=false) String token) {
+        @RequestHeader(value = "X-Payment-Result-Token", required = false) String token
+    ) {
         return org.springframework.http.ResponseEntity.ok()
-                .header("Cache-Control", "no-store")
-                .header("Referrer-Policy", "no-referrer")
-                .body(returns.result(token));
+            .header("Cache-Control", "no-store")
+            .header("Referrer-Policy", "no-referrer")
+            .body(returns.result(token));
     }
 
     private Map<String, String> rsp(String code, String message) {

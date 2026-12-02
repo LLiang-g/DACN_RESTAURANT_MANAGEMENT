@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import {
   getIngredients,
   getRecipesByFood,
   createRecipe,
   updateRecipe,
   deleteRecipe,
-} from "../../services/adminApi";
-import type { Ingredient, Recipe } from "../../types";
+} from '../../services/adminApi';
+import type { Ingredient, Recipe } from '../../types';
 
 /** Dòng công thức tạm khi món chưa được lưu (chưa có foodId). */
 export interface RecipeDraft {
@@ -35,10 +35,10 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
   const persisted = foodId !== undefined;
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [ingredientId, setIngredientId] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [ingredientId, setIngredientId] = useState('');
+  const [quantity, setQuantity] = useState('');
   const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
 
@@ -66,8 +66,8 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
     ? recipes.map((r) => ({
         key: `r${r.id}`,
         ingredientId: r.ingredient?.id ?? 0,
-        name: r.ingredient?.name ?? "",
-        unit: r.ingredient?.unit ?? "",
+        name: r.ingredient?.name ?? '',
+        unit: r.ingredient?.unit ?? '',
         quantity: r.quantityRequired,
         recipe: r,
       }))
@@ -77,32 +77,30 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
           key: `d${index}`,
           ingredientId: d.ingredientId,
           name: ing?.name ?? `Nguyên liệu #${d.ingredientId}`,
-          unit: ing?.unit ?? "",
+          unit: ing?.unit ?? '',
           quantity: d.quantityRequired,
         };
       });
 
   function resetForm() {
     setEditingKey(null);
-    setIngredientId("");
-    setQuantity("");
+    setIngredientId('');
+    setQuantity('');
   }
 
   async function save() {
-    if (
-      !ingredientId ||
-      !Number.isFinite(Number(quantity)) ||
-      Number(quantity) <= 0
-    ) {
-      setError("Chọn nguyên liệu và nhập định lượng lớn hơn 0.");
+    if (!ingredientId || !Number.isFinite(Number(quantity)) || Number(quantity) <= 0) {
+      setError('Chọn nguyên liệu và nhập định lượng lớn hơn 0.');
       return;
     }
-    setError("");
+    setError('');
     const editing = rows.find((r) => r.key === editingKey);
     if (!persisted) {
       const line = { ingredientId: Number(ingredientId), quantityRequired: Number(quantity) };
       const index = editing ? Number(editing.key.slice(1)) : -1;
-      onDraftChange?.(index >= 0 ? draft.map((d, i) => (i === index ? line : d)) : [...draft, line]);
+      onDraftChange?.(
+        index >= 0 ? draft.map((d, i) => (i === index ? line : d)) : [...draft, line],
+      );
       resetForm();
       return;
     }
@@ -119,7 +117,7 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
       setRevision((n) => n + 1);
       onChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được công thức");
+      setError(e instanceof Error ? e.message : 'Không lưu được công thức');
     } finally {
       setBusy(false);
     }
@@ -134,13 +132,13 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
     }
     if (!row.recipe || !confirm(`Xóa ${row.name} khỏi công thức?`)) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
       await deleteRecipe(row.recipe.id);
       setRevision((n) => n + 1);
       onChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không xóa được công thức");
+      setError(e instanceof Error ? e.message : 'Không xóa được công thức');
     } finally {
       setBusy(false);
     }
@@ -165,9 +163,7 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
           >
             <option value="">Chọn nguyên liệu</option>
             {ingredients
-              .filter(
-                (i) => editingKey || !rows.some((r) => r.ingredientId === i.id),
-              )
+              .filter((i) => editingKey || !rows.some((r) => r.ingredientId === i.id))
               .map((i) => (
                 <option key={i.id} value={i.id}>
                   {i.name} ({i.unit})
@@ -177,8 +173,7 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
         </label>
         <label className="form-group">
           Định lượng mỗi phần (
-          {ingredients.find((i) => i.id === Number(ingredientId))?.unit ||
-            "đơn vị nguyên liệu"}
+          {ingredients.find((i) => i.id === Number(ingredientId))?.unit || 'đơn vị nguyên liệu'}
           )
           <input
             className="field wide"
@@ -191,7 +186,7 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
         </label>
       </div>
       <button className="btn-primary" disabled={busy} onClick={save}>
-        {editingKey ? "Lưu định lượng" : "Thêm nguyên liệu"}
+        {editingKey ? 'Lưu định lượng' : 'Thêm nguyên liệu'}
       </button>
       {editingKey && (
         <button className="btn-outline" onClick={resetForm}>
@@ -224,12 +219,8 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
                   }}
                 >
                   Sửa
-                </button>{" "}
-                <button
-                  className="link text-danger"
-                  disabled={busy}
-                  onClick={() => remove(r)}
-                >
+                </button>{' '}
+                <button className="link text-danger" disabled={busy} onClick={() => remove(r)}>
                   Xóa
                 </button>
               </td>
@@ -238,10 +229,7 @@ export default function RecipeEditor({ foodId, draft = [], onDraftChange, onChan
         </tbody>
       </table>
       {!rows.length && (
-        <p>
-          Chưa có công thức. Thêm nguyên liệu để hệ thống tính tồn kho cho món
-          này.
-        </p>
+        <p>Chưa có công thức. Thêm nguyên liệu để hệ thống tính tồn kho cho món này.</p>
       )}
     </section>
   );

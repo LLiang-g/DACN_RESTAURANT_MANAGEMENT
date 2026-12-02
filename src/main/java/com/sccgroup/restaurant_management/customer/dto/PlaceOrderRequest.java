@@ -6,11 +6,7 @@ import java.util.List;
  * Yêu cầu gửi đơn của khách. Có thể gồm món lẻ (items) và/hoặc combo (combos).
  * Mỗi lần gửi luôn tạo MỘT Order mới, không gộp vào Order cũ.
  */
-public record PlaceOrderRequest(
-        Long tableId,
-        List<OrderLine> items,
-        List<OrderComboLine> combos) {
-
+public record PlaceOrderRequest(Long tableId, List<OrderLine> items, List<OrderComboLine> combos) {
     /** Một món lẻ: món, số lượng, các option đã chọn (id trong bảng food_option). */
     public record OrderLine(Long foodId, Integer quantity, List<Long> optionIds) {}
 

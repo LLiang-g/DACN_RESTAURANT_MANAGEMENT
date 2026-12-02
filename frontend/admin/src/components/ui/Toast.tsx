@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 export interface ToastMessage {
   id: number;
-  type: "success" | "error" | "info";
+  type: 'success' | 'error' | 'info';
   text: string;
 }
 
@@ -28,14 +28,10 @@ export default function Toast({ toasts, onDismiss }: ToastProps) {
       {toasts.map((t) => (
         <div key={t.id} className={`toast toast-${t.type}`}>
           <span className="toast-icon">
-            {t.type === "success" ? "✓" : t.type === "error" ? "⚠" : "ℹ"}
+            {t.type === 'success' ? '✓' : t.type === 'error' ? '⚠' : 'ℹ'}
           </span>
           <span className="toast-text">{t.text}</span>
-          <button
-            type="button"
-            className="toast-close"
-            onClick={() => onDismiss(t.id)}
-          >
+          <button type="button" className="toast-close" onClick={() => onDismiss(t.id)}>
             &times;
           </button>
         </div>

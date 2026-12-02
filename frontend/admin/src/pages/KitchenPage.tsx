@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
-import PageHeader from "../components/ui/PageHeader";
-import Tabs from "../components/ui/Tabs";
-import DataTable, { type Column } from "../components/ui/DataTable";
-import RowActions from "../components/ui/RowActions";
-import Modal from "../components/ui/Modal";
-import Toast, { type ToastMessage } from "../components/ui/Toast";
+import { useEffect, useState } from 'react';
+import PageHeader from '../components/ui/PageHeader';
+import Tabs from '../components/ui/Tabs';
+import DataTable, { type Column } from '../components/ui/DataTable';
+import RowActions from '../components/ui/RowActions';
+import Modal from '../components/ui/Modal';
+import Toast, { type ToastMessage } from '../components/ui/Toast';
 import {
   getKitchenStations,
   getCategories,
@@ -15,17 +15,17 @@ import {
   createKitchenAccount,
   updateKitchenAccount,
   deleteKitchenAccount,
-} from "../services/adminApi";
+} from '../services/adminApi';
 
-import type { KitchenStation, KitchenAccount, Category, TabItem } from "../types";
+import type { KitchenStation, KitchenAccount, Category, TabItem } from '../types';
 
 const TABS: TabItem[] = [
-  { key: "kitchens", label: "Khu bếp" },
-  { key: "accounts", label: "Tài khoản bếp" },
+  { key: 'kitchens', label: 'Khu bếp' },
+  { key: 'accounts', label: 'Tài khoản bếp' },
 ];
 
 export default function KitchenPage() {
-  const [tab, setTab] = useState("kitchens");
+  const [tab, setTab] = useState('kitchens');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const [stations, setStations] = useState<KitchenStation[]>([]);
@@ -35,45 +35,79 @@ export default function KitchenPage() {
   // Station Modal
   const [stationModalOpen, setStationModalOpen] = useState(false);
   const [editingStation, setEditingStation] = useState<KitchenStation | null>(null);
-  const [stationName, setStationName] = useState("");
+  const [stationName, setStationName] = useState('');
 
   // Account Modal
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState<KitchenAccount | null>(null);
   const [accountForm, setAccountForm] = useState({
-    username: "",
-    password: "",
+    username: '',
+    password: '',
     stationId: 0,
   });
 
-  const addToast = (type: "success" | "error" | "info", text: string) => {
+  const addToast = (type: 'success' | 'error' | 'info', text: string) => {
     setToasts((prev) => [...prev, { id: Date.now(), type, text }]);
   };
 
   const loadData = async () => {
     try {
       const [s, a, c] = await Promise.all([
-        getKitchenStations().catch(error => { addToast("error", error.message); return []; }),
-        getKitchenAccounts().catch(error => { addToast("error", error.message); return []; }),
-        getCategories().catch(error => { addToast("error", error.message); return []; }),
+        getKitchenStations().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getKitchenAccounts().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getCategories().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
       ]);
       setStations(s);
       setCategories(c);
       setAccounts(a);
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải/lưu được dữ liệu. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không tải/lưu được dữ liệu. Vui lòng thử lại.',
+      );
+    }
   };
 
   useEffect(() => {
     let active = true;
-    Promise.all([getKitchenStations().catch(error => { addToast("error", error.message); return []; }), getKitchenAccounts().catch(error => { addToast("error", error.message); return []; }), getCategories().catch(error => { addToast("error", error.message); return []; })])
-      .then(([stations, accounts, categories]) => { if (active) { setStations(stations); setAccounts(accounts); setCategories(categories); } });
-    return () => { active = false; };
+    Promise.all([
+      getKitchenStations().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getKitchenAccounts().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getCategories().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+    ]).then(([stations, accounts, categories]) => {
+      if (active) {
+        setStations(stations);
+        setAccounts(accounts);
+        setCategories(categories);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Station Handlers
   const handleOpenAddStation = () => {
     setEditingStation(null);
-    setStationName("");
+    setStationName('');
     setStationModalOpen(true);
   };
 
@@ -85,37 +119,47 @@ export default function KitchenPage() {
 
   const handleSaveStation = async () => {
     if (!stationName.trim()) {
-      addToast("error", "Tên khu bếp không được để trống");
+      addToast('error', 'Tên khu bếp không được để trống');
       return;
     }
     try {
       if (editingStation) {
         await updateKitchenStation(editingStation.id, { name: stationName.trim() });
-        addToast("success", `Đã cập nhật khu bếp "${stationName}"`);
+        addToast('success', `Đã cập nhật khu bếp "${stationName}"`);
       } else {
         await createKitchenStation({ name: stationName.trim() });
-        addToast("success", `Đã thêm khu bếp "${stationName}"`);
+        addToast('success', `Đã thêm khu bếp "${stationName}"`);
       }
       setStationModalOpen(false);
       loadData();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteStation = async (st: KitchenStation) => {
     if (!window.confirm(`Xóa khu bếp "${st.name}"?`)) return;
     try {
       await deleteKitchenStation(st.id);
-      addToast("success", `Đã xóa khu bếp "${st.name}"`);
+      addToast('success', `Đã xóa khu bếp "${st.name}"`);
       loadData();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   // Kitchen Account Handlers
   const handleOpenAddAccount = () => {
     setEditingAccount(null);
     setAccountForm({
-      username: "",
-      password: "",
+      username: '',
+      password: '',
       stationId: stations[0]?.id || 0,
     });
     setAccountModalOpen(true);
@@ -125,7 +169,7 @@ export default function KitchenPage() {
     setEditingAccount(acc);
     setAccountForm({
       username: acc.username,
-      password: "",
+      password: '',
       stationId: acc.stationId || acc.kitchenStation?.id || stations[0]?.id || 0,
     });
     setAccountModalOpen(true);
@@ -133,15 +177,15 @@ export default function KitchenPage() {
 
   const handleSaveAccount = async () => {
     if (!accountForm.username.trim()) {
-      addToast("error", "Tên đăng nhập không được để trống");
+      addToast('error', 'Tên đăng nhập không được để trống');
       return;
     }
     if (!editingAccount && !accountForm.password.trim()) {
-      addToast("error", "Vui lòng nhập mật khẩu cho tài khoản mới");
+      addToast('error', 'Vui lòng nhập mật khẩu cho tài khoản mới');
       return;
     }
     if (!accountForm.stationId) {
-      addToast("error", "Vui lòng chọn khu bếp");
+      addToast('error', 'Vui lòng chọn khu bếp');
       return;
     }
 
@@ -152,39 +196,52 @@ export default function KitchenPage() {
           password: accountForm.password ? accountForm.password : undefined,
           stationId: accountForm.stationId,
         });
-        addToast("success", `Đã cập nhật tài khoản "${accountForm.username}"`);
+        addToast('success', `Đã cập nhật tài khoản "${accountForm.username}"`);
       } else {
         await createKitchenAccount({
           username: accountForm.username.trim(),
           password: accountForm.password,
           stationId: accountForm.stationId,
         });
-        addToast("success", `Đã tạo tài khoản "${accountForm.username}"`);
+        addToast('success', `Đã tạo tài khoản "${accountForm.username}"`);
       }
       setAccountModalOpen(false);
       loadData();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteAccount = async (acc: KitchenAccount) => {
     if (!window.confirm(`Xóa tài khoản bếp "${acc.username}"?`)) return;
     try {
       await deleteKitchenAccount(acc.id);
-      addToast("success", `Đã xóa tài khoản "${acc.username}"`);
+      addToast('success', `Đã xóa tài khoản "${acc.username}"`);
       loadData();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const stationColumns: Column<KitchenStation>[] = [
-
-    { key: "name", header: "Tên khu bếp", className: "strong" },
-    { key: "categories", header: "Số danh mục", render: st => categories.filter(c => c.kitchenStation?.id === st.id).length },
+    { key: 'name', header: 'Tên khu bếp', className: 'strong' },
     {
-      key: "accCount",
-      header: "Số tài khoản",
+      key: 'categories',
+      header: 'Số danh mục',
+      render: (st) => categories.filter((c) => c.kitchenStation?.id === st.id).length,
+    },
+    {
+      key: 'accCount',
+      header: 'Số tài khoản',
       render: (st) => {
         const count = accounts.filter(
-          (a) => a.stationId === st.id || a.kitchenStation?.id === st.id
+          (a) => a.stationId === st.id || a.kitchenStation?.id === st.id,
         ).length;
         return count;
       },
@@ -192,15 +249,15 @@ export default function KitchenPage() {
   ];
 
   const accountColumns: Column<KitchenAccount>[] = [
-    { key: "username", header: "Tên đăng nhập", className: "strong" },
+    { key: 'username', header: 'Tên đăng nhập', className: 'strong' },
     {
-      key: "station",
-      header: "Khu bếp",
+      key: 'station',
+      header: 'Khu bếp',
       render: (a) => {
         const station =
           a.kitchenStation?.name ||
           stations.find((s) => s.id === a.stationId)?.name ||
-          "Chưa phân bổ";
+          'Chưa phân bổ';
         return station;
       },
     },
@@ -208,13 +265,18 @@ export default function KitchenPage() {
 
   return (
     <div className="kitchen-page">
-      <Toast toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
+      <Toast
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+      />
 
       <PageHeader
-        title={tab === "kitchens" ? "Khu bếp" : "Tài khoản bếp"}
-        subtitle={tab === "kitchens" ? `${stations.length} khu bếp` : `${accounts.length} tài khoản`}
+        title={tab === 'kitchens' ? 'Khu bếp' : 'Tài khoản bếp'}
+        subtitle={
+          tab === 'kitchens' ? `${stations.length} khu bếp` : `${accounts.length} tài khoản`
+        }
       >
-        {tab === "kitchens" ? (
+        {tab === 'kitchens' ? (
           <button type="button" className="btn-primary" onClick={handleOpenAddStation}>
             + Thêm khu bếp
           </button>
@@ -227,7 +289,7 @@ export default function KitchenPage() {
 
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
 
-      {tab === "kitchens" ? (
+      {tab === 'kitchens' ? (
         <DataTable
           columns={stationColumns}
           rows={stations}
@@ -257,7 +319,7 @@ export default function KitchenPage() {
       <Modal
         isOpen={stationModalOpen}
         onClose={() => setStationModalOpen(false)}
-        title={editingStation ? "Sửa khu vực bếp" : "Thêm khu vực bếp mới"}
+        title={editingStation ? 'Sửa khu vực bếp' : 'Thêm khu vực bếp mới'}
         footer={
           <>
             <button
@@ -267,11 +329,7 @@ export default function KitchenPage() {
             >
               Hủy
             </button>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleSaveStation}
-            >
+            <button type="button" className="btn-primary" onClick={handleSaveStation}>
               Lưu khu bếp
             </button>
           </>
@@ -296,7 +354,7 @@ export default function KitchenPage() {
       <Modal
         isOpen={accountModalOpen}
         onClose={() => setAccountModalOpen(false)}
-        title={editingAccount ? "Sửa tài khoản bếp" : "Thêm tài khoản bếp mới"}
+        title={editingAccount ? 'Sửa tài khoản bếp' : 'Thêm tài khoản bếp mới'}
         footer={
           <>
             <button
@@ -306,11 +364,7 @@ export default function KitchenPage() {
             >
               Hủy
             </button>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleSaveAccount}
-            >
+            <button type="button" className="btn-primary" onClick={handleSaveAccount}>
               Lưu tài khoản
             </button>
           </>
@@ -323,24 +377,20 @@ export default function KitchenPage() {
             className="field wide"
             placeholder="Ví dụ: bepnong01, beplau01..."
             value={accountForm.username}
-            onChange={(e) =>
-              setAccountForm({ ...accountForm, username: e.target.value })
-            }
+            onChange={(e) => setAccountForm({ ...accountForm, username: e.target.value })}
           />
         </div>
 
         <div className="form-group">
           <label className="form-label">
-            {editingAccount ? "Mật khẩu mới (bỏ trống nếu không đổi)" : "Mật khẩu *"}
+            {editingAccount ? 'Mật khẩu mới (bỏ trống nếu không đổi)' : 'Mật khẩu *'}
           </label>
           <input
             type="password"
             className="field wide"
             placeholder="Nhập mật khẩu..."
             value={accountForm.password}
-            onChange={(e) =>
-              setAccountForm({ ...accountForm, password: e.target.value })
-            }
+            onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
           />
         </div>
 

@@ -28,7 +28,6 @@ public class PosOrderItemController {
         return ResponseEntity.noContent().build();
     }
 
-
     @PatchMapping("/{id}/served")
     public ResponseEntity<Void> served(@PathVariable Long id) {
         posOrderActionService.markServed(id);
@@ -36,7 +35,10 @@ public class PosOrderItemController {
     }
 
     @PatchMapping("/{id}/return")
-    public ResponseEntity<Void> returnItem(@PathVariable Long id, @RequestBody ReturnRequest request) {
+    public ResponseEntity<Void> returnItem(
+        @PathVariable Long id,
+        @RequestBody ReturnRequest request
+    ) {
         posOrderActionService.markReturned(id, request.reason());
         return ResponseEntity.noContent().build();
     }

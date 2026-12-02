@@ -1,5 +1,9 @@
 package com.sccgroup.restaurant_management.payment.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import com.sccgroup.restaurant_management.common.exception.ConflictException;
 import com.sccgroup.restaurant_management.common.exception.ResourceNotFoundException;
 import com.sccgroup.restaurant_management.common.realtime.RealtimeEventPublisher;
@@ -9,25 +13,29 @@ import com.sccgroup.restaurant_management.domain.entity.floor.*;
 import com.sccgroup.restaurant_management.domain.repository.account.ActivityLogRepository;
 import com.sccgroup.restaurant_management.domain.repository.billing.*;
 import com.sccgroup.restaurant_management.domain.repository.order.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.*;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.*;
 
 class CollectionVerificationTest {
+
     final InvoiceRepository invoices = mock(InvoiceRepository.class);
     final PaymentTransactionRepository transactions = mock(PaymentTransactionRepository.class);
     final CollectionEntryRepository entries = mock(CollectionEntryRepository.class);
     final CollectionCaseRepository cases = mock(CollectionCaseRepository.class);
     final ActivityLogRepository logs = mock(ActivityLogRepository.class);
     final RealtimeEventPublisher events = mock(RealtimeEventPublisher.class);
-    final AppUserPrincipal receptionist = new AppUserPrincipal(10L, "test-pos", "", "STAFF", "RECEPTIONIST");
+    final AppUserPrincipal receptionist = new AppUserPrincipal(
+        10L,
+        "test-pos",
+        "",
+        "STAFF",
+        "RECEPTIONIST"
+    );
     final AppUserPrincipal admin = new AppUserPrincipal(11L, "test-admin", "", "STAFF", "ADMIN");
     final List<CollectionEntry> stored = new ArrayList<>();
     final List<CollectionCase> storedCases = new ArrayList<>();
@@ -35,9 +43,20 @@ class CollectionVerificationTest {
     Invoice invoice;
     CollectionEntry evidence;
 
-    @BeforeEach void setup() {
-        service = new CollectionService(invoices, transactions, entries, cases,
-                mock(OrderItemRepository.class), mock(OrderComboRepository.class), logs, events, mock(PaymentGroupMemberRepository.class));
+    @BeforeEach
+    void setup() {
+        service = new CollectionService(
+            invoices,
+            transactions,
+            entries,
+            cases,
+            mock(OrderItemRepository.class),
+            mock(OrderComboRepository.class),
+            logs,
+            events,
+            mock(PaymentGroupMemberRepository.class),
+            mock(PaymentGroupCompletionService.class)
+        );
         RestaurantTable table = new RestaurantTable("1", "B01", TableStatus.SERVING);
         ReflectionTestUtils.setField(table, "id", 1L);
         invoice = new Invoice(table, InvoiceStatus.OPEN, LocalDateTime.now());
@@ -51,17 +70,32 @@ class CollectionVerificationTest {
         when(entries.findByInvoiceIdOrderByIdAsc(7L)).thenAnswer(x -> stored);
         when(cases.forInvoice(7L)).thenAnswer(x -> storedCases);
         when(cases.save(any(CollectionCase.class))).thenAnswer(x -> {
-            CollectionCase c = x.getArgument(0); storedCases.add(c); return c;
+            CollectionCase c = x.getArgument(0);
+            storedCases.add(c);
+            return c;
         });
     }
+
     CollectionEntry entry(long id, String source, boolean verified) {
-        CollectionEntry e = new CollectionEntry(invoice, "TEST:" + id, source,
-                new BigDecimal("159000"), null, null, "BANK-REF-" + id, null,
-                "Test receipt", 10L, verified);
+        CollectionEntry e = new CollectionEntry(
+            invoice,
+            "TEST:" + id,
+            source,
+            new BigDecimal("159000"),
+            null,
+            null,
+            "BANK-REF-" + id,
+            null,
+            "Test receipt",
+            10L,
+            verified
+        );
         ReflectionTestUtils.setField(e, "id", id);
         return e;
     }
-    @Test void repeatVerificationCountsMoneyAndAuditOnlyOnce() {
+
+    @Test
+    void repeatVerificationCountsMoneyAndAuditOnlyOnce() {
         var first = service.verify(7L, 20L, true, false, receptionist);
         LocalDateTime paidAt = invoice.getPaidAt();
         var retry = service.verify(7L, 20L, true, false, receptionist);
@@ -74,20 +108,30 @@ class CollectionVerificationTest {
         verify(logs, times(1)).save(any());
         verify(cases, never()).save(any());
     }
-    @Test void repeatDiscardDoesNotReceiveMoneyAndCannotBeVerifiedLater() {
+
+    @Test
+    void repeatDiscardDoesNotReceiveMoneyAndCannotBeVerifiedLater() {
         service.verify(7L, 20L, false, true, receptionist);
         var retry = service.verify(7L, 20L, false, true, receptionist);
         assertThat(retry.received()).isZero();
         assertThat(evidence.getStatus()).isEqualTo("VOID");
-        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, receptionist)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, receptionist)).isInstanceOf(
+            ConflictException.class
+        );
         verify(logs, times(1)).save(any());
     }
-    @Test void receivedMoneyCannotBeDiscarded() {
+
+    @Test
+    void receivedMoneyCannotBeDiscarded() {
         service.verify(7L, 20L, true, false, receptionist);
-        assertThatThrownBy(() -> service.verify(7L, 20L, false, true, receptionist)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() -> service.verify(7L, 20L, false, true, receptionist)).isInstanceOf(
+            ConflictException.class
+        );
         assertThat(evidence.getStatus()).isEqualTo("VERIFIED");
     }
-    @Test void lateEvidenceAfterSettlementCreatesOnlyOneRefundCase() {
+
+    @Test
+    void lateEvidenceAfterSettlementCreatesOnlyOneRefundCase() {
         stored.add(entry(21L, "BANK", true));
         invoice.setStatus(InvoiceStatus.PAID);
         invoice.setPaidAt(LocalDateTime.of(2026, 1, 1, 12, 0));
@@ -99,30 +143,56 @@ class CollectionVerificationTest {
         assertThat(invoice.getPaidAt()).isEqualTo(LocalDateTime.of(2026, 1, 1, 12, 0));
         verify(cases, times(1)).save(any());
     }
-    @Test void cannotVerifyAnEntryFromAnotherInvoice() {
+
+    @Test
+    void cannotVerifyAnEntryFromAnotherInvoice() {
         Invoice other = new Invoice(invoice.getTable(), InvoiceStatus.OPEN, LocalDateTime.now());
         ReflectionTestUtils.setField(other, "id", 8L);
         ReflectionTestUtils.setField(evidence, "invoice", other);
-        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, receptionist)).isInstanceOf(ResourceNotFoundException.class);
+        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, receptionist)).isInstanceOf(
+            ResourceNotFoundException.class
+        );
         assertThat(evidence.getStatus()).isEqualTo("EVIDENCE");
     }
-    @Test void anonymousAndKitchenCannotVerifyOrListEvidence() {
+
+    @Test
+    void anonymousAndKitchenCannotVerifyOrListEvidence() {
         AppUserPrincipal kitchen = new AppUserPrincipal(12L, "kitchen", "", "KITCHEN", "KITCHEN");
-        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, null)).isInstanceOf(AccessDeniedException.class);
-        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, kitchen)).isInstanceOf(AccessDeniedException.class);
-        assertThatThrownBy(() -> service.pendingEvidence(kitchen, 0)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, null)).isInstanceOf(
+            AccessDeniedException.class
+        );
+        assertThatThrownBy(() -> service.verify(7L, 20L, true, false, kitchen)).isInstanceOf(
+            AccessDeniedException.class
+        );
+        assertThatThrownBy(() -> service.pendingEvidence(kitchen, 0)).isInstanceOf(
+            AccessDeniedException.class
+        );
         verify(invoices, never()).findByIdForUpdate(anyLong());
     }
-    @Test void receptionistCannotInvokeAnyRefundOrReviewAction() {
+
+    @Test
+    void receptionistCannotInvokeAnyRefundOrReviewAction() {
         for (String action : List.of("match", "additional", "start", "complete")) {
-            assertThatThrownBy(() -> service.caseAction(30L, action,
-                    new CollectionService.CaseAction("REF-1", "Checked receipt", true), receptionist))
-                    .isInstanceOf(AccessDeniedException.class);
+            assertThatThrownBy(() ->
+                service.caseAction(
+                    30L,
+                    action,
+                    new CollectionService.CaseAction("REF-1", "Checked receipt", true),
+                    receptionist
+                )
+            ).isInstanceOf(AccessDeniedException.class);
         }
         verify(invoices, never()).findByIdForUpdate(anyLong());
     }
-    @Test void completedRefundCanBeListedAndRepeatedWithoutChangingMoney() {
-        CollectionCase c = new CollectionCase(evidence, new BigDecimal("159000"), false, "Excess receipt");
+
+    @Test
+    void completedRefundCanBeListedAndRepeatedWithoutChangingMoney() {
+        CollectionCase c = new CollectionCase(
+            evidence,
+            new BigDecimal("159000"),
+            false,
+            "Excess receipt"
+        );
         ReflectionTestUtils.setField(c, "id", 30L);
         when(cases.invoiceId(30L)).thenReturn(Optional.of(7L));
         when(cases.findById(30L)).thenReturn(Optional.of(c));
@@ -138,7 +208,13 @@ class CollectionVerificationTest {
         assertThat(history.getFirst().completionNote()).isEqualTo("Returned to customer");
         assertThat(service.summary(7L).received()).isZero();
         verify(logs, times(2)).save(any());
-        assertThatThrownBy(() -> service.caseAction(30L, "complete",
-                new CollectionService.CaseAction("DIFFERENT", "Other receipt", true), admin)).isInstanceOf(ConflictException.class);
+        assertThatThrownBy(() ->
+            service.caseAction(
+                30L,
+                "complete",
+                new CollectionService.CaseAction("DIFFERENT", "Other receipt", true),
+                admin
+            )
+        ).isInstanceOf(ConflictException.class);
     }
 }

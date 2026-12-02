@@ -4,14 +4,13 @@ import com.sccgroup.restaurant_management.domain.entity.inventory.Ingredient;
 import com.sccgroup.restaurant_management.domain.entity.inventory.Recipe;
 import com.sccgroup.restaurant_management.domain.entity.menu.AdjustType;
 import com.sccgroup.restaurant_management.domain.entity.menu.Option;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /**
  * Tính lượng nguyên liệu cần cho một dòng món (BOM + ảnh hưởng của option) và
@@ -34,7 +33,11 @@ public class IngredientRequirementCalculator {
      * @param quantity số phần
      * @param options  các option khách đã chọn (có thể rỗng)
      */
-    public List<IngredientNeed> calculate(Collection<Recipe> recipes, int quantity, Collection<Option> options) {
+    public List<IngredientNeed> calculate(
+        Collection<Recipe> recipes,
+        int quantity,
+        Collection<Option> options
+    ) {
         BigDecimal scale = BigDecimal.ONE;
         for (Option option : options) {
             if (option.getScaleFactor() != null) {
@@ -49,14 +52,23 @@ public class IngredientRequirementCalculator {
             if (recipe.getQuantityRequired() == null) continue;
             Ingredient ingredient = recipe.getIngredient();
             ingredients.putIfAbsent(ingredient.getId(), ingredient);
-            perUnit.merge(ingredient.getId(), recipe.getQuantityRequired().multiply(scale), BigDecimal::add);
+            perUnit.merge(
+                ingredient.getId(),
+                recipe.getQuantityRequired().multiply(scale),
+                BigDecimal::add
+            );
         }
 
         for (Option option : options) {
-            if (option.getIngredient() == null || option.getAdjustAmount() == null || option.getAdjustType() == null) continue;
+            if (
+                option.getIngredient() == null ||
+                option.getAdjustAmount() == null ||
+                option.getAdjustType() == null
+            ) continue;
             Ingredient ingredient = option.getIngredient();
             ingredients.putIfAbsent(ingredient.getId(), ingredient);
-            BigDecimal delta = option.getAdjustType() == AdjustType.ADD
+            BigDecimal delta =
+                option.getAdjustType() == AdjustType.ADD
                     ? option.getAdjustAmount()
                     : option.getAdjustAmount().negate();
             perUnit.merge(ingredient.getId(), delta, BigDecimal::add);
@@ -77,7 +89,9 @@ public class IngredientRequirementCalculator {
     public Map<Long, List<Recipe>> groupByFood(Collection<Recipe> recipes) {
         Map<Long, List<Recipe>> result = new java.util.HashMap<>();
         for (Recipe recipe : recipes) {
-            result.computeIfAbsent(recipe.getFood().getId(), key -> new java.util.ArrayList<>()).add(recipe);
+            result
+                .computeIfAbsent(recipe.getFood().getId(), key -> new java.util.ArrayList<>())
+                .add(recipe);
         }
         return result;
     }
@@ -88,8 +102,10 @@ public class IngredientRequirementCalculator {
      */
     public boolean isSufficient(List<IngredientNeed> needs, Map<Long, BigDecimal> alreadyUsed) {
         for (IngredientNeed need : needs) {
-            BigDecimal stock = need.ingredient().getStockQuantity() == null
-                    ? BigDecimal.ZERO : need.ingredient().getStockQuantity();
+            BigDecimal stock =
+                need.ingredient().getStockQuantity() == null
+                    ? BigDecimal.ZERO
+                    : need.ingredient().getStockQuantity();
             BigDecimal used = alreadyUsed.getOrDefault(need.ingredient().getId(), BigDecimal.ZERO);
             if (stock.subtract(used).compareTo(need.amount()) < 0) {
                 return false;
@@ -112,7 +128,10 @@ public class IngredientRequirementCalculator {
      * @param reserved        ingredientId -> lượng đã giữ chỗ bởi các đơn chưa tới bếp
      * @return null nếu món không có công thức (không giới hạn được)
      */
-    public Integer maxPortions(List<IngredientNeed> perPortionNeeds, Map<Long, BigDecimal> reserved) {
+    public Integer maxPortions(
+        List<IngredientNeed> perPortionNeeds,
+        Map<Long, BigDecimal> reserved
+    ) {
         if (perPortionNeeds.isEmpty()) return null;
         Map<Long, Ingredient> ingredients = new LinkedHashMap<>();
         Map<Long, BigDecimal> total = new LinkedHashMap<>();
@@ -124,7 +143,8 @@ public class IngredientRequirementCalculator {
         for (Map.Entry<Long, BigDecimal> entry : total.entrySet()) {
             BigDecimal stock = ingredients.get(entry.getKey()).getStockQuantity();
             BigDecimal available = (stock == null ? BigDecimal.ZERO : stock)
-                    .subtract(reserved.getOrDefault(entry.getKey(), BigDecimal.ZERO)).max(BigDecimal.ZERO);
+                .subtract(reserved.getOrDefault(entry.getKey(), BigDecimal.ZERO))
+                .max(BigDecimal.ZERO);
             BigDecimal portions = available.divide(entry.getValue(), 0, RoundingMode.FLOOR);
             best = Math.min(best, portions.min(BigDecimal.valueOf(9999)).intValue());
         }

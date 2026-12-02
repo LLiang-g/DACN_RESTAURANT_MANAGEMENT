@@ -2,10 +2,9 @@ package com.sccgroup.restaurant_management.pos.controller;
 
 import com.sccgroup.restaurant_management.pos.dto.TableOverviewResponse;
 import com.sccgroup.restaurant_management.pos.service.PosTableService;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/pos/tables")

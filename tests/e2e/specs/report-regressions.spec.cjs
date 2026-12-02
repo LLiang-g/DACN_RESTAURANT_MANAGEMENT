@@ -1,4 +1,13 @@
-const { test, expect, api, response, order, itemId, approve, sql } = require('../support/fixture.cjs');
+const {
+  test,
+  expect,
+  api,
+  response,
+  order,
+  itemId,
+  approve,
+  sql,
+} = require('../support/fixture.cjs');
 
 for (const [caseId, method, route, role] of [
   ['UC05-02', 'GET', '/api/customer/tables/999999999/invoice', null],
@@ -15,7 +24,10 @@ test('UC06-02 customer cannot cancel a cooking item', async () => {
   const id = await itemId(placed.invoiceId);
   await approve(id);
   await api('/api/kds/items/' + id + '/start', { role: 'hot', method: 'POST' });
-  const result = await response('/api/customer/tables/900002/order-items/' + id + '/cancel', { role: null, method: 'POST' });
+  const result = await response('/api/customer/tables/900002/order-items/' + id + '/cancel', {
+    role: null,
+    method: 'POST',
+  });
   expect(result.status).toBe(400);
   expect((await result.json()).message).toContain('Bếp đã bắt đầu chế biến món này');
   expect(sql('SELECT status FROM order_item WHERE id=' + id)).toBe('COOKING');
@@ -27,7 +39,9 @@ test('UC10-02 reject records the reason and removes the item from the total', as
   const reason = 'Hết hàng lạnh';
   await api('/api/pos/order-items/' + id + '/reject', { method: 'PATCH', data: { reason } });
   expect(sql('SELECT status FROM order_item WHERE id=' + id)).toBe('REJECTED');
-  expect(sql('SELECT HEX(note) FROM order_item WHERE id=' + id)).toBe(Buffer.from(reason, 'utf8').toString('hex').toUpperCase());
+  expect(sql('SELECT HEX(note) FROM order_item WHERE id=' + id)).toBe(
+    Buffer.from(reason, 'utf8').toString('hex').toUpperCase(),
+  );
   expect((await api('/api/pos/invoices/' + placed.invoiceId)).totalAmount).toBe(0);
 });
 
@@ -48,7 +62,13 @@ test('UC14-01 serving a completed item sets the served timestamp', async () => {
   await api('/api/kds/items/' + id + '/start', { role: 'hot', method: 'POST' });
   await api('/api/kds/items/' + id + '/finish', { role: 'hot', method: 'POST' });
   await api('/api/pos/order-items/' + id + '/served', { method: 'PATCH' });
-  expect(sql("SELECT COUNT(*) FROM order_item WHERE id=" + id + " AND status='SERVED' AND served_at IS NOT NULL")).toBe('1');
+  expect(
+    sql(
+      'SELECT COUNT(*) FROM order_item WHERE id=' +
+        id +
+        " AND status='SERVED' AND served_at IS NOT NULL",
+    ),
+  ).toBe('1');
 });
 
 test('UC16-02 a table with an open invoice cannot be freed', async () => {
@@ -61,8 +81,15 @@ test('UC16-02 a table with an open invoice cannot be freed', async () => {
 
 test('UC23-02 inventory adjustment requires ADD or REMOVE', async () => {
   const result = await response('/api/admin/options', {
-    role: 'admin', method: 'POST',
-    data: { name: 'E2E invalid adjustment', foodId: 900001, groupId: 900001, ingredientId: 900001, adjustAmount: 0.1 },
+    role: 'admin',
+    method: 'POST',
+    data: {
+      name: 'E2E invalid adjustment',
+      foodId: 900001,
+      groupId: 900001,
+      ingredientId: 900001,
+      adjustAmount: 0.1,
+    },
   });
   expect(result.status).toBe(400);
   expect((await result.json()).message).toMatch(/Adjust type is required/i);
@@ -70,10 +97,16 @@ test('UC23-02 inventory adjustment requires ADD or REMOVE', async () => {
 
 test('UC03-02 a required single-choice group rejects zero or two selections', async () => {
   sql("UPDATE option_group SET selection_type='SINGLE_CHOICE' WHERE id=900001");
-  sql("INSERT INTO food_option(id,food_id,group_id,name) VALUES(900002,900001,900001,'E2E second choice')");
-  for (const [optionIds, message] of [[[], 'Vui lòng chọn'], [[900001, 900002], 'chỉ được chọn một tùy chọn']]) {
+  sql(
+    "INSERT INTO food_option(id,food_id,group_id,name) VALUES(900002,900001,900001,'E2E second choice')",
+  );
+  for (const [optionIds, message] of [
+    [[], 'Vui lòng chọn'],
+    [[900001, 900002], 'chỉ được chọn một tùy chọn'],
+  ]) {
     const result = await response('/api/customer/orders', {
-      role: null, method: 'POST',
+      role: null,
+      method: 'POST',
       headers: { 'Idempotency-Key': require('node:crypto').randomUUID() },
       data: { tableId: 900002, items: [{ foodId: 900001, quantity: 1, optionIds }], combos: [] },
     });

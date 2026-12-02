@@ -31,9 +31,23 @@ public class Recipe {
         this.quantityRequired = quantityRequired;
     }
 
-    public Long getId() { return id; }
-    public Food getFood() { return food; }
-    public Ingredient getIngredient() { return ingredient; }
-    public BigDecimal getQuantityRequired() { return quantityRequired; }
-    public void setQuantityRequired(BigDecimal v) { this.quantityRequired = v; }
+    public Long getId() {
+        return id;
+    }
+
+    public Food getFood() {
+        return food;
+    }
+
+    public Ingredient getIngredient() {
+        return ingredient;
+    }
+
+    public BigDecimal getQuantityRequired() {
+        return quantityRequired;
+    }
+
+    public void setQuantityRequired(BigDecimal v) {
+        this.quantityRequired = v;
+    }
 }

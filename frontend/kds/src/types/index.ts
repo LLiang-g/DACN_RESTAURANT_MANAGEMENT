@@ -1,11 +1,5 @@
 export type OrderItemStatus =
-  | 'PENDING'
-  | 'CONFIRMED'
-  | 'REJECTED'
-  | 'COOKING'
-  | 'DONE'
-  | 'SERVED'
-  | 'RETURNED';
+  'PENDING' | 'CONFIRMED' | 'REJECTED' | 'COOKING' | 'DONE' | 'SERVED' | 'RETURNED';
 
 export interface KitchenStation {
   id: number;

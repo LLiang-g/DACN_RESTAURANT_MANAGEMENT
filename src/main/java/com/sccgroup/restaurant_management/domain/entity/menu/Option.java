@@ -48,21 +48,71 @@ public class Option {
         this.optionGroup = optionGroup;
     }
 
-    public Long getId() { return id; }
-    public Food getFood() { return food; }
-    public void setFood(Food food) { this.food = food; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public OptionGroup getOptionGroup() { return optionGroup; }
-    public void setOptionGroup(OptionGroup optionGroup) { this.optionGroup = optionGroup; }
-    public Ingredient getIngredient() { return ingredient; }
-    public void setIngredient(Ingredient ingredient) { this.ingredient = ingredient; }
-    public BigDecimal getAdjustAmount() { return adjustAmount; }
-    public void setAdjustAmount(BigDecimal v) { this.adjustAmount = v; }
-    public AdjustType getAdjustType() { return adjustType; }
-    public void setAdjustType(AdjustType v) { this.adjustType = v; }
-    public BigDecimal getPriceDelta() { return priceDelta; }
-    public void setPriceDelta(BigDecimal v) { this.priceDelta = v; }
-    public BigDecimal getScaleFactor() { return scaleFactor; }
-    public void setScaleFactor(BigDecimal v) { this.scaleFactor = v; }
+    public Long getId() {
+        return id;
+    }
+
+    public Food getFood() {
+        return food;
+    }
+
+    public void setFood(Food food) {
+        this.food = food;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public OptionGroup getOptionGroup() {
+        return optionGroup;
+    }
+
+    public void setOptionGroup(OptionGroup optionGroup) {
+        this.optionGroup = optionGroup;
+    }
+
+    public Ingredient getIngredient() {
+        return ingredient;
+    }
+
+    public void setIngredient(Ingredient ingredient) {
+        this.ingredient = ingredient;
+    }
+
+    public BigDecimal getAdjustAmount() {
+        return adjustAmount;
+    }
+
+    public void setAdjustAmount(BigDecimal v) {
+        this.adjustAmount = v;
+    }
+
+    public AdjustType getAdjustType() {
+        return adjustType;
+    }
+
+    public void setAdjustType(AdjustType v) {
+        this.adjustType = v;
+    }
+
+    public BigDecimal getPriceDelta() {
+        return priceDelta;
+    }
+
+    public void setPriceDelta(BigDecimal v) {
+        this.priceDelta = v;
+    }
+
+    public BigDecimal getScaleFactor() {
+        return scaleFactor;
+    }
+
+    public void setScaleFactor(BigDecimal v) {
+        this.scaleFactor = v;
+    }
 }

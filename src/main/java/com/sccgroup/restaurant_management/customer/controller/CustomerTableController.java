@@ -20,7 +20,10 @@ public class CustomerTableController {
     private final CustomerInvoiceService invoiceService;
     private final CustomerCallStaffService callStaffService;
 
-    public CustomerTableController(CustomerInvoiceService invoiceService, CustomerCallStaffService callStaffService) {
+    public CustomerTableController(
+        CustomerInvoiceService invoiceService,
+        CustomerCallStaffService callStaffService
+    ) {
         this.invoiceService = invoiceService;
         this.callStaffService = callStaffService;
     }
@@ -31,7 +34,10 @@ public class CustomerTableController {
     }
 
     @PostMapping("/order-items/{orderItemId}/cancel")
-    public InvoiceViewResponse cancelItem(@PathVariable Long tableId, @PathVariable Long orderItemId) {
+    public InvoiceViewResponse cancelItem(
+        @PathVariable Long tableId,
+        @PathVariable Long orderItemId
+    ) {
         return invoiceService.cancelItem(tableId, orderItemId);
     }
 

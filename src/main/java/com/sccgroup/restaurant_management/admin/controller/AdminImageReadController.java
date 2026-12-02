@@ -9,12 +9,18 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/customer/media")
 public class AdminImageReadController {
+
     private final AdminImageService service;
-    public AdminImageReadController(AdminImageService service) { this.service = service; }
+
+    public AdminImageReadController(AdminImageService service) {
+        this.service = service;
+    }
+
     @GetMapping("/{filename}")
     public ResponseEntity<FileSystemResource> read(@PathVariable String filename) {
-        return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG)
-            .header("X-Content-Type-Options","nosniff")
+        return ResponseEntity.ok()
+            .contentType(MediaType.IMAGE_PNG)
+            .header("X-Content-Type-Options", "nosniff")
             .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)))
             .body(new FileSystemResource(service.get(filename)));
     }

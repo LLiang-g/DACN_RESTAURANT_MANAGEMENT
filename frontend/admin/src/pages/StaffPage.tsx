@@ -1,22 +1,22 @@
-import { useEffect, useState } from "react";
-import PageHeader from "../components/ui/PageHeader";
-import DataTable, { type Column } from "../components/ui/DataTable";
-import RowActions from "../components/ui/RowActions";
-import Modal from "../components/ui/Modal";
-import Toast, { type ToastMessage } from "../components/ui/Toast";
+import { useEffect, useState } from 'react';
+import PageHeader from '../components/ui/PageHeader';
+import DataTable, { type Column } from '../components/ui/DataTable';
+import RowActions from '../components/ui/RowActions';
+import Modal from '../components/ui/Modal';
+import Toast, { type ToastMessage } from '../components/ui/Toast';
 import {
   getStaffAccounts,
   createStaffAccount,
   updateStaffAccount,
   deleteStaffAccount,
   getActivityLogs,
-} from "../services/adminApi";
+} from '../services/adminApi';
 
-import ActivityJournal from "../components/admin/ActivityJournal";
-import type { StaffAccount, ActivityLog, StaffRole } from "../types";
+import ActivityJournal from '../components/admin/ActivityJournal';
+import type { StaffAccount, ActivityLog, StaffRole } from '../types';
 
 export default function StaffPage() {
-  const [tab, setTab] = useState("accounts");
+  const [tab, setTab] = useState('accounts');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const [staffAccounts, setStaffAccounts] = useState<StaffAccount[]>([]);
@@ -27,43 +27,69 @@ export default function StaffPage() {
   const [editingStaff, setEditingStaff] = useState<StaffAccount | null>(null);
   const [staffForm, setStaffForm] = useState<{
     username: string;
-    password: "";
+    password: '';
     role: StaffRole;
   }>({
-    username: "",
-    password: "",
-    role: "RECEPTIONIST",
+    username: '',
+    password: '',
+    role: 'RECEPTIONIST',
   });
 
-  const addToast = (type: "success" | "error" | "info", text: string) => {
+  const addToast = (type: 'success' | 'error' | 'info', text: string) => {
     setToasts((prev) => [...prev, { id: Date.now(), type, text }]);
   };
 
   const loadData = async () => {
     try {
       const [st, lg] = await Promise.all([
-        getStaffAccounts().catch(error => { addToast("error", error.message); return []; }),
-        getActivityLogs().catch(error => { addToast("error", error.message); return []; }),
+        getStaffAccounts().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getActivityLogs().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
       ]);
       setStaffAccounts(st);
       setLogs(lg);
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải/lưu được dữ liệu. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không tải/lưu được dữ liệu. Vui lòng thử lại.',
+      );
+    }
   };
 
   useEffect(() => {
     let active = true;
-    Promise.all([getStaffAccounts().catch(error => { addToast("error", error.message); return []; }), getActivityLogs().catch(error => { addToast("error", error.message); return []; })])
-      .then(([accounts, logs]) => { if (active) { setStaffAccounts(accounts); setLogs(logs); } });
-    return () => { active = false; };
+    Promise.all([
+      getStaffAccounts().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getActivityLogs().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+    ]).then(([accounts, logs]) => {
+      if (active) {
+        setStaffAccounts(accounts);
+        setLogs(logs);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Staff Account Handlers
   const handleOpenAddStaff = () => {
     setEditingStaff(null);
     setStaffForm({
-      username: "",
-      password: "",
-      role: "RECEPTIONIST",
+      username: '',
+      password: '',
+      role: 'RECEPTIONIST',
     });
     setStaffModalOpen(true);
   };
@@ -72,7 +98,7 @@ export default function StaffPage() {
     setEditingStaff(st);
     setStaffForm({
       username: st.username,
-      password: "",
+      password: '',
       role: st.role,
     });
     setStaffModalOpen(true);
@@ -80,11 +106,11 @@ export default function StaffPage() {
 
   const handleSaveStaff = async () => {
     if (!staffForm.username.trim()) {
-      addToast("error", "Tên đăng nhập không được để trống");
+      addToast('error', 'Tên đăng nhập không được để trống');
       return;
     }
     if (!editingStaff && !staffForm.password.trim()) {
-      addToast("error", "Vui lòng nhập mật khẩu cho tài khoản mới");
+      addToast('error', 'Vui lòng nhập mật khẩu cho tài khoản mới');
       return;
     }
 
@@ -95,41 +121,50 @@ export default function StaffPage() {
           password: staffForm.password ? staffForm.password : undefined,
           role: staffForm.role,
         });
-        addToast("success", `Đã cập nhật tài khoản "${staffForm.username}"`);
+        addToast('success', `Đã cập nhật tài khoản "${staffForm.username}"`);
       } else {
         await createStaffAccount({
           username: staffForm.username.trim(),
           password: staffForm.password,
           role: staffForm.role,
         });
-        addToast("success", `Đã tạo tài khoản "${staffForm.username}"`);
+        addToast('success', `Đã tạo tài khoản "${staffForm.username}"`);
       }
       setStaffModalOpen(false);
       loadData();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteStaff = async (st: StaffAccount) => {
-    if (st.username.toUpperCase() === "ADMIN") {
-      addToast("error", "Không thể xóa tài khoản Quản trị viên tối cao (ADMIN)");
+    if (st.username.toUpperCase() === 'ADMIN') {
+      addToast('error', 'Không thể xóa tài khoản Quản trị viên tối cao (ADMIN)');
       return;
     }
     if (!window.confirm(`Xóa tài khoản nhân viên "${st.username}"?`)) return;
     try {
       await deleteStaffAccount(st.id);
-      addToast("success", `Đã xóa tài khoản "${st.username}"`);
+      addToast('success', `Đã xóa tài khoản "${st.username}"`);
       loadData();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const staffColumns: Column<StaffAccount>[] = [
-
-    { key: "username", header: "Tên đăng nhập", className: "strong" },
+    { key: 'username', header: 'Tên đăng nhập', className: 'strong' },
     {
-      key: "role",
-      header: "Vai trò",
+      key: 'role',
+      header: 'Vai trò',
       render: (s) =>
-        s.role === "ADMIN" ? (
+        s.role === 'ADMIN' ? (
           <span className="badge">Admin</span>
         ) : (
           <span className="badge badge-neutral">Lễ tân</span>
@@ -139,22 +174,28 @@ export default function StaffPage() {
 
   return (
     <div className="staff-page">
-      <Toast toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
+      <Toast
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+      />
 
       <PageHeader
-        title={tab === "accounts" ? "Tài khoản nhân viên" : "Nhật ký hoạt động"}
-        subtitle={tab === "accounts" ? `${staffAccounts.length} tài khoản` : `${logs.length} hoạt động`}
+        title={tab === 'accounts' ? 'Tài khoản nhân viên' : 'Nhật ký hoạt động'}
+        subtitle={
+          tab === 'accounts' ? `${staffAccounts.length} tài khoản` : `${logs.length} hoạt động`
+        }
       >
-        <button className="link" onClick={() => setTab(tab === "accounts" ? "logs" : "accounts")}>{tab === "accounts" ? "Nhật ký hoạt động" : "Tài khoản nhân viên"}</button>
-        {tab === "accounts" && (
+        <button className="link" onClick={() => setTab(tab === 'accounts' ? 'logs' : 'accounts')}>
+          {tab === 'accounts' ? 'Nhật ký hoạt động' : 'Tài khoản nhân viên'}
+        </button>
+        {tab === 'accounts' && (
           <button type="button" className="btn-primary" onClick={handleOpenAddStaff}>
             + Thêm tài khoản
           </button>
         )}
       </PageHeader>
 
-
-      {tab === "accounts" ? (
+      {tab === 'accounts' ? (
         <DataTable
           columns={staffColumns}
           rows={staffAccounts}
@@ -174,14 +215,10 @@ export default function StaffPage() {
       <Modal
         isOpen={staffModalOpen}
         onClose={() => setStaffModalOpen(false)}
-        title={editingStaff ? "Sửa tài khoản nhân viên" : "Thêm tài khoản nhân viên mới"}
+        title={editingStaff ? 'Sửa tài khoản nhân viên' : 'Thêm tài khoản nhân viên mới'}
         footer={
           <>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => setStaffModalOpen(false)}
-            >
+            <button type="button" className="btn-outline" onClick={() => setStaffModalOpen(false)}>
               Hủy
             </button>
             <button type="button" className="btn-primary" onClick={handleSaveStaff}>
@@ -197,24 +234,20 @@ export default function StaffPage() {
             className="field wide"
             placeholder="Ví dụ: letan01, letan_ca1..."
             value={staffForm.username}
-            onChange={(e) =>
-              setStaffForm({ ...staffForm, username: e.target.value })
-            }
+            onChange={(e) => setStaffForm({ ...staffForm, username: e.target.value })}
           />
         </div>
 
         <div className="form-group">
           <label className="form-label">
-            {editingStaff ? "Mật khẩu mới (bỏ trống nếu không đổi)" : "Mật khẩu *"}
+            {editingStaff ? 'Mật khẩu mới (bỏ trống nếu không đổi)' : 'Mật khẩu *'}
           </label>
           <input
             type="password"
             className="field wide"
             placeholder="Nhập mật khẩu..."
             value={staffForm.password}
-            onChange={(e) =>
-              setStaffForm({ ...staffForm, password: e.target.value as "" })
-            }
+            onChange={(e) => setStaffForm({ ...staffForm, password: e.target.value as '' })}
           />
         </div>
 
@@ -234,7 +267,8 @@ export default function StaffPage() {
             <option value="ADMIN">Quản trị viên (ADMIN)</option>
           </select>
           <p className="form-hint">
-            * Hệ thống không quản lý hồ sơ nhân sự (không tính lương, không ca làm) — tài khoản chỉ nhằm mục đích xác thực và ghi vết nhật ký kiểm toán.
+            * Hệ thống không quản lý hồ sơ nhân sự (không tính lương, không ca làm) — tài khoản chỉ
+            nhằm mục đích xác thực và ghi vết nhật ký kiểm toán.
           </p>
         </div>
       </Modal>

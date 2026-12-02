@@ -9,13 +9,12 @@ import com.sccgroup.restaurant_management.domain.repository.inventory.RecipeRepo
 import com.sccgroup.restaurant_management.domain.repository.order.OrderItemOptionRepository;
 import com.sccgroup.restaurant_management.domain.repository.order.OrderItemRepository;
 import com.sccgroup.restaurant_management.domain.service.IngredientRequirementCalculator.IngredientNeed;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Service;
 
 /**
  * Lượng nguyên liệu đang được "giữ chỗ" bởi các món khách đã gửi nhưng bếp CHƯA bấm Nấu
@@ -31,10 +30,12 @@ public class StockReservationService {
     private final RecipeRepository recipeRepository;
     private final IngredientRequirementCalculator calculator;
 
-    public StockReservationService(OrderItemRepository orderItemRepository,
-                                   OrderItemOptionRepository orderItemOptionRepository,
-                                   RecipeRepository recipeRepository,
-                                   IngredientRequirementCalculator calculator) {
+    public StockReservationService(
+        OrderItemRepository orderItemRepository,
+        OrderItemOptionRepository orderItemOptionRepository,
+        RecipeRepository recipeRepository,
+        IngredientRequirementCalculator calculator
+    ) {
         this.orderItemRepository = orderItemRepository;
         this.orderItemOptionRepository = orderItemOptionRepository;
         this.recipeRepository = recipeRepository;
@@ -45,23 +46,35 @@ public class StockReservationService {
     public Map<Long, BigDecimal> reservedByIngredient() {
         Map<Long, BigDecimal> reserved = new HashMap<>();
         List<OrderItem> items = orderItemRepository.findByStatusIn(
-                List.of(OrderItemStatus.PENDING, OrderItemStatus.CONFIRMED));
+            List.of(OrderItemStatus.PENDING, OrderItemStatus.CONFIRMED)
+        );
         if (items.isEmpty()) return reserved;
 
         List<Long> itemIds = items.stream().map(OrderItem::getId).toList();
-        List<Long> foodIds = items.stream().map(orderItem -> orderItem.getFood().getId()).distinct().toList();
+        List<Long> foodIds = items
+            .stream()
+            .map(orderItem -> orderItem.getFood().getId())
+            .distinct()
+            .toList();
 
         Map<Long, List<Option>> optionsByItem = new HashMap<>();
-        for (OrderItemOption orderItemOption : orderItemOptionRepository.findByOrderItemIdIn(itemIds)) {
-            optionsByItem.computeIfAbsent(orderItemOption.getOrderItem().getId(), key -> new ArrayList<>()).add(orderItemOption.getOption());
+        for (OrderItemOption orderItemOption : orderItemOptionRepository.findByOrderItemIdIn(
+            itemIds
+        )) {
+            optionsByItem
+                .computeIfAbsent(orderItemOption.getOrderItem().getId(), key -> new ArrayList<>())
+                .add(orderItemOption.getOption());
         }
-        Map<Long, List<Recipe>> recipesByFood = calculator.groupByFood(recipeRepository.findByFoodIdIn(foodIds));
+        Map<Long, List<Recipe>> recipesByFood = calculator.groupByFood(
+            recipeRepository.findByFoodIdIn(foodIds)
+        );
 
         for (OrderItem item : items) {
             List<IngredientNeed> needs = calculator.calculate(
-                    recipesByFood.getOrDefault(item.getFood().getId(), List.of()),
-                    item.getQuantity(),
-                    optionsByItem.getOrDefault(item.getId(), List.of()));
+                recipesByFood.getOrDefault(item.getFood().getId(), List.of()),
+                item.getQuantity(),
+                optionsByItem.getOrDefault(item.getId(), List.of())
+            );
             calculator.accumulate(needs, reserved);
         }
         return reserved;

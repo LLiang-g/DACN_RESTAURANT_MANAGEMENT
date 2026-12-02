@@ -32,11 +32,31 @@ public class CallStaffRequest {
         this.status = CallStaffStatus.PENDING;
     }
 
-    public Long getId() { return id; }
-    public RestaurantTable getTable() { return table; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public LocalDateTime getResolvedAt() { return resolvedAt; }
-    public void setResolvedAt(LocalDateTime t) { this.resolvedAt = t; }
-    public CallStaffStatus getStatus() { return status; }
-    public void setStatus(CallStaffStatus status) { this.status = status; }
+    public Long getId() {
+        return id;
+    }
+
+    public RestaurantTable getTable() {
+        return table;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime t) {
+        this.resolvedAt = t;
+    }
+
+    public CallStaffStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CallStaffStatus status) {
+        this.status = status;
+    }
 }

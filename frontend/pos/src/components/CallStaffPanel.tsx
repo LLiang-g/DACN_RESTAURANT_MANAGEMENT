@@ -30,7 +30,13 @@ export default function CallStaffPanel({ requests, onActionDone }: Props) {
   };
 
   if (requests.length === 0) {
-    return <div className="pos-empty-state"><span aria-hidden="true">◉</span><h3>Chưa có yêu cầu hỗ trợ</h3><p>Khi khách gọi nhân viên, yêu cầu sẽ được hiển thị tại đây.</p></div>;
+    return (
+      <div className="pos-empty-state">
+        <span aria-hidden="true">◉</span>
+        <h3>Chưa có yêu cầu hỗ trợ</h3>
+        <p>Khi khách gọi nhân viên, yêu cầu sẽ được hiển thị tại đây.</p>
+      </div>
+    );
   }
 
   return (
@@ -38,7 +44,9 @@ export default function CallStaffPanel({ requests, onActionDone }: Props) {
       {requests.map((r) => (
         <li key={r.requestId} className="call-staff-card">
           <div className="call-staff-info">
-            <span className="call-staff-table">Bàn {r.tableNumber} — Tầng {r.floor}</span>
+            <span className="call-staff-table">
+              Bàn {r.tableNumber} — Tầng {r.floor}
+            </span>
             <span className="call-staff-time">{formatElapsed(r.createdAt)}</span>
           </div>
           <button

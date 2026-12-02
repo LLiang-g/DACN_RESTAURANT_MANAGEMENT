@@ -5,83 +5,125 @@ import com.sccgroup.restaurant_management.domain.entity.floor.TableStatus;
 import com.sccgroup.restaurant_management.domain.entity.inventory.Ingredient;
 import com.sccgroup.restaurant_management.domain.entity.inventory.Recipe;
 import com.sccgroup.restaurant_management.domain.entity.menu.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public final class AdminDtos {
-    private AdminDtos() {
-    }
 
-    public record StationRequest(String name) {
-    }
+    private AdminDtos() {}
 
-    public record CategoryRequest(String name, Long stationId) {
-    }
+    public record StationRequest(String name) {}
 
-    public record FoodRequest(Long categoryId, String name, BigDecimal price, String image, String description,
-                              Integer estimatedCookingTime) {
-    }
+    public record CategoryRequest(String name, Long stationId) {}
 
-    public record IngredientRequest(String name, String unit, BigDecimal stockQuantity, BigDecimal minThreshold) {
-    }
+    public record FoodRequest(
+        Long categoryId,
+        String name,
+        BigDecimal price,
+        String image,
+        String description,
+        Integer estimatedCookingTime
+    ) {}
 
-    public record RecipeRequest(Long foodId, Long ingredientId, BigDecimal quantityRequired) {
-    }
+    public record IngredientRequest(
+        String name,
+        String unit,
+        BigDecimal stockQuantity,
+        BigDecimal minThreshold
+    ) {}
 
-    public record StockRequest(Long ingredientId, StockTransactionType type, BigDecimal quantity, String note) {
-    }
+    public record RecipeRequest(Long foodId, Long ingredientId, BigDecimal quantityRequired) {}
 
-    public record OptionGroupRequest(String name, SelectionType selectionType) {
-    }
+    public record StockRequest(
+        Long ingredientId,
+        StockTransactionType type,
+        BigDecimal quantity,
+        String note
+    ) {}
 
-    public record OptionRequest(Long foodId, String name, Long groupId, Long ingredientId, BigDecimal adjustAmount,
-                                AdjustType adjustType, BigDecimal priceDelta, BigDecimal scaleFactor) {
-    }
+    public record OptionGroupRequest(String name, SelectionType selectionType) {}
 
-    public record ComboRequest(String name, DiscountType discountType, BigDecimal discountValue) {
-    }
+    public record OptionRequest(
+        Long foodId,
+        String name,
+        Long groupId,
+        Long ingredientId,
+        BigDecimal adjustAmount,
+        AdjustType adjustType,
+        BigDecimal priceDelta,
+        BigDecimal scaleFactor
+    ) {}
 
-    public record ComboItemRequest(Long foodId, Integer quantity) {
-    }
+    public record ComboRequest(String name, DiscountType discountType, BigDecimal discountValue) {}
 
-    public record TableRequest(String floor, String tableNumber, TableStatus status) {
-    }
+    public record ComboItemRequest(Long foodId, Integer quantity) {}
 
-    public record StaffAccountRequest(String username, String password, StaffRole role) {
-    }
+    public record TableRequest(String floor, String tableNumber, TableStatus status) {}
 
-    public record KitchenAccountRequest(String username, String password, Long stationId) {
-    }
+    public record StaffAccountRequest(String username, String password, StaffRole role) {}
 
-    public record IdResponse(Long id) {
-    }
+    public record KitchenAccountRequest(String username, String password, Long stationId) {}
 
-    public record CategoryResponse(Long id, String name, Long stationId, String kitchenStation) {
-    }
+    public record IdResponse(Long id) {}
 
-    public record FoodResponse(Long id, Long categoryId, String category, String name, BigDecimal price, String image,
-                               String description, Integer estimatedCookingTime) {
-    }
+    public record CategoryResponse(Long id, String name, Long stationId, String kitchenStation) {}
 
-    public record RecipeResponse(Long id, Long foodId, String foodName, Long ingredientId, String ingredientName,
-                                 String ingredientUnit, BigDecimal quantityRequired) {
-    }
+    public record FoodResponse(
+        Long id,
+        Long categoryId,
+        String category,
+        String name,
+        BigDecimal price,
+        String image,
+        String description,
+        Integer estimatedCookingTime
+    ) {}
 
-    public record StockTransactionResponse(Long id, Long ingredientId, String ingredientName, String ingredientUnit, StockTransactionType type,
-                                           BigDecimal quantity, String note, LocalDateTime createdAt) {
-    }
+    public record RecipeResponse(
+        Long id,
+        Long foodId,
+        String foodName,
+        Long ingredientId,
+        String ingredientName,
+        String ingredientUnit,
+        BigDecimal quantityRequired
+    ) {}
 
-    public record OptionResponse(Long id, Long foodId, String foodName, String name, Long groupId, String groupName,
-                                 Long ingredientId, String ingredientName, BigDecimal adjustAmount,
-                                 AdjustType adjustType, BigDecimal priceDelta, BigDecimal scaleFactor) {
-    }
+    public record StockTransactionResponse(
+        Long id,
+        Long ingredientId,
+        String ingredientName,
+        String ingredientUnit,
+        StockTransactionType type,
+        BigDecimal quantity,
+        String note,
+        LocalDateTime createdAt
+    ) {}
 
-    public record ComboItemResponse(Long comboId, Long foodId, String foodName, BigDecimal foodPrice, Integer quantity) {
-    }
+    public record OptionResponse(
+        Long id,
+        Long foodId,
+        String foodName,
+        String name,
+        Long groupId,
+        String groupName,
+        Long ingredientId,
+        String ingredientName,
+        BigDecimal adjustAmount,
+        AdjustType adjustType,
+        BigDecimal priceDelta,
+        BigDecimal scaleFactor
+    ) {}
 
-    public record AccountResponse(Long id, String username, StaffRole role, Long stationId) {
-    }
+    public record ComboItemResponse(
+        Long comboId,
+        Long foodId,
+        String foodName,
+        BigDecimal foodPrice,
+        Integer quantity
+    ) {}
+
+    public record AccountResponse(Long id, String username, StaffRole role, Long stationId) {}
 
     public static CategoryResponse toCategory(Category c) {
         if (c == null) return null;
@@ -94,7 +136,16 @@ public final class AdminDtos {
         if (f == null) return null;
         Long catId = f.getCategory() != null ? f.getCategory().getId() : null;
         String catName = f.getCategory() != null ? f.getCategory().getName() : null;
-        return new FoodResponse(f.getId(), catId, catName, f.getName(), f.getPrice(), f.getImage(), f.getDescription(), f.getEstimatedCookingTime());
+        return new FoodResponse(
+            f.getId(),
+            catId,
+            catName,
+            f.getName(),
+            f.getPrice(),
+            f.getImage(),
+            f.getDescription(),
+            f.getEstimatedCookingTime()
+        );
     }
 
     public static RecipeResponse toRecipe(Recipe r) {
@@ -104,14 +155,31 @@ public final class AdminDtos {
         Long ingId = r.getIngredient() != null ? r.getIngredient().getId() : null;
         String ingName = r.getIngredient() != null ? r.getIngredient().getName() : null;
         String ingUnit = r.getIngredient() != null ? r.getIngredient().getUnit() : null;
-        return new RecipeResponse(r.getId(), foodId, foodName, ingId, ingName, ingUnit, r.getQuantityRequired());
+        return new RecipeResponse(
+            r.getId(),
+            foodId,
+            foodName,
+            ingId,
+            ingName,
+            ingUnit,
+            r.getQuantityRequired()
+        );
     }
 
     public static StockTransactionResponse toStockTransaction(StockTransaction s) {
         if (s == null) return null;
         Long ingId = s.getIngredient() != null ? s.getIngredient().getId() : null;
         String ingName = s.getIngredient() != null ? s.getIngredient().getName() : null;
-        return new StockTransactionResponse(s.getId(), ingId, ingName, s.getIngredient() != null ? s.getIngredient().getUnit() : null, s.getType(), s.getQuantity(), s.getNote(), s.getCreatedAt());
+        return new StockTransactionResponse(
+            s.getId(),
+            ingId,
+            ingName,
+            s.getIngredient() != null ? s.getIngredient().getUnit() : null,
+            s.getType(),
+            s.getQuantity(),
+            s.getNote(),
+            s.getCreatedAt()
+        );
     }
 
     public static OptionResponse toOption(Option o) {
@@ -122,7 +190,20 @@ public final class AdminDtos {
         String groupName = o.getOptionGroup() != null ? o.getOptionGroup().getName() : null;
         Long ingId = o.getIngredient() != null ? o.getIngredient().getId() : null;
         String ingName = o.getIngredient() != null ? o.getIngredient().getName() : null;
-        return new OptionResponse(o.getId(), foodId, foodName, o.getName(), groupId, groupName, ingId, ingName, o.getAdjustAmount(), o.getAdjustType(), o.getPriceDelta(), o.getScaleFactor());
+        return new OptionResponse(
+            o.getId(),
+            foodId,
+            foodName,
+            o.getName(),
+            groupId,
+            groupName,
+            ingId,
+            ingName,
+            o.getAdjustAmount(),
+            o.getAdjustType(),
+            o.getPriceDelta(),
+            o.getScaleFactor()
+        );
     }
 
     public static ComboItemResponse toComboItem(ComboItem ci) {

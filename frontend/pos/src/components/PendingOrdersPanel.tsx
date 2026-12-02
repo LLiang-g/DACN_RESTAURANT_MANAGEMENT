@@ -44,7 +44,13 @@ export default function PendingOrdersPanel({ orders, onActionDone }: Props) {
   };
 
   if (orders.length === 0) {
-    return <div className="pos-empty-state"><span aria-hidden="true">✓</span><h3>Đã xử lý hết đơn chờ</h3><p>Đơn mới từ khách sẽ xuất hiện tại đây để bạn kiểm tra.</p></div>;
+    return (
+      <div className="pos-empty-state">
+        <span aria-hidden="true">✓</span>
+        <h3>Đã xử lý hết đơn chờ</h3>
+        <p>Đơn mới từ khách sẽ xuất hiện tại đây để bạn kiểm tra.</p>
+      </div>
+    );
   }
 
   return (

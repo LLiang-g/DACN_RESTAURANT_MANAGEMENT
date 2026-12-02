@@ -27,7 +27,11 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401 && !isLoginRequest(error.config?.url)) {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !isLoginRequest(error.config?.url)
+    ) {
       const currentToken = localStorage.getItem('accessToken');
       const sentAuthorization = error.config?.headers?.Authorization;
       // A late response from an older session must not clear a newly logged-in session.

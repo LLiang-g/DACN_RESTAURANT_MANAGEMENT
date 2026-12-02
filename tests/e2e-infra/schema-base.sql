@@ -1,5 +1,5 @@
 -- E2E schema contract: DDL only, never demo data.
--- Source: database/init/sample_database.26.11.22.sql sha256=593745f9b874112013606cf9730058c9bac99c8d84063fcb12d50a134b854982
+-- Source: database/init/sample_database.26.11.22.sql sha256=df2384b9977c1d394ab9002a0a1f6092448eabd77f999ce67838c257ef725a0e
 
 CREATE TABLE `kitchen_station` (
   `id` BIGINT AUTO_INCREMENT PRIMARY KEY,

@@ -1,12 +1,12 @@
 // Common types for Restaurant Management Admin Frontend
 
-export type StaffRole = "ADMIN" | "RECEPTIONIST";
-export type TableStatus = "AVAILABLE" | "SERVING";
-export type StockTransactionType = "IMPORT" | "EXPORT" | "ADJUST";
-export type SelectionType = "SINGLE_CHOICE" | "MULTI_CHOICE";
-export type AdjustType = "ADD" | "REMOVE";
-export type DiscountType = "PERCENT" | "FIXED";
-export type AccountType = "STAFF" | "KITCHEN";
+export type StaffRole = 'ADMIN' | 'RECEPTIONIST';
+export type TableStatus = 'AVAILABLE' | 'SERVING';
+export type StockTransactionType = 'IMPORT' | 'EXPORT' | 'ADJUST';
+export type SelectionType = 'SINGLE_CHOICE' | 'MULTI_CHOICE';
+export type AdjustType = 'ADD' | 'REMOVE';
+export type DiscountType = 'PERCENT' | 'FIXED';
+export type AccountType = 'STAFF' | 'KITCHEN';
 
 export interface TabItem {
   key: string;

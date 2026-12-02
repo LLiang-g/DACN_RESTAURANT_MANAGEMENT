@@ -1,32 +1,33 @@
 package com.sccgroup.restaurant_management.common.security;
 
-import org.springframework.context.event.EventListener;
-import org.springframework.messaging.Message;
-import org.springframework.messaging.MessageChannel;
-import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
-import org.springframework.messaging.simp.SimpMessageType;
-import org.springframework.messaging.support.ChannelInterceptor;
-import org.springframework.messaging.support.MessageHeaderAccessor;
-import org.springframework.messaging.simp.stomp.StompCommand;
-import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.stereotype.Component;
-import org.springframework.web.socket.messaging.SessionDisconnectEvent;
-
 import java.time.Clock;
 import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.event.EventListener;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
+import org.springframework.messaging.simp.stomp.StompCommand;
+import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
+import org.springframework.messaging.support.ChannelInterceptor;
+import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 /** Authorizes the existing server-to-client notification channels. No client SEND is supported. */
 @Component
 public class StompAccessGuard implements ChannelInterceptor {
+
     private final JwtUtil jwt;
     private final CustomUserDetailsService users;
     private final Clock clock;
     private final Map<String, SessionAccess> sessions = new ConcurrentHashMap<>();
+
     private record SessionAccess(Set<String> roles, long expiresAt) {}
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -76,16 +77,29 @@ public class StompAccessGuard implements ChannelInterceptor {
             String token = values.get(0).substring(7);
             var claims = jwt.extractClaims(token); // verifies signature and expiration
             Object expiry = claims.get("exp");
-            long expiresAt = expiry instanceof Date d ? d.getTime()
-                    : expiry instanceof Number n ? Math.multiplyExact(n.longValue(), 1000L) : 0;
+            long expiresAt =
+                expiry instanceof Date d
+                    ? d.getTime()
+                    : expiry instanceof Number n
+                      ? Math.multiplyExact(n.longValue(), 1000L)
+                      : 0;
             String username = jwt.extractUsername(token);
-            if (expiresAt <= clock.millis() || username == null || username.isBlank()) throw denied();
+            if (
+                expiresAt <= clock.millis() || username == null || username.isBlank()
+            ) throw denied();
             var user = users.loadUserByUsername(username);
-            if (!user.isEnabled() || !user.isAccountNonLocked() || !user.isAccountNonExpired()
-                    || !user.isCredentialsNonExpired()) throw denied();
+            if (
+                !user.isEnabled() ||
+                !user.isAccountNonLocked() ||
+                !user.isAccountNonExpired() ||
+                !user.isCredentialsNonExpired()
+            ) throw denied();
             var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-            var roles = user.getAuthorities().stream().map(a -> a.getAuthority())
-                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
+            var roles = user
+                .getAuthorities()
+                .stream()
+                .map(a -> a.getAuthority())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
             headers.setUser(auth); // Spring associates this principal with the STOMP session.
             sessions.put(session, new SessionAccess(roles, expiresAt));
         } catch (Exception exception) {
@@ -99,8 +113,10 @@ public class StompAccessGuard implements ChannelInterceptor {
         if (access == null || access.expiresAt() <= clock.millis()) return false;
         if (destination.matches("/topic/table/[1-9][0-9]{0,18}")) return true;
         return switch (destination) {
-            case "/topic/pos" -> access.roles().contains("ROLE_ADMIN") || access.roles().contains("ROLE_RECEPTIONIST");
-            case "/topic/kds" -> access.roles().contains("ROLE_ADMIN") || access.roles().contains("ROLE_KITCHEN");
+            case "/topic/pos" -> access.roles().contains("ROLE_ADMIN") ||
+                access.roles().contains("ROLE_RECEPTIONIST");
+            case "/topic/kds" -> access.roles().contains("ROLE_ADMIN") ||
+                access.roles().contains("ROLE_KITCHEN");
             case "/topic/admin/activity" -> access.roles().contains("ROLE_ADMIN");
             default -> false; // Deny wildcards, other topics and /user routes by default.
         };
@@ -111,9 +127,16 @@ public class StompAccessGuard implements ChannelInterceptor {
         return new ChannelInterceptor() {
             @Override
             public Message<?> preSend(Message<?> message, MessageChannel channel) {
-                if (SimpMessageHeaderAccessor.getMessageType(message.getHeaders()) != SimpMessageType.MESSAGE) return message;
-                return permitted(SimpMessageHeaderAccessor.getSessionId(message.getHeaders()),
-                        SimpMessageHeaderAccessor.getDestination(message.getHeaders())) ? message : null;
+                if (
+                    SimpMessageHeaderAccessor.getMessageType(message.getHeaders()) !=
+                    SimpMessageType.MESSAGE
+                ) return message;
+                return permitted(
+                    SimpMessageHeaderAccessor.getSessionId(message.getHeaders()),
+                    SimpMessageHeaderAccessor.getDestination(message.getHeaders())
+                )
+                    ? message
+                    : null;
             }
         };
     }

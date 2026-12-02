@@ -42,13 +42,45 @@ export default function LoginPage({ onLoginSuccess }: Props) {
 
   return (
     <div className="login-page login-page--compact">
-      <main className="login-entry"><form className="login-form" onSubmit={handleSubmit}>
-        <span className="login-form-mark" aria-hidden="true">S·</span><p className="login-product">SMART POS</p><h2>Đăng nhập</h2>
-        <label>Tên đăng nhập<input value={username} onChange={e => setUsername(e.target.value)} placeholder="Nhập tên đăng nhập" autoComplete="username" autoFocus required /></label>
-        <label>Mật khẩu<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Nhập mật khẩu" autoComplete="current-password" required /></label>
-        {error && <p className="login-error" role="alert">{error}</p>}
-        <button type="submit" disabled={loading || !username || !password}>{loading ? 'Đang đăng nhập…' : 'Đăng nhập vào quầy'} <span aria-hidden="true">→</span></button>
-      </form></main>
+      <main className="login-entry">
+        <form className="login-form" onSubmit={handleSubmit}>
+          <span className="login-form-mark" aria-hidden="true">
+            S·
+          </span>
+          <p className="login-product">SMART POS</p>
+          <h2>Đăng nhập</h2>
+          <label>
+            Tên đăng nhập
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Nhập tên đăng nhập"
+              autoComplete="username"
+              autoFocus
+              required
+            />
+          </label>
+          <label>
+            Mật khẩu
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Nhập mật khẩu"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" disabled={loading || !username || !password}>
+            {loading ? 'Đang đăng nhập…' : 'Đăng nhập vào quầy'} <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </main>
     </div>
   );
 }

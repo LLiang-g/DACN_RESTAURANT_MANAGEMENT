@@ -2,6 +2,7 @@ package com.sccgroup.restaurant_management.admin.service;
 
 import com.sccgroup.restaurant_management.admin.dto.AdminDtos;
 import com.sccgroup.restaurant_management.common.exception.BusinessException;
+import com.sccgroup.restaurant_management.common.exception.ConflictException;
 import com.sccgroup.restaurant_management.common.exception.ResourceNotFoundException;
 import com.sccgroup.restaurant_management.domain.entity.account.*;
 import com.sccgroup.restaurant_management.domain.entity.floor.RestaurantTable;
@@ -9,7 +10,10 @@ import com.sccgroup.restaurant_management.domain.entity.inventory.Ingredient;
 import com.sccgroup.restaurant_management.domain.entity.inventory.Recipe;
 import com.sccgroup.restaurant_management.domain.entity.menu.*;
 import com.sccgroup.restaurant_management.domain.repository.account.ActivityLogRepository;
+import com.sccgroup.restaurant_management.domain.repository.account.KitchenAccountRepository;
 import com.sccgroup.restaurant_management.domain.repository.account.StaffAccountRepository;
+import com.sccgroup.restaurant_management.domain.repository.billing.InvoiceRepository;
+import com.sccgroup.restaurant_management.domain.repository.floor.RestaurantTableRepository;
 import com.sccgroup.restaurant_management.domain.repository.inventory.IngredientRepository;
 import com.sccgroup.restaurant_management.domain.repository.inventory.RecipeRepository;
 import com.sccgroup.restaurant_management.domain.repository.inventory.StockTransactionRepository;
@@ -19,23 +23,19 @@ import com.sccgroup.restaurant_management.domain.repository.menu.ComboRepository
 import com.sccgroup.restaurant_management.domain.repository.menu.FoodRepository;
 import com.sccgroup.restaurant_management.domain.repository.menu.OptionGroupRepository;
 import com.sccgroup.restaurant_management.domain.repository.menu.OptionRepository;
-import com.sccgroup.restaurant_management.domain.repository.account.KitchenAccountRepository;
 import com.sccgroup.restaurant_management.kds.repository.KitchenStationRepository;
-import com.sccgroup.restaurant_management.domain.repository.floor.RestaurantTableRepository;
-import com.sccgroup.restaurant_management.domain.repository.billing.InvoiceRepository;
-import com.sccgroup.restaurant_management.common.exception.ConflictException;
 import jakarta.transaction.Transactional;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 @Service
 @Transactional
 public class AdminDataService {
+
     private final KitchenStationRepository stations;
     private final CategoryRepository categories;
     private final FoodRepository foods;
@@ -55,14 +55,26 @@ public class AdminDataService {
     private final AdminLogService logService;
     private final AdminEventPublisher adminEvents;
 
-    public AdminDataService(KitchenStationRepository stations, CategoryRepository categories, FoodRepository foods,
-                            IngredientRepository ingredients, RecipeRepository recipes,
-                            StockTransactionRepository stockTransactions, OptionGroupRepository optionGroups,
-                            OptionRepository options, ComboRepository combos, ComboItemRepository comboItems,
-                            RestaurantTableRepository tables, InvoiceRepository invoices, StaffAccountRepository staffAccounts,
-                            KitchenAccountRepository kitchenAccounts, ActivityLogRepository activityLogs,
-                            PasswordEncoder passwordEncoder, AdminLogService logService,
-                            AdminEventPublisher adminEvents) {
+    public AdminDataService(
+        KitchenStationRepository stations,
+        CategoryRepository categories,
+        FoodRepository foods,
+        IngredientRepository ingredients,
+        RecipeRepository recipes,
+        StockTransactionRepository stockTransactions,
+        OptionGroupRepository optionGroups,
+        OptionRepository options,
+        ComboRepository combos,
+        ComboItemRepository comboItems,
+        RestaurantTableRepository tables,
+        InvoiceRepository invoices,
+        StaffAccountRepository staffAccounts,
+        KitchenAccountRepository kitchenAccounts,
+        ActivityLogRepository activityLogs,
+        PasswordEncoder passwordEncoder,
+        AdminLogService logService,
+        AdminEventPublisher adminEvents
+    ) {
         this.stations = stations;
         this.categories = categories;
         this.foods = foods;
@@ -128,15 +140,24 @@ public class AdminDataService {
     }
 
     @Transactional
-    public AdminDtos.CategoryResponse createCategory(AdminDtos.CategoryRequest request, Actor actor) {
+    public AdminDtos.CategoryResponse createCategory(
+        AdminDtos.CategoryRequest request,
+        Actor actor
+    ) {
         requireText(request.name(), "Category name");
-        Category saved = categories.save(new Category(request.name().trim(), station(request.stationId())));
+        Category saved = categories.save(
+            new Category(request.name().trim(), station(request.stationId()))
+        );
         log(actor, "create", "category", saved.getId(), saved.getName());
         return AdminDtos.toCategory(saved);
     }
 
     @Transactional
-    public AdminDtos.CategoryResponse updateCategory(Long id, AdminDtos.CategoryRequest request, Actor actor) {
+    public AdminDtos.CategoryResponse updateCategory(
+        Long id,
+        AdminDtos.CategoryRequest request,
+        Actor actor
+    ) {
         var before = logService.snapshot("category", id);
         Category category = category(id);
         requireText(request.name(), "Category name");
@@ -167,7 +188,9 @@ public class AdminDataService {
     @Transactional
     public AdminDtos.FoodResponse createFood(AdminDtos.FoodRequest request, Actor actor) {
         validateFood(request);
-        Food saved = foods.save(new Food(category(request.categoryId()), request.name().trim(), request.price()));
+        Food saved = foods.save(
+            new Food(category(request.categoryId()), request.name().trim(), request.price())
+        );
         saved.setImage(request.image());
         saved.setDescription(request.description());
         saved.setEstimatedCookingTime(request.estimatedCookingTime());
@@ -207,10 +230,24 @@ public class AdminDataService {
     @Transactional
     public Ingredient createIngredient(AdminDtos.IngredientRequest request, Actor actor) {
         validateIngredient(request);
-        Ingredient saved = ingredients.save(new Ingredient(request.name().trim(), request.unit().trim(), request.stockQuantity(), request.minThreshold()));
+        Ingredient saved = ingredients.save(
+            new Ingredient(
+                request.name().trim(),
+                request.unit().trim(),
+                request.stockQuantity(),
+                request.minThreshold()
+            )
+        );
         if (saved.getStockQuantity().signum() > 0) {
-            stockTransactions.save(new StockTransaction(saved, StockTransactionType.IMPORT,
-                    saved.getStockQuantity(), "Tồn đầu khi tạo nguyên liệu", LocalDateTime.now()));
+            stockTransactions.save(
+                new StockTransaction(
+                    saved,
+                    StockTransactionType.IMPORT,
+                    saved.getStockQuantity(),
+                    "Tồn đầu khi tạo nguyên liệu",
+                    LocalDateTime.now()
+                )
+            );
         }
         log(actor, "create", "ingredient", saved.getId(), saved.getName());
         return saved;
@@ -221,12 +258,16 @@ public class AdminDataService {
         requireText(request.name(), "Ingredient name");
         requireText(request.unit(), "Ingredient unit");
         nonNegative(request.minThreshold(), "Minimum threshold");
-        Ingredient item = ingredients.findByIdForUpdate(id).orElseThrow(() -> missing("Ingredient", id));
+        Ingredient item = ingredients
+            .findByIdForUpdate(id)
+            .orElseThrow(() -> missing("Ingredient", id));
         if (request.stockQuantity() != null) {
             nonNegative(request.stockQuantity(), "Stock quantity");
             if (request.stockQuantity().compareTo(item.getStockQuantity()) != 0) {
-                throw new BusinessException("STOCK_TRANSACTION_REQUIRED",
-                        "Vui lòng thay đổi tồn kho qua phiếu nhập, xuất hoặc điều chỉnh.");
+                throw new BusinessException(
+                    "STOCK_TRANSACTION_REQUIRED",
+                    "Vui lòng thay đổi tồn kho qua phiếu nhập, xuất hoặc điều chỉnh."
+                );
             }
         }
         var before = logService.snapshot("ingredient", id);
@@ -251,32 +292,71 @@ public class AdminDataService {
     @Transactional
     public AdminDtos.RecipeResponse createRecipe(AdminDtos.RecipeRequest request, Actor actor) {
         positive(request.quantityRequired(), "Recipe quantity");
-        if (recipes.existsByFoodIdAndIngredientId(request.foodId(), request.ingredientId()))
-            throw new BusinessException("Recipe already exists for this food and ingredient");
-        Recipe saved = recipes.save(new Recipe(food(request.foodId()), ingredient(request.ingredientId()), request.quantityRequired()));
-        String unit = saved.getIngredient().getUnit() == null ? "" : " " + saved.getIngredient().getUnit();
-        log(actor, "update", "food", saved.getFood().getId(),
-                "thêm nguyên liệu " + saved.getIngredient().getName() + " × " + request.quantityRequired().stripTrailingZeros().toPlainString() + unit);
+        if (
+            recipes.existsByFoodIdAndIngredientId(request.foodId(), request.ingredientId())
+        ) throw new BusinessException("Recipe already exists for this food and ingredient");
+        Recipe saved = recipes.save(
+            new Recipe(
+                food(request.foodId()),
+                ingredient(request.ingredientId()),
+                request.quantityRequired()
+            )
+        );
+        String unit =
+            saved.getIngredient().getUnit() == null ? "" : " " + saved.getIngredient().getUnit();
+        log(
+            actor,
+            "update",
+            "food",
+            saved.getFood().getId(),
+            "thêm nguyên liệu " +
+                saved.getIngredient().getName() +
+                " × " +
+                request.quantityRequired().stripTrailingZeros().toPlainString() +
+                unit
+        );
         return AdminDtos.toRecipe(saved);
     }
 
     @Transactional
-    public AdminDtos.RecipeResponse updateRecipe(Long id, AdminDtos.RecipeRequest request, Actor actor) {
+    public AdminDtos.RecipeResponse updateRecipe(
+        Long id,
+        AdminDtos.RecipeRequest request,
+        Actor actor
+    ) {
         positive(request.quantityRequired(), "Recipe quantity");
         Recipe recipe = recipes.findById(id).orElseThrow(() -> missing("Recipe", id));
-        String unit = recipe.getIngredient().getUnit() == null ? "" : " " + recipe.getIngredient().getUnit();
+        String unit =
+            recipe.getIngredient().getUnit() == null ? "" : " " + recipe.getIngredient().getUnit();
         BigDecimal oldQuantity = recipe.getQuantityRequired();
         recipe.setQuantityRequired(request.quantityRequired());
-        log(actor, "update", "food", recipe.getFood().getId(),
-                "định lượng " + recipe.getIngredient().getName() + " " + oldQuantity.stripTrailingZeros().toPlainString() + unit
-                        + " -> " + request.quantityRequired().stripTrailingZeros().toPlainString() + unit);
+        log(
+            actor,
+            "update",
+            "food",
+            recipe.getFood().getId(),
+            "định lượng " +
+                recipe.getIngredient().getName() +
+                " " +
+                oldQuantity.stripTrailingZeros().toPlainString() +
+                unit +
+                " -> " +
+                request.quantityRequired().stripTrailingZeros().toPlainString() +
+                unit
+        );
         return AdminDtos.toRecipe(recipes.save(recipe));
     }
 
     @Transactional
     public void deleteRecipe(Long id, Actor actor) {
         Recipe recipe = recipes.findById(id).orElseThrow(() -> missing("Recipe", id));
-        log(actor, "update", "food", recipe.getFood().getId(), "xóa nguyên liệu " + recipe.getIngredient().getName() + " khỏi công thức");
+        log(
+            actor,
+            "update",
+            "food",
+            recipe.getFood().getId(),
+            "xóa nguyên liệu " + recipe.getIngredient().getName() + " khỏi công thức"
+        );
         recipes.deleteById(id);
     }
 
@@ -285,19 +365,29 @@ public class AdminDataService {
     }
 
     @Transactional
-    public AdminDtos.StockTransactionResponse createStockTransaction(AdminDtos.StockRequest request, Actor actor) {
+    public AdminDtos.StockTransactionResponse createStockTransaction(
+        AdminDtos.StockRequest request,
+        Actor actor
+    ) {
         if (request.ingredientId() == null || request.type() == null) {
-            throw new BusinessException("STOCK_REQUEST_INVALID", "Phải chọn nguyên liệu và loại giao dịch kho.");
+            throw new BusinessException(
+                "STOCK_REQUEST_INVALID",
+                "Phải chọn nguyên liệu và loại giao dịch kho."
+            );
         }
         if (request.type() == StockTransactionType.ADJUST) {
             if (request.quantity() == null || request.quantity().signum() == 0) {
-                throw new BusinessException("STOCK_ADJUST_INVALID", "Số lượng điều chỉnh phải khác 0.");
+                throw new BusinessException(
+                    "STOCK_ADJUST_INVALID",
+                    "Số lượng điều chỉnh phải khác 0."
+                );
             }
         } else {
             positive(request.quantity(), "Stock quantity");
         }
-        Ingredient ingredient = ingredients.findByIdForUpdate(request.ingredientId())
-                .orElseThrow(() -> missing("Ingredient", request.ingredientId()));
+        Ingredient ingredient = ingredients
+            .findByIdForUpdate(request.ingredientId())
+            .orElseThrow(() -> missing("Ingredient", request.ingredientId()));
         BigDecimal delta = switch (request.type()) {
             case IMPORT -> request.quantity();
             case EXPORT -> request.quantity().negate();
@@ -307,10 +397,36 @@ public class AdminDataService {
         if (next.signum() < 0) throw new BusinessException("Insufficient stock");
         ingredient.setStockQuantity(next);
         ingredients.save(ingredient);
-        String note = AdminLogService.actionName(request.type().name()) + " " + ingredient.getName() + ": " + request.quantity() + " " + ingredient.getUnit() + (request.note() == null || request.note().isBlank() ? "" : ". " + request.note());
-        StockTransaction saved = stockTransactions.save(new StockTransaction(ingredient, request.type(), request.quantity(), note, LocalDateTime.now()));
-        String logDetail = request.quantity() + " " + ingredient.getUnit() + (request.note() == null || request.note().isBlank() ? "" : ". " + request.note());
-        log(actor, request.type().name().toLowerCase(), "ingredient", ingredient.getId(), logDetail);
+        String note =
+            AdminLogService.actionName(request.type().name()) +
+            " " +
+            ingredient.getName() +
+            ": " +
+            request.quantity() +
+            " " +
+            ingredient.getUnit() +
+            (request.note() == null || request.note().isBlank() ? "" : ". " + request.note());
+        StockTransaction saved = stockTransactions.save(
+            new StockTransaction(
+                ingredient,
+                request.type(),
+                request.quantity(),
+                note,
+                LocalDateTime.now()
+            )
+        );
+        String logDetail =
+            request.quantity() +
+            " " +
+            ingredient.getUnit() +
+            (request.note() == null || request.note().isBlank() ? "" : ". " + request.note());
+        log(
+            actor,
+            request.type().name().toLowerCase(),
+            "ingredient",
+            ingredient.getId(),
+            logDetail
+        );
         return AdminDtos.toStockTransaction(saved);
     }
 
@@ -325,13 +441,19 @@ public class AdminDataService {
     @Transactional
     public OptionGroup createOptionGroup(AdminDtos.OptionGroupRequest request, Actor actor) {
         requireText(request.name(), "Option group name");
-        OptionGroup saved = optionGroups.save(new OptionGroup(request.name().trim(), request.selectionType()));
+        OptionGroup saved = optionGroups.save(
+            new OptionGroup(request.name().trim(), request.selectionType())
+        );
         log(actor, "create", "option_group", saved.getId(), saved.getName());
         return saved;
     }
 
     @Transactional
-    public OptionGroup updateOptionGroup(Long id, AdminDtos.OptionGroupRequest request, Actor actor) {
+    public OptionGroup updateOptionGroup(
+        Long id,
+        AdminDtos.OptionGroupRequest request,
+        Actor actor
+    ) {
         var before = logService.snapshot("option_group", id);
         OptionGroup item = optionGroup(id);
         requireText(request.name(), "Option group name");
@@ -368,7 +490,11 @@ public class AdminDataService {
     }
 
     @Transactional
-    public AdminDtos.OptionResponse updateOption(Long id, AdminDtos.OptionRequest request, Actor actor) {
+    public AdminDtos.OptionResponse updateOption(
+        Long id,
+        AdminDtos.OptionRequest request,
+        Actor actor
+    ) {
         var before = logService.snapshot("option", id);
         validateOption(request);
         Option item = option(id);
@@ -412,7 +538,9 @@ public class AdminDataService {
     @Transactional
     public Combo createCombo(AdminDtos.ComboRequest request, Actor actor) {
         validateDiscount(request);
-        Combo saved = combos.save(new Combo(request.name().trim(), request.discountType(), request.discountValue()));
+        Combo saved = combos.save(
+            new Combo(request.name().trim(), request.discountType(), request.discountValue())
+        );
         log(actor, "create", "combo", saved.getId(), saved.getName());
         return saved;
     }
@@ -441,11 +569,24 @@ public class AdminDataService {
     }
 
     @Transactional
-    public AdminDtos.ComboItemResponse addComboItem(Long comboId, AdminDtos.ComboItemRequest request, Actor actor) {
-        if (request.quantity() == null || request.quantity() < 1)
-            throw new BusinessException("Quantity must be positive");
-        ComboItem item = comboItems.save(new ComboItem(combo(comboId), food(request.foodId()), request.quantity()));
-        log(actor, "update", "combo", comboId, "thêm món " + item.getFood().getName() + " × " + request.quantity());
+    public AdminDtos.ComboItemResponse addComboItem(
+        Long comboId,
+        AdminDtos.ComboItemRequest request,
+        Actor actor
+    ) {
+        if (request.quantity() == null || request.quantity() < 1) throw new BusinessException(
+            "Quantity must be positive"
+        );
+        ComboItem item = comboItems.save(
+            new ComboItem(combo(comboId), food(request.foodId()), request.quantity())
+        );
+        log(
+            actor,
+            "update",
+            "combo",
+            comboId,
+            "thêm món " + item.getFood().getName() + " × " + request.quantity()
+        );
         return AdminDtos.toComboItem(item);
     }
 
@@ -467,7 +608,13 @@ public class AdminDataService {
     public RestaurantTable createTable(AdminDtos.TableRequest request, Actor actor) {
         requireText(request.floor(), "Floor");
         requireText(request.tableNumber(), "Table number");
-        RestaurantTable saved = tables.save(new RestaurantTable(request.floor().trim(), request.tableNumber().trim(), com.sccgroup.restaurant_management.domain.entity.floor.TableStatus.AVAILABLE));
+        RestaurantTable saved = tables.save(
+            new RestaurantTable(
+                request.floor().trim(),
+                request.tableNumber().trim(),
+                com.sccgroup.restaurant_management.domain.entity.floor.TableStatus.AVAILABLE
+            )
+        );
         log(actor, "create", "table", saved.getId(), saved.getTableNumber());
         return saved;
     }
@@ -487,7 +634,9 @@ public class AdminDataService {
 
     @Transactional
     public void deleteTable(Long id, Actor actor) {
-        RestaurantTable table = tables.findByIdForUpdate(id).orElseThrow(() -> missing("Table", id));
+        RestaurantTable table = tables
+            .findByIdForUpdate(id)
+            .orElseThrow(() -> missing("Table", id));
         if (invoices.existsByTableId(id)) {
             throw new ConflictException("TABLE_HAS_INVOICES", "Không thể xóa bàn đã có hóa đơn.");
         }
@@ -504,20 +653,33 @@ public class AdminDataService {
         requireText(request.username(), "Username");
         requireText(request.password(), "Password");
         if (request.role() == null) throw new BusinessException("Role is required");
-        StaffAccount saved = staffAccounts.save(new StaffAccount(request.username().trim(), passwordEncoder.encode(request.password()), request.role()));
+        StaffAccount saved = staffAccounts.save(
+            new StaffAccount(
+                request.username().trim(),
+                passwordEncoder.encode(request.password()),
+                request.role()
+            )
+        );
         log(actor, "create", "staff_account", saved.getId(), saved.getUsername());
         return saved;
     }
 
     @Transactional
-    public StaffAccount updateStaffAccount(Long id, AdminDtos.StaffAccountRequest request, Actor actor) {
+    public StaffAccount updateStaffAccount(
+        Long id,
+        AdminDtos.StaffAccountRequest request,
+        Actor actor
+    ) {
         var before = logService.snapshot("staff_account", id);
-        StaffAccount item = staffAccounts.findById(id).orElseThrow(() -> missing("Staff account", id));
+        StaffAccount item = staffAccounts
+            .findById(id)
+            .orElseThrow(() -> missing("Staff account", id));
         requireText(request.username(), "Username");
         item.setUsername(request.username().trim());
         item.setRole(request.role());
-        if (request.password() != null && !request.password().isBlank())
-            item.setPasswordHash(passwordEncoder.encode(request.password()));
+        if (request.password() != null && !request.password().isBlank()) item.setPasswordHash(
+            passwordEncoder.encode(request.password())
+        );
         logUpdate(actor, "staff_account", id, before);
         return staffAccounts.save(item);
     }
@@ -534,23 +696,39 @@ public class AdminDataService {
     }
 
     @Transactional
-    public KitchenAccount createKitchenAccount(AdminDtos.KitchenAccountRequest request, Actor actor) {
+    public KitchenAccount createKitchenAccount(
+        AdminDtos.KitchenAccountRequest request,
+        Actor actor
+    ) {
         requireText(request.username(), "Username");
         requireText(request.password(), "Password");
-        KitchenAccount saved = kitchenAccounts.save(new KitchenAccount(request.username().trim(), passwordEncoder.encode(request.password()), station(request.stationId())));
+        KitchenAccount saved = kitchenAccounts.save(
+            new KitchenAccount(
+                request.username().trim(),
+                passwordEncoder.encode(request.password()),
+                station(request.stationId())
+            )
+        );
         log(actor, "create", "kitchen_account", saved.getId(), saved.getUsername());
         return saved;
     }
 
     @Transactional
-    public KitchenAccount updateKitchenAccount(Long id, AdminDtos.KitchenAccountRequest request, Actor actor) {
+    public KitchenAccount updateKitchenAccount(
+        Long id,
+        AdminDtos.KitchenAccountRequest request,
+        Actor actor
+    ) {
         var before = logService.snapshot("kitchen_account", id);
-        KitchenAccount item = kitchenAccounts.findById(id).orElseThrow(() -> missing("Kitchen account", id));
+        KitchenAccount item = kitchenAccounts
+            .findById(id)
+            .orElseThrow(() -> missing("Kitchen account", id));
         requireText(request.username(), "Username");
         item.setUsername(request.username().trim());
         item.setKitchenStation(station(request.stationId()));
-        if (request.password() != null && !request.password().isBlank())
-            item.setPasswordHash(passwordEncoder.encode(request.password()));
+        if (request.password() != null && !request.password().isBlank()) item.setPasswordHash(
+            passwordEncoder.encode(request.password())
+        );
         logUpdate(actor, "kitchen_account", id, before);
         return kitchenAccounts.save(item);
     }
@@ -563,14 +741,25 @@ public class AdminDataService {
     }
 
     public List<AdminLogService.LogView> activityLogs() {
-        return activityLogs.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt", "id")).stream().map(logService::view).toList();
+        return activityLogs
+            .findAll(
+                org.springframework.data.domain.Sort.by(
+                    org.springframework.data.domain.Sort.Direction.DESC,
+                    "createdAt",
+                    "id"
+                )
+            )
+            .stream()
+            .map(logService::view)
+            .toList();
     }
 
     private void validateFood(AdminDtos.FoodRequest r) {
         requireText(r.name(), "Food name");
         positive(r.price(), "Food price");
-        if (r.estimatedCookingTime() != null && r.estimatedCookingTime() < 0)
-            throw new BusinessException("Cooking time cannot be negative");
+        if (
+            r.estimatedCookingTime() != null && r.estimatedCookingTime() < 0
+        ) throw new BusinessException("Cooking time cannot be negative");
     }
 
     private void validateIngredient(AdminDtos.IngredientRequest r) {
@@ -583,16 +772,19 @@ public class AdminDataService {
     private void validateOption(AdminDtos.OptionRequest r) {
         requireText(r.name(), "Option name");
         if (r.adjustAmount() != null) positive(r.adjustAmount(), "Adjust amount");
-        if (r.adjustAmount() != null && r.adjustType() == null)
-            throw new BusinessException("Adjust type is required with adjust amount");
+        if (r.adjustAmount() != null && r.adjustType() == null) throw new BusinessException(
+            "Adjust type is required with adjust amount"
+        );
         if (r.scaleFactor() != null) positive(r.scaleFactor(), "Scale factor");
     }
 
     private void validateDiscount(AdminDtos.ComboRequest r) {
         requireText(r.name(), "Combo name");
         nonNegative(r.discountValue(), "Discount value");
-        if (r.discountType() == DiscountType.PERCENT && r.discountValue().compareTo(BigDecimal.valueOf(100)) > 0)
-            throw new BusinessException("Percent discount cannot exceed 100");
+        if (
+            r.discountType() == DiscountType.PERCENT &&
+            r.discountValue().compareTo(BigDecimal.valueOf(100)) > 0
+        ) throw new BusinessException("Percent discount cannot exceed 100");
     }
 
     private void requireText(String value, String field) {
@@ -600,11 +792,15 @@ public class AdminDataService {
     }
 
     private void positive(BigDecimal value, String field) {
-        if (value == null || value.signum() <= 0) throw new BusinessException(field + " must be positive");
+        if (value == null || value.signum() <= 0) throw new BusinessException(
+            field + " must be positive"
+        );
     }
 
     private void nonNegative(BigDecimal value, String field) {
-        if (value == null || value.signum() < 0) throw new BusinessException(field + " cannot be negative");
+        if (value == null || value.signum() < 0) throw new BusinessException(
+            field + " cannot be negative"
+        );
     }
 
     private ResourceNotFoundException missing(String type, Long id) {
@@ -618,20 +814,41 @@ public class AdminDataService {
             String target = logService.targetName(targetType, targetId);
             // detail chỉ lưu nội dung thô (không ghép "<Hành động> <Đối tượng>"); trống thì tự sinh từ dữ liệu liên quan
             String stored = logService.resolveDetail(targetType, targetId, target, detail);
-            ActivityLog entry = new ActivityLog(actor.accountId(), actor.accountType(), action, targetType, targetId, stored.substring(0, Math.min(500, stored.length())), LocalDateTime.now());
-            entry.setNames(logService.actorName(actor.accountId(), actor.accountType().name()), target);
+            ActivityLog entry = new ActivityLog(
+                actor.accountId(),
+                actor.accountType(),
+                action,
+                targetType,
+                targetId,
+                stored.substring(0, Math.min(500, stored.length())),
+                LocalDateTime.now()
+            );
+            entry.setNames(
+                logService.actorName(actor.accountId(), actor.accountType().name()),
+                target
+            );
             activityLogs.save(entry);
             adminEvents.publishChanged();
         }
     }
 
     /** Ghi log sửa dạng "giá trị cũ -> giá trị mới"; `before` lấy bằng logService.snapshot(...) trước khi sửa. */
-    private void logUpdate(Actor actor, String targetType, Long targetId, Map<String, String> before) {
+    private void logUpdate(
+        Actor actor,
+        String targetType,
+        Long targetId,
+        Map<String, String> before
+    ) {
         if (actor == null) return;
         foods.flush();
-        log(actor, "update", targetType, targetId, logService.updateDetail(targetType, targetId, before));
+        log(
+            actor,
+            "update",
+            targetType,
+            targetId,
+            logService.updateDetail(targetType, targetId, before)
+        );
     }
 
-    public record Actor(Long accountId, AccountType accountType) {
-    }
+    public record Actor(Long accountId, AccountType accountType) {}
 }

@@ -8,6 +8,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -19,28 +20,45 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import java.io.IOException;
-
 @Configuration
 public class AdminSecurityConfig {
+
     @Bean
     @Order(1)
-    SecurityFilterChain adminSecurityFilterChain(HttpSecurity http, JwtUtil jwt,
-                                                StaffAccountRepository accounts) throws Exception {
-        return http.securityMatcher("/api/admin/**")
-                .cors(org.springframework.security.config.Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())
-                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/admin/auth/login").permitAll()
-                        .anyRequest().hasRole("ADMIN"))
-                .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint((req, res, ex) -> error(res, 401, "Vui lòng đăng nhập lại"))
-                        .accessDeniedHandler((req, res, ex) -> error(res, 403, "Tài khoản không có quyền quản trị viên")))
-                .addFilterBefore(new OncePerRequestFilter() {
+    SecurityFilterChain adminSecurityFilterChain(
+        HttpSecurity http,
+        JwtUtil jwt,
+        StaffAccountRepository accounts
+    ) throws Exception {
+        return http
+            .securityMatcher("/api/admin/**")
+            .cors(org.springframework.security.config.Customizer.withDefaults())
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth ->
+                auth
+                    .requestMatchers("/api/admin/auth/login")
+                    .permitAll()
+                    .anyRequest()
+                    .hasRole("ADMIN")
+            )
+            .exceptionHandling(errors ->
+                errors
+                    .authenticationEntryPoint((req, res, ex) ->
+                        error(res, 401, "Vui lòng đăng nhập lại")
+                    )
+                    .accessDeniedHandler((req, res, ex) ->
+                        error(res, 403, "Tài khoản không có quyền quản trị viên")
+                    )
+            )
+            .addFilterBefore(
+                new OncePerRequestFilter() {
                     @Override
-                    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
-                                                    FilterChain chain) throws ServletException, IOException {
+                    protected void doFilterInternal(
+                        HttpServletRequest req,
+                        HttpServletResponse res,
+                        FilterChain chain
+                    ) throws ServletException, IOException {
                         if (req.getServletPath().equals("/api/admin/auth/login")) {
                             chain.doFilter(req, res);
                             return;
@@ -64,7 +82,9 @@ public class AdminSecurityConfig {
                             }
                             var staff = account.get();
                             Object accountId = claims.get("accountId");
-                            if (!(accountId instanceof Number id) || id.longValue() != staff.getId()) {
+                            if (
+                                !(accountId instanceof Number id) || id.longValue() != staff.getId()
+                            ) {
                                 error(res, 401, "Phiên đăng nhập không còn hợp lệ");
                                 return;
                             }
@@ -72,18 +92,34 @@ public class AdminSecurityConfig {
                                 error(res, 403, "Tài khoản không có quyền quản trị viên");
                                 return;
                             }
-                            var principal = new AppUserPrincipal(staff.getId(), staff.getUsername(),
-                                    staff.getPasswordHash(), "STAFF", "ADMIN");
+                            var principal = new AppUserPrincipal(
+                                staff.getId(),
+                                staff.getUsername(),
+                                staff.getPasswordHash(),
+                                "STAFF",
+                                "ADMIN"
+                            );
                             SecurityContextHolder.getContext().setAuthentication(
-                                    new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities()));
+                                new UsernamePasswordAuthenticationToken(
+                                    principal,
+                                    null,
+                                    principal.getAuthorities()
+                                )
+                            );
                         }
                         chain.doFilter(req, res);
                     }
-                }, UsernamePasswordAuthenticationFilter.class)
-                .build();
+                },
+                UsernamePasswordAuthenticationFilter.class
+            )
+            .build();
     }
 
-    private static void error(HttpServletResponse response, int status, String message) throws IOException {
+    private static void error(
+        HttpServletResponse response,
+        int status,
+        String message
+    ) throws IOException {
         response.setStatus(status);
         response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write("{\"message\":\"" + message + "\"}");
