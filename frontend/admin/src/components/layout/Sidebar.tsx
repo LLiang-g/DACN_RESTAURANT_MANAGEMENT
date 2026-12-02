@@ -1,7 +1,7 @@
-import { NavLink } from "../../router/Router";
-import { NAV_ITEMS } from "../../config/navigation";
-import { getStoredAuth } from "../../services/http";
-import { logout } from "../../services/adminApi";
+import { NavLink } from '../../router/Router';
+import { NAV_ITEMS } from '../../config/navigation';
+import { getStoredAuth } from '../../services/http';
+import { logout } from '../../services/adminApi';
 
 interface SidebarProps {
   onLogout?: () => void;
@@ -31,7 +31,7 @@ export default function Sidebar({ onLogout }: SidebarProps) {
           <NavLink
             key={item.to}
             to={item.to}
-            className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}
+            className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
           >
             {item.icon && <span className="nav-icon">{item.icon}</span>}
             <span>{item.label}</span>
@@ -41,17 +41,13 @@ export default function Sidebar({ onLogout }: SidebarProps) {
 
       <div className="sidebar-footer">
         <div className="user-profile">
-          <div className="avatar">{auth?.username?.charAt(0).toUpperCase() || "A"}</div>
+          <div className="avatar">{auth?.username?.charAt(0).toUpperCase() || 'A'}</div>
           <div className="user-info">
-            <span className="username">{auth?.username || "Admin"}</span>
-            <span className="user-badge">{auth?.role || "ADMIN"}</span>
+            <span className="username">{auth?.username || 'Admin'}</span>
+            <span className="user-badge">{auth?.role || 'ADMIN'}</span>
           </div>
         </div>
-        <button
-          className="btn-logout"
-          onClick={handleLogout}
-          title="Đăng xuất khỏi hệ thống"
-        >
+        <button className="btn-logout" onClick={handleLogout} title="Đăng xuất khỏi hệ thống">
           Đăng xuất
         </button>
       </div>

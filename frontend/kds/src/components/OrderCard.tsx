@@ -21,7 +21,8 @@ function makeSorter(now: number) {
     return (getSla(b, now)?.ratio ?? 0) - (getSla(a, now)?.ratio ?? 0);
   };
 }
-const byStatus = (a: KdsOrderItem, b: KdsOrderItem) => (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9);
+const byStatus = (a: KdsOrderItem, b: KdsOrderItem) =>
+  (RANK[a.status] ?? 9) - (RANK[b.status] ?? 9);
 
 export default function OrderCard({
   order,
@@ -41,15 +42,18 @@ export default function OrderCard({
   const stale = staleOrderInfo(order.createdAt, now);
 
   return (
-      <article className={`card${stale ? ' card--old' : ''}`} aria-label={`Đơn ${order.id}, bàn ${order.tableNumber}`}>
-        {stale && (
-            <div className="card__warn" role="alert">
-              <span aria-hidden="true">⚠</span>
-              {stale.yesterday
-                  ? `Đây là đơn hôm qua (${stale.date}) — kiểm tra lại trước khi nấu`
-                  : `Đây là đơn của ngày ${stale.date} (${stale.daysAgo} ngày trước) — kiểm tra lại trước khi nấu`}
-            </div>
-        )}
+    <article
+      className={`card${stale ? ' card--old' : ''}`}
+      aria-label={`Đơn ${order.id}, bàn ${order.tableNumber}`}
+    >
+      {stale && (
+        <div className="card__warn" role="alert">
+          <span aria-hidden="true">⚠</span>
+          {stale.yesterday
+            ? `Đây là đơn hôm qua (${stale.date}) — kiểm tra lại trước khi nấu`
+            : `Đây là đơn của ngày ${stale.date} (${stale.daysAgo} ngày trước) — kiểm tra lại trước khi nấu`}
+        </div>
+      )}
       <header className="card__head">
         <div className="card__table">
           <span className="card__table-no">{order.tableNumber}</span>

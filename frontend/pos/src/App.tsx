@@ -16,21 +16,29 @@ function App() {
   }, []);
 
   // Register before child passive effects start fetching protected data.
-  useLayoutEffect(() => setUnauthorizedHandler(() => {
-    setSessionExpired(true);
-    setIsLoggedIn(false);
-  }), []);
+  useLayoutEffect(
+    () =>
+      setUnauthorizedHandler(() => {
+        setSessionExpired(true);
+        setIsLoggedIn(false);
+      }),
+    [],
+  );
 
   if (!isLoggedIn) {
     return (
       <>
         {sessionExpired && (
-          <p role="alert">Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.</p>
+          <p role="alert">
+            Phiên đăng nhập đã hết hạn hoặc không còn hợp lệ. Vui lòng đăng nhập lại.
+          </p>
         )}
-        <LoginPage onLoginSuccess={() => {
-          setSessionExpired(false);
-          setIsLoggedIn(true);
-        }} />
+        <LoginPage
+          onLoginSuccess={() => {
+            setSessionExpired(false);
+            setIsLoggedIn(true);
+          }}
+        />
       </>
     );
   }

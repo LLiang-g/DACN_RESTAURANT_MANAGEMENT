@@ -1,6 +1,7 @@
 package com.sccgroup.restaurant_management.common.exception;
 
 public class BusinessException extends RuntimeException {
+
     private final String code;
 
     public BusinessException(String message) {

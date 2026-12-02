@@ -30,8 +30,13 @@ public class StockTransaction {
 
     protected StockTransaction() {}
 
-    public StockTransaction(Ingredient ingredient, StockTransactionType type,
-                            BigDecimal quantity, String note, LocalDateTime createdAt) {
+    public StockTransaction(
+        Ingredient ingredient,
+        StockTransactionType type,
+        BigDecimal quantity,
+        String note,
+        LocalDateTime createdAt
+    ) {
         this.ingredient = ingredient;
         this.type = type;
         this.quantity = quantity;
@@ -39,10 +44,27 @@ public class StockTransaction {
         this.createdAt = createdAt;
     }
 
-    public Long getId() { return id; }
-    public Ingredient getIngredient() { return ingredient; }
-    public StockTransactionType getType() { return type; }
-    public BigDecimal getQuantity() { return quantity; }
-    public String getNote() { return note; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public Ingredient getIngredient() {
+        return ingredient;
+    }
+
+    public StockTransactionType getType() {
+        return type;
+    }
+
+    public BigDecimal getQuantity() {
+        return quantity;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

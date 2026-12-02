@@ -58,23 +58,79 @@ public class OrderItem {
         this.status = OrderItemStatus.PENDING;
     }
 
-    public Long getId() { return id; }
-    public Order getOrder() { return order; }
-    public Food getFood() { return food; }
-    public Integer getQuantity() { return quantity; }
-    public OrderItemStatus getStatus() { return status; }
-    public void setStatus(OrderItemStatus status) { this.status = status; }
-    public String getNote() { return note; }
-    public void setNote(String note) { this.note = note; }
-    public LocalDateTime getStartedCookingAt() { return startedCookingAt; }
-    public void setStartedCookingAt(LocalDateTime t) { this.startedCookingAt = t; }
-    public LocalDateTime getDoneAt() { return doneAt; }
-    public void setDoneAt(LocalDateTime t) { this.doneAt = t; }
-    public LocalDateTime getServedAt() { return servedAt; }
-    public void setServedAt(LocalDateTime t) { this.servedAt = t; }
-    public LocalDateTime getReturnedAt() { return returnedAt; }
-    public void setReturnedAt(LocalDateTime t) { this.returnedAt = t; }
-    public BigDecimal getUnitPrice() { return unitPrice; }
-    public OrderCombo getOrderCombo() { return orderCombo; }
-    public void setOrderCombo(OrderCombo orderCombo) { this.orderCombo = orderCombo; }
+    public Long getId() {
+        return id;
+    }
+
+    public Order getOrder() {
+        return order;
+    }
+
+    public Food getFood() {
+        return food;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public OrderItemStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(OrderItemStatus status) {
+        this.status = status;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public LocalDateTime getStartedCookingAt() {
+        return startedCookingAt;
+    }
+
+    public void setStartedCookingAt(LocalDateTime t) {
+        this.startedCookingAt = t;
+    }
+
+    public LocalDateTime getDoneAt() {
+        return doneAt;
+    }
+
+    public void setDoneAt(LocalDateTime t) {
+        this.doneAt = t;
+    }
+
+    public LocalDateTime getServedAt() {
+        return servedAt;
+    }
+
+    public void setServedAt(LocalDateTime t) {
+        this.servedAt = t;
+    }
+
+    public LocalDateTime getReturnedAt() {
+        return returnedAt;
+    }
+
+    public void setReturnedAt(LocalDateTime t) {
+        this.returnedAt = t;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public OrderCombo getOrderCombo() {
+        return orderCombo;
+    }
+
+    public void setOrderCombo(OrderCombo orderCombo) {
+        this.orderCombo = orderCombo;
+    }
 }

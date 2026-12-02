@@ -20,25 +20,29 @@ import com.sccgroup.restaurant_management.domain.repository.order.OrderItemRepos
 import com.sccgroup.restaurant_management.domain.service.IngredientRequirementCalculator;
 import com.sccgroup.restaurant_management.kds.dto.KdsOrderDto;
 import com.sccgroup.restaurant_management.kds.dto.KdsOrderItemDto;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class KdsService {
 
     /** Các trạng thái "đã nấu": chỉ hiện trên bảng bếp trong ngày hôm nay (món CONFIRMED thì hiện hết). */
-    private static final List<OrderItemStatus> STARTED_STATUSES =
-            List.of(OrderItemStatus.COOKING, OrderItemStatus.DONE, OrderItemStatus.SERVED);
+    private static final List<OrderItemStatus> STARTED_STATUSES = List.of(
+        OrderItemStatus.COOKING,
+        OrderItemStatus.DONE,
+        OrderItemStatus.SERVED
+    );
 
     /** Món còn việc phải làm: order cũ còn ít nhất một món thế này thì vẫn hiện (cả các món đã xong của nó). */
-    private static final List<OrderItemStatus> OPEN_STATUSES =
-            List.of(OrderItemStatus.CONFIRMED, OrderItemStatus.COOKING);
+    private static final List<OrderItemStatus> OPEN_STATUSES = List.of(
+        OrderItemStatus.CONFIRMED,
+        OrderItemStatus.COOKING
+    );
 
     private final OrderItemRepository orderItemRepository;
     private final KdsStockRepository stockRepository;
@@ -49,14 +53,16 @@ public class KdsService {
     private final AdminEventPublisher adminEvents;
     private final RealtimeEventPublisher realtimeEvents;
 
-    public KdsService(OrderItemRepository orderItemRepository,
-                      KdsStockRepository stockRepository,
-                      IngredientRequirementCalculator calculator,
-                      KdsEventPublisher eventPublisher,
-                      StockTransactionRepository stockTransactionRepository,
-                      ActivityLogRepository activityLogRepository,
-                      AdminEventPublisher adminEvents,
-                      RealtimeEventPublisher realtimeEvents) {
+    public KdsService(
+        OrderItemRepository orderItemRepository,
+        KdsStockRepository stockRepository,
+        IngredientRequirementCalculator calculator,
+        KdsEventPublisher eventPublisher,
+        StockTransactionRepository stockTransactionRepository,
+        ActivityLogRepository activityLogRepository,
+        AdminEventPublisher adminEvents,
+        RealtimeEventPublisher realtimeEvents
+    ) {
         this.orderItemRepository = orderItemRepository;
         this.stockRepository = stockRepository;
         this.calculator = calculator;
@@ -77,13 +83,20 @@ public class KdsService {
     @Transactional(readOnly = true)
     public List<KdsOrderDto> getBoard() {
         LocalDateTime startOfToday = LocalDate.now().atStartOfDay();
-        List<OrderItem> items = orderItemRepository.findForKds(OrderItemStatus.CONFIRMED, STARTED_STATUSES, OPEN_STATUSES, startOfToday);
+        List<OrderItem> items = orderItemRepository.findForKds(
+            OrderItemStatus.CONFIRMED,
+            STARTED_STATUSES,
+            OPEN_STATUSES,
+            startOfToday
+        );
         if (items.isEmpty()) return List.of();
 
         Map<Long, List<String>> optionsByItem = new HashMap<>();
         List<Long> ids = items.stream().map(OrderItem::getId).toList();
         for (Object[] row : orderItemRepository.findOptionNamesByItemIds(ids)) {
-            optionsByItem.computeIfAbsent((Long) row[0], k -> new ArrayList<>()).add((String) row[1]);
+            optionsByItem
+                .computeIfAbsent((Long) row[0], k -> new ArrayList<>())
+                .add((String) row[1]);
         }
 
         // Giữ nguyên thứ tự truy vấn (cũ nhất trước) nhờ LinkedHashMap
@@ -96,11 +109,19 @@ public class KdsService {
         for (List<OrderItem> group : byOrder.values()) {
             Order order = group.get(0).getOrder();
             var table = order.getInvoice().getTable();
-            List<KdsOrderItemDto> dtos = group.stream()
-                    .map(i -> toDto(i, optionsByItem.getOrDefault(i.getId(), List.of())))
-                    .toList();
-            result.add(new KdsOrderDto(order.getId(), table.getFloor(), table.getTableNumber(),
-                    order.getCreatedAt(), dtos));
+            List<KdsOrderItemDto> dtos = group
+                .stream()
+                .map(i -> toDto(i, optionsByItem.getOrDefault(i.getId(), List.of())))
+                .toList();
+            result.add(
+                new KdsOrderDto(
+                    order.getId(),
+                    table.getFloor(),
+                    table.getTableNumber(),
+                    order.getCreatedAt(),
+                    dtos
+                )
+            );
         }
         return result;
     }
@@ -109,18 +130,19 @@ public class KdsService {
         var food = item.getFood();
         var station = food.getCategory().getKitchenStation();
         return new KdsOrderItemDto(
-                item.getId(),
-                food.getName(),
-                item.getQuantity(),
-                item.getStatus(),
-                station.getId(),
-                station.getName(),
-                food.getEstimatedCookingTime(),
-                item.getStartedCookingAt(),
-                item.getDoneAt(),
-                options,
-                null,
-                item.getOrderCombo() == null ? null : item.getOrderCombo().getCombo().getName());
+            item.getId(),
+            food.getName(),
+            item.getQuantity(),
+            item.getStatus(),
+            station.getId(),
+            station.getName(),
+            food.getEstimatedCookingTime(),
+            item.getStartedCookingAt(),
+            item.getDoneAt(),
+            options,
+            null,
+            item.getOrderCombo() == null ? null : item.getOrderCombo().getCombo().getName()
+        );
     }
 
     // ------------------------------------------------------------------ Bấm "Nấu"
@@ -140,7 +162,12 @@ public class KdsService {
     }
 
     /** Chuyển một món sang đang nấu: trừ kho, đặt giờ bắt đầu, ghi log. Dùng chung cho bấm tay và tự động. */
-    private void startItem(OrderItem item, AppUserPrincipal principal, LocalDateTime now, String action) {
+    private void startItem(
+        OrderItem item,
+        AppUserPrincipal principal,
+        LocalDateTime now,
+        String action
+    ) {
         deductStock(item, now);
         item.setStatus(OrderItemStatus.COOKING);
         item.setStartedCookingAt(now);
@@ -161,21 +188,38 @@ public class KdsService {
         // Luôn khóa/trừ theo thứ tự id nguyên liệu: hai món nấu cùng lúc sẽ không khóa chéo nhau (deadlock)
         needs.sort(Comparator.comparing(n -> n.ingredient().getId()));
 
-        stockRepository.lockByIds(needs.stream().map(n -> n.ingredient().getId()).toList());
+        stockRepository.lockByIds(
+            needs
+                .stream()
+                .map(n -> n.ingredient().getId())
+                .toList()
+        );
         for (var need : needs) {
             BigDecimal stock = stockRepository.findStockQuantity(need.ingredient().getId());
             if (stock == null || stock.compareTo(need.amount()) < 0) {
-                throw new BusinessException("Không đủ nguyên liệu để nấu: " + need.ingredient().getName());
+                throw new BusinessException(
+                    "Không đủ nguyên liệu để nấu: " + need.ingredient().getName()
+                );
             }
         }
 
         for (var need : needs) {
             int updated = stockRepository.deduct(need.ingredient().getId(), need.amount());
-            if (updated == 0) { // đã khóa và kiểm tra ở trên nên không thể xảy ra, giữ lại làm chốt an toàn
-                throw new BusinessException("Không đủ nguyên liệu để nấu: " + need.ingredient().getName());
+            if (updated == 0) {
+                // đã khóa và kiểm tra ở trên nên không thể xảy ra, giữ lại làm chốt an toàn
+                throw new BusinessException(
+                    "Không đủ nguyên liệu để nấu: " + need.ingredient().getName()
+                );
             }
-            stockTransactionRepository.save(new StockTransaction(need.ingredient(), StockTransactionType.EXPORT,
-                    need.amount(), "Nấu món #" + item.getId(), now));
+            stockTransactionRepository.save(
+                new StockTransaction(
+                    need.ingredient(),
+                    StockTransactionType.EXPORT,
+                    need.amount(),
+                    "Nấu món #" + item.getId(),
+                    now
+                )
+            );
         }
     }
 
@@ -189,16 +233,21 @@ public class KdsService {
     @Transactional
     public void finishCooking(Long itemId, AppUserPrincipal principal) {
         Long stationId = requireStation(principal);
-        Long orderId = orderItemRepository.findOrderIdByItemId(itemId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món #" + itemId));
+        Long orderId = orderItemRepository
+            .findOrderIdByItemId(itemId)
+            .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món #" + itemId));
 
         // Khóa mọi món của khu mình trong order này: hai người cùng khu bấm Xong cùng lúc sẽ xếp hàng,
         // người sau thấy đúng trạng thái người trước vừa ghi.
-        List<OrderItem> mine = orderItemRepository.findByOrderIdAndStationIdForUpdate(orderId, stationId);
-        OrderItem item = mine.stream()
-                .filter(i -> i.getId().equals(itemId))
-                .findFirst()
-                .orElseThrow(() -> new BusinessException("Món này không thuộc khu bếp của bạn"));
+        List<OrderItem> mine = orderItemRepository.findByOrderIdAndStationIdForUpdate(
+            orderId,
+            stationId
+        );
+        OrderItem item = mine
+            .stream()
+            .filter(i -> i.getId().equals(itemId))
+            .findFirst()
+            .orElseThrow(() -> new BusinessException("Món này không thuộc khu bếp của bạn"));
         if (item.getStatus() != OrderItemStatus.COOKING) {
             throw new BusinessException("Món này không ở trạng thái đang nấu");
         }
@@ -209,8 +258,13 @@ public class KdsService {
         log(principal, "FINISH_COOKING", item, now);
         publishTableStatus(item);
 
-        boolean lastOne = mine.stream().noneMatch(i ->
-                i.getStatus() == OrderItemStatus.CONFIRMED || i.getStatus() == OrderItemStatus.COOKING);
+        boolean lastOne = mine
+            .stream()
+            .noneMatch(
+                i ->
+                    i.getStatus() == OrderItemStatus.CONFIRMED ||
+                    i.getStatus() == OrderItemStatus.COOKING
+            );
         if (lastOne) {
             autoStartNextOrder(stationId, principal, now);
         }
@@ -224,10 +278,17 @@ public class KdsService {
      */
     private void autoStartNextOrder(Long stationId, AppUserPrincipal principal, LocalDateTime now) {
         List<Long> next = orderItemRepository.findOrderIdsWithStatusForStation(
-                OrderItemStatus.CONFIRMED, stationId, LocalDate.now().atStartOfDay(), PageRequest.of(0, 1));
+            OrderItemStatus.CONFIRMED,
+            stationId,
+            LocalDate.now().atStartOfDay(),
+            PageRequest.of(0, 1)
+        );
         if (next.isEmpty()) return;
 
-        for (OrderItem candidate : orderItemRepository.findByOrderIdAndStationIdForUpdate(next.get(0), stationId)) {
+        for (OrderItem candidate : orderItemRepository.findByOrderIdAndStationIdForUpdate(
+            next.get(0),
+            stationId
+        )) {
             if (candidate.getStatus() != OrderItemStatus.CONFIRMED) continue;
             try {
                 startItem(candidate, principal, now, "AUTO_START_COOKING");
@@ -241,8 +302,12 @@ public class KdsService {
 
     private void publishTableStatus(OrderItem item) {
         Long tableId = item.getOrder().getInvoice().getTable().getId();
-        OrderItemStatusEvent event =
-                new OrderItemStatusEvent(item.getId(), tableId, item.getStatus().name(), null);
+        OrderItemStatusEvent event = new OrderItemStatusEvent(
+            item.getId(),
+            tableId,
+            item.getStatus().name(),
+            null
+        );
         realtimeEvents.publishAfterCommit("/topic/table/" + tableId, event);
         realtimeEvents.publishAfterCommit("/topic/pos", event);
     }
@@ -257,9 +322,11 @@ public class KdsService {
     /** Khóa dòng món rồi kiểm tra món có thuộc khu bếp của tài khoản đang đăng nhập không. */
     private OrderItem lockOwnedItem(Long itemId, AppUserPrincipal principal) {
         Long stationId = requireStation(principal);
-        OrderItem item = orderItemRepository.findAllByIdForUpdate(List.of(itemId)).stream()
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món #" + itemId));
+        OrderItem item = orderItemRepository
+            .findAllByIdForUpdate(List.of(itemId))
+            .stream()
+            .findFirst()
+            .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món #" + itemId));
 
         Long itemStationId = item.getFood().getCategory().getKitchenStation().getId();
         if (!itemStationId.equals(stationId)) {
@@ -270,8 +337,17 @@ public class KdsService {
 
     private void log(AppUserPrincipal principal, String action, OrderItem item, LocalDateTime now) {
         String detail = item.getFood().getName() + " x" + item.getQuantity();
-        activityLogRepository.save(new ActivityLog(principal.getAccountId(), AccountType.KITCHEN, action,
-                "order_item", item.getId(), detail, now));
+        activityLogRepository.save(
+            new ActivityLog(
+                principal.getAccountId(),
+                AccountType.KITCHEN,
+                action,
+                "order_item",
+                item.getId(),
+                detail,
+                now
+            )
+        );
         adminEvents.publishChanged(); // kho vừa đổi / có log mới: báo cho Dashboard admin cập nhật realtime
     }
 }

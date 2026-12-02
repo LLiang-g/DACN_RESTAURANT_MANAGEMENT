@@ -1,11 +1,10 @@
 package com.sccgroup.restaurant_management.domain.service;
 
+import java.util.Map;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.Map;
 
 /**
  * Đẩy sự kiện realtime qua STOMP. Chỉ gửi "có thay đổi", client nhận được thì tự tải lại dữ liệu.
@@ -32,7 +31,10 @@ public class TableEventPublisher {
 
     /** Báo màn hình khách của bàn: dữ liệu bàn vừa thay đổi. */
     public void publishTableChanged(Long tableId) {
-        sendAfterCommit(TABLE_TOPIC_PREFIX + tableId, Map.of("type", EVENT_CHANGED, "tableId", tableId));
+        sendAfterCommit(
+            TABLE_TOPIC_PREFIX + tableId,
+            Map.of("type", EVENT_CHANGED, "tableId", tableId)
+        );
     }
 
     /** Báo lễ tân: có sự kiện từ khách (eventType là một trong các hằng EVENT_*). */
@@ -42,12 +44,14 @@ public class TableEventPublisher {
 
     private void sendAfterCommit(String destination, Map<String, Object> payload) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    messagingTemplate.convertAndSend(destination, payload);
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        messagingTemplate.convertAndSend(destination, payload);
+                    }
                 }
-            });
+            );
         } else {
             messagingTemplate.convertAndSend(destination, payload);
         }

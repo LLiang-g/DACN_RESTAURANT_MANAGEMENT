@@ -6,22 +6,21 @@ import com.sccgroup.restaurant_management.domain.entity.floor.RestaurantTable;
 import com.sccgroup.restaurant_management.domain.entity.floor.TableStatus;
 import com.sccgroup.restaurant_management.domain.entity.order.OrderItemStatus;
 import com.sccgroup.restaurant_management.domain.repository.billing.InvoiceRepository;
+import com.sccgroup.restaurant_management.domain.repository.billing.PaymentTransactionRepository;
 import com.sccgroup.restaurant_management.domain.repository.floor.RestaurantTableRepository;
 import com.sccgroup.restaurant_management.domain.repository.order.OrderItemRepository;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
-import com.sccgroup.restaurant_management.domain.repository.billing.PaymentTransactionRepository;
 import com.sccgroup.restaurant_management.payment.service.UnresolvedPayments;
-import org.springframework.transaction.annotation.Isolation;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Quy tắc hóa đơn rỗng: khi mọi Order của hóa đơn đều bị hủy/từ chối (REJECTED) thì hóa đơn KHÔNG đóng ngay,
@@ -44,13 +43,16 @@ public class InvoiceAutoCancelService {
     private final PaymentTransactionRepository paymentTransactionRepository;
     private final Map<Long, LocalDateTime> emptySince = new ConcurrentHashMap<>();
 
-    public InvoiceAutoCancelService(com.sccgroup.restaurant_management.payment.service.CollectionService collection, InvoiceRepository invoiceRepository,
-                                    RestaurantTableRepository tableRepository,
-                                    OrderItemRepository orderItemRepository,
-                                    PaymentTransactionRepository paymentTransactionRepository,
-                                    @Value("${app.invoice.empty-grace-minutes:10}") long graceMinutes) {
+    public InvoiceAutoCancelService(
+        com.sccgroup.restaurant_management.payment.service.CollectionService collection,
+        InvoiceRepository invoiceRepository,
+        RestaurantTableRepository tableRepository,
+        OrderItemRepository orderItemRepository,
+        PaymentTransactionRepository paymentTransactionRepository,
+        @Value("${app.invoice.empty-grace-minutes:10}") long graceMinutes
+    ) {
         this.paymentTransactionRepository = paymentTransactionRepository;
-        this.collection=collection;
+        this.collection = collection;
         this.invoiceRepository = invoiceRepository;
         this.tableRepository = tableRepository;
         this.orderItemRepository = orderItemRepository;
@@ -65,7 +67,10 @@ public class InvoiceAutoCancelService {
 
     /** Tách riêng tham số "bây giờ" để dễ kiểm thử. Trả về số hóa đơn đã hủy. */
     int cancelExpired(LocalDateTime now) {
-        List<Invoice> empty = invoiceRepository.findWithoutValidItems(InvoiceStatus.OPEN, OrderItemStatus.REJECTED);
+        List<Invoice> empty = invoiceRepository.findWithoutValidItems(
+            InvoiceStatus.OPEN,
+            OrderItemStatus.REJECTED
+        );
         Set<Long> emptyIds = empty.stream().map(Invoice::getId).collect(Collectors.toSet());
         emptySince.keySet().retainAll(emptyIds); // đã có Order hợp lệ mới -> hết đếm giờ
 
@@ -75,15 +80,27 @@ public class InvoiceAutoCancelService {
             if (since.plusMinutes(graceMinutes).isAfter(now)) continue;
 
             // Khóa bàn rồi kiểm tra lại: khách có thể vừa gửi đơn mới ngay lúc hết hạn
-            RestaurantTable table = tableRepository.findByIdForUpdate(invoice.getTable().getId()).orElse(null);
+            RestaurantTable table = tableRepository
+                .findByIdForUpdate(invoice.getTable().getId())
+                .orElse(null);
             if (table == null) continue;
             // Recheck fresh state after acquiring the same invoice lock as payment creation.
             if (invoiceRepository.findByIdForUpdate(invoice.getId()).isEmpty()) continue;
-            if (invoiceRepository.findStatusById(invoice.getId()).orElse(null) != InvoiceStatus.OPEN) continue;
+            if (
+                invoiceRepository.findStatusById(invoice.getId()).orElse(null) != InvoiceStatus.OPEN
+            ) continue;
             if (collection.hasEntries(invoice.getId())) continue;
-            if (!paymentTransactionRepository.findByInvoiceIdAndStatusIn(invoice.getId(),
-                    UnresolvedPayments.STATUSES).isEmpty()) continue;
-            if (orderItemRepository.countByInvoiceIdAndStatusNotIn(invoice.getId(), Set.of(OrderItemStatus.REJECTED)) > 0) {
+            if (
+                !paymentTransactionRepository
+                    .findByInvoiceIdAndStatusIn(invoice.getId(), UnresolvedPayments.STATUSES)
+                    .isEmpty()
+            ) continue;
+            if (
+                orderItemRepository.countByInvoiceIdAndStatusNotIn(
+                    invoice.getId(),
+                    Set.of(OrderItemStatus.REJECTED)
+                ) > 0
+            ) {
                 continue;
             }
             invoice.setStatus(InvoiceStatus.CANCELLED);

@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import "../../styles/dashboard-alerts.css";
-import { subscribeAdminChanges } from "../../realtime/adminSocket";
-import { getActivityLogs } from "../../services/adminApi";
-import { formatDayLabel, journalLines, localDay, shiftDay } from "../../utils/journal";
-import type { ActivityLog } from "../../types";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import '../../styles/dashboard-alerts.css';
+import { subscribeAdminChanges } from '../../realtime/adminSocket';
+import { getActivityLogs } from '../../services/adminApi';
+import { formatDayLabel, journalLines, localDay, shiftDay } from '../../utils/journal';
+import type { ActivityLog } from '../../types';
 
 /**
  * Nhật ký tổng hợp hiện thẳng trên Dashboard, tự cập nhật realtime (STOMP /topic/admin/activity).
@@ -16,14 +16,14 @@ import type { ActivityLog } from "../../types";
 export default function JournalFeed() {
   const [activities, setActivities] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [connected, setConnected] = useState(false);
   const [today, setToday] = useState(() => localDay());
   const [picked, setPicked] = useState<string | null>(null); // null = đang theo dõi "hôm nay"
   const latest = useRef(0);
   const logRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true); // đang ở cuối log?
-  const shownDay = useRef("");
+  const shownDay = useRef('');
   const [atBottom, setAtBottom] = useState(true); // đang nhìn ở cuối log?
   const [seenCount, setSeenCount] = useState(0); // số dòng đã thấy lần cuối khi ở cuối log
 
@@ -36,11 +36,11 @@ export default function JournalFeed() {
       .then((a) => {
         if (id !== latest.current) return;
         setActivities(a);
-        setError("");
+        setError('');
       })
       .catch((e) => {
         if (id === latest.current)
-          setError(e instanceof Error ? e.message : "Không tải được nhật ký");
+          setError(e instanceof Error ? e.message : 'Không tải được nhật ký');
       })
       .finally(() => {
         if (id === latest.current) setLoading(false);
@@ -83,7 +83,7 @@ export default function JournalFeed() {
   const unread = atBottom ? 0 : Math.max(0, lines.length - seenCount);
 
   const jumpToLatest = () => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' });
   };
 
   const choose = (next: string) => {
@@ -100,13 +100,13 @@ export default function JournalFeed() {
             Nhật ký tổng hợp <span className="journal-count">{lines.length}</span>
           </h2>
           <span className="journal-day">
-            {isToday ? "Hôm nay · " : ""}
+            {isToday ? 'Hôm nay · ' : ''}
             {formatDayLabel(day)}
           </span>
         </div>
         <div className="journal-tools">
-          <span className={`journal-live${connected ? "" : " is-offline"}`}>
-            {connected ? "● Realtime" : "○ Mất kết nối, đang thử lại..."}
+          <span className={`journal-live${connected ? '' : ' is-offline'}`}>
+            {connected ? '● Realtime' : '○ Mất kết nối, đang thử lại...'}
           </span>
           <div className="journal-nav" role="group" aria-label="Chọn ngày xem nhật ký">
             <button
@@ -157,14 +157,22 @@ export default function JournalFeed() {
         </p>
       )}
       <div className="journal-log-wrap">
-        <div className="journal-log" role="log" aria-live="polite" ref={logRef} onScroll={onLogScroll}>
+        <div
+          className="journal-log"
+          role="log"
+          aria-live="polite"
+          ref={logRef}
+          onScroll={onLogScroll}
+        >
           {loading ? (
             <p className="journal-empty" role="status">
               Đang tải nhật ký...
             </p>
           ) : lines.length === 0 ? (
             <p className="journal-empty">
-              {isToday ? "Chưa có hoạt động nào trong hôm nay." : "Không có hoạt động nào trong ngày này."}
+              {isToday
+                ? 'Chưa có hoạt động nào trong hôm nay.'
+                : 'Không có hoạt động nào trong ngày này.'}
             </p>
           ) : (
             lines.map((l) => (

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 interface RouterContextValue {
   pathname: string;
@@ -6,17 +6,17 @@ interface RouterContextValue {
 }
 
 const RouterContext = createContext<RouterContextValue>({
-  pathname: "/dashboard",
+  pathname: '/dashboard',
   navigate: () => {},
 });
 
 function getCleanPath(): string {
   const hash = window.location.hash;
-  if (!hash || hash === "#" || hash === "#/") {
-    return "/dashboard";
+  if (!hash || hash === '#' || hash === '#/') {
+    return '/dashboard';
   }
-  const path = hash.startsWith("#") ? hash.slice(1) : hash;
-  return path.startsWith("/") ? path : `/${path}`;
+  const path = hash.startsWith('#') ? hash.slice(1) : hash;
+  return path.startsWith('/') ? path : `/${path}`;
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
@@ -26,21 +26,17 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     const handleHashChange = () => {
       setPathname(getCleanPath());
     };
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   const navigate = (to: string) => {
-    const target = to.startsWith("/") ? to : `/${to}`;
+    const target = to.startsWith('/') ? to : `/${to}`;
     window.location.hash = target;
     setPathname(target);
   };
 
-  return (
-    <RouterContext.Provider value={{ pathname, navigate }}>
-      {children}
-    </RouterContext.Provider>
-  );
+  return <RouterContext.Provider value={{ pathname, navigate }}>{children}</RouterContext.Provider>;
 }
 
 export function useRouter() {
@@ -65,10 +61,9 @@ interface NavLinkProps {
 
 export function NavLink({ to, className, children }: NavLinkProps) {
   const { pathname, navigate } = useContext(RouterContext);
-  const isActive = pathname === to || pathname.startsWith(to + "/");
+  const isActive = pathname === to || pathname.startsWith(to + '/');
 
-  const classResult =
-    typeof className === "function" ? className({ isActive }) : className;
+  const classResult = typeof className === 'function' ? className({ isActive }) : className;
 
   return (
     <a

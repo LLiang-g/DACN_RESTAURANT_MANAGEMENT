@@ -14,17 +14,19 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class DemoAccountSeeder {
+
     private static final Logger log = LoggerFactory.getLogger(DemoAccountSeeder.class);
 
     @Bean
     CommandLineRunner seedDemoAccounts(
-            StaffAccountRepository staffAccounts,
-            KitchenAccountRepository kitchenAccounts,
-            PasswordEncoder passwordEncoder,
-            @Value("${app.seed.demo-accounts.enabled:false}") boolean enabled,
-            @Value("${app.seed.demo-accounts.admin-password:}") String adminPassword,
-            @Value("${app.seed.demo-accounts.manager-password:}") String managerPassword,
-            @Value("${app.seed.demo-accounts.kitchen-password:}") String kitchenPassword) {
+        StaffAccountRepository staffAccounts,
+        KitchenAccountRepository kitchenAccounts,
+        PasswordEncoder passwordEncoder,
+        @Value("${app.seed.demo-accounts.enabled:false}") boolean enabled,
+        @Value("${app.seed.demo-accounts.admin-password:}") String adminPassword,
+        @Value("${app.seed.demo-accounts.manager-password:}") String managerPassword,
+        @Value("${app.seed.demo-accounts.kitchen-password:}") String kitchenPassword
+    ) {
         return args -> {
             if (!enabled) {
                 log.info("Demo account seeding is disabled.");
@@ -32,37 +34,67 @@ public class DemoAccountSeeder {
             }
 
             if (adminPassword.isBlank() || managerPassword.isBlank() || kitchenPassword.isBlank()) {
-                throw new IllegalStateException("Set all DEMO_*_PASSWORD variables before enabling demo accounts");
+                throw new IllegalStateException(
+                    "Set all DEMO_*_PASSWORD variables before enabling demo accounts"
+                );
             }
 
             seed(staffAccounts, passwordEncoder, "ADMIN", adminPassword, StaffRole.ADMIN);
             seed(staffAccounts, passwordEncoder, "admin", adminPassword, StaffRole.ADMIN);
             seed(staffAccounts, passwordEncoder, "admin.demo", adminPassword, StaffRole.ADMIN);
             seed(staffAccounts, passwordEncoder, "admin.test", adminPassword, StaffRole.ADMIN);
-            seed(staffAccounts, passwordEncoder, "manager.demo", managerPassword, StaffRole.RECEPTIONIST);
-            seed(staffAccounts, passwordEncoder, "manager.test", managerPassword, StaffRole.RECEPTIONIST);
-            seed(staffAccounts, passwordEncoder, "letan01", managerPassword, StaffRole.RECEPTIONIST);
+            seed(
+                staffAccounts,
+                passwordEncoder,
+                "manager.demo",
+                managerPassword,
+                StaffRole.RECEPTIONIST
+            );
+            seed(
+                staffAccounts,
+                passwordEncoder,
+                "manager.test",
+                managerPassword,
+                StaffRole.RECEPTIONIST
+            );
+            seed(
+                staffAccounts,
+                passwordEncoder,
+                "letan01",
+                managerPassword,
+                StaffRole.RECEPTIONIST
+            );
 
             for (var k : kitchenAccounts.findAll()) {
-                if (k.getPasswordHash() != null && k.getPasswordHash().startsWith("$2b$12$DEMO_HASH_")) {
+                if (
+                    k.getPasswordHash() != null &&
+                    k.getPasswordHash().startsWith("$2b$12$DEMO_HASH_")
+                ) {
                     k.setPasswordHash(passwordEncoder.encode(kitchenPassword));
                     kitchenAccounts.save(k);
-                    log.info("Updated placeholder password for kitchen account '{}'.", k.getUsername());
+                    log.info(
+                        "Updated placeholder password for kitchen account '{}'.",
+                        k.getUsername()
+                    );
                 }
             }
         };
     }
 
     private void seed(
-            StaffAccountRepository staffAccounts,
-            PasswordEncoder passwordEncoder,
-            String username,
-            String password,
-            StaffRole role) {
+        StaffAccountRepository staffAccounts,
+        PasswordEncoder passwordEncoder,
+        String username,
+        String password,
+        StaffRole role
+    ) {
         var existing = staffAccounts.findByUsername(username);
         if (existing.isPresent()) {
             StaffAccount acc = existing.get();
-            if (acc.getPasswordHash() == null || acc.getPasswordHash().startsWith("$2b$12$DEMO_HASH_")) {
+            if (
+                acc.getPasswordHash() == null ||
+                acc.getPasswordHash().startsWith("$2b$12$DEMO_HASH_")
+            ) {
                 acc.setPasswordHash(passwordEncoder.encode(password));
                 acc.setRole(role);
                 staffAccounts.save(acc);

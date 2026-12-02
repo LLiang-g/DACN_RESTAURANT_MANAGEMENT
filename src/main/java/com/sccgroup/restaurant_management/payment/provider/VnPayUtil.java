@@ -1,15 +1,16 @@
 package com.sccgroup.restaurant_management.payment.provider;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 public final class VnPayUtil {
+
     private VnPayUtil() {}
 
     public static String hmacSha512(String key, String data) {
@@ -30,9 +31,11 @@ public final class VnPayUtil {
      * Bỏ qua tham số rỗng. Chuỗi này vừa để ký, vừa dùng làm query string.
      */
     public static String buildHashData(Map<String, String> params) {
-        return new TreeMap<>(params).entrySet().stream()
-                .filter(e -> e.getValue() != null && !e.getValue().isEmpty())
-                .map(e -> e.getKey() + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.US_ASCII))
-                .collect(Collectors.joining("&"));
+        return new TreeMap<>(params)
+            .entrySet()
+            .stream()
+            .filter(e -> e.getValue() != null && !e.getValue().isEmpty())
+            .map(e -> e.getKey() + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.US_ASCII))
+            .collect(Collectors.joining("&"));
     }
 }

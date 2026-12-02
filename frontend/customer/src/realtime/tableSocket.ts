@@ -1,5 +1,5 @@
-import { Client } from "@stomp/stompjs"
-import SockJS from "sockjs-client"
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client';
 
 /**
  * Nghe tín hiệu "dữ liệu của bàn đã thay đổi" (STOMP over SockJS, topic /topic/table/{tableId}).
@@ -8,15 +8,15 @@ import SockJS from "sockjs-client"
  */
 export function connectTableSocket(tableId: number, onChanged: () => void): () => void {
   const client = new Client({
-    webSocketFactory: () => new SockJS("/ws") as unknown as WebSocket,
+    webSocketFactory: () => new SockJS('/ws') as unknown as WebSocket,
     reconnectDelay: 3000,
     onConnect: () => {
-      client.subscribe(`/topic/table/${tableId}`, () => onChanged())
-      onChanged()
+      client.subscribe(`/topic/table/${tableId}`, () => onChanged());
+      onChanged();
     },
-  })
-  client.activate()
+  });
+  client.activate();
   return () => {
-    void client.deactivate()
-  }
+    void client.deactivate();
+  };
 }

@@ -20,6 +20,7 @@ services:
       context: ../..
       dockerfile: Dockerfile
     environment:
+      SPRING_PROFILES_ACTIVE: api-test
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/smart_pos_kds?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: api_test_only

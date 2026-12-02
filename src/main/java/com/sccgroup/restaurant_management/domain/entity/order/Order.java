@@ -26,7 +26,15 @@ public class Order {
         this.createdAt = createdAt;
     }
 
-    public Long getId() { return id; }
-    public Invoice getInvoice() { return invoice; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public Invoice getInvoice() {
+        return invoice;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

@@ -8,8 +8,14 @@ import org.springframework.stereotype.Component;
 @Component
 @ConditionalOnProperty(name = "payment.mock.enabled", havingValue = "true")
 public class MockBankProvider implements PaymentProvider {
-    @Override public PaymentProviderType type() { return PaymentProviderType.MOCK; }
-    @Override public PaymentInitResult initiate(PaymentTransaction tx, String clientIp) {
+
+    @Override
+    public PaymentProviderType type() {
+        return PaymentProviderType.MOCK;
+    }
+
+    @Override
+    public PaymentInitResult initiate(PaymentTransaction tx, String clientIp) {
         return new PaymentInitResult(null); // tiền "về" khi ta gọi webhook giả lập
     }
 }

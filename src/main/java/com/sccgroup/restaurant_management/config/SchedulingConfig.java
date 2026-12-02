@@ -6,5 +6,4 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 /** Bật @Scheduled (dùng cho tự hủy hóa đơn rỗng sau grace period). */
 @Configuration
 @EnableScheduling
-public class SchedulingConfig {
-}
+public class SchedulingConfig {}

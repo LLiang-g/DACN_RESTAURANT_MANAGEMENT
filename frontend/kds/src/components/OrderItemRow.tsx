@@ -32,17 +32,25 @@ export default function OrderItemRow({ item, now, interactive, onStart, onFinish
     if (sending) return;
     setSending(true);
     setLockedUntil(Date.now() + FINISH_LOCK_MS);
-    try { await onStart(item.id); } finally { setSending(false); }
+    try {
+      await onStart(item.id);
+    } finally {
+      setSending(false);
+    }
   };
   const handleFinish = async () => {
     if (sending) return;
     setSending(true);
-    try { await onFinish(item.id); } finally { setSending(false); }
+    try {
+      await onFinish(item.id);
+    } finally {
+      setSending(false);
+    }
   };
 
   const sla = getSla(item, now);
   const level = sla ? sla.level : 'none';
-  const stateText = sla?.level === 'late' ? 'Trễ' : STATE_TEXT[item.status] ?? item.status;
+  const stateText = sla?.level === 'late' ? 'Trễ' : (STATE_TEXT[item.status] ?? item.status);
 
   return (
     <li className={`tile tile--${item.status.toLowerCase()} tile--sla-${level}`}>
@@ -61,7 +69,11 @@ export default function OrderItemRow({ item, now, interactive, onStart, onFinish
 
       <div className="tile__action">
         {item.status === 'CONFIRMED' && (
-          <button className="btn btn--start" disabled={!interactive || sending} onClick={() => void handleStart()}>
+          <button
+            className="btn btn--start"
+            disabled={!interactive || sending}
+            onClick={() => void handleStart()}
+          >
             {sending ? 'Đang gửi…' : 'Bắt đầu nấu'}
           </button>
         )}

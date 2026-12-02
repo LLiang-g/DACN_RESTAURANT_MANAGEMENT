@@ -4,21 +4,23 @@ import com.sccgroup.restaurant_management.domain.entity.menu.Option;
 import com.sccgroup.restaurant_management.domain.entity.order.OrderItem;
 import com.sccgroup.restaurant_management.domain.entity.order.OrderItemStatus;
 import jakarta.persistence.LockModeType;
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDateTime;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
-    @Query("select oi from OrderItem oi join fetch oi.food join fetch oi.order o left join fetch oi.orderCombo where o.invoice.id in :invoiceIds")
-    List<OrderItem> findForInvoiceHistory(@Param("invoiceIds") java.util.Collection<Long> invoiceIds);
-
+    @Query(
+        "select oi from OrderItem oi join fetch oi.food join fetch oi.order o left join fetch oi.orderCombo where o.invoice.id in :invoiceIds"
+    )
+    List<OrderItem> findForInvoiceHistory(
+        @Param("invoiceIds") java.util.Collection<Long> invoiceIds
+    );
 
     // Scalar lookups must precede invoice/item entity loading in mutation paths.
     @Query("select oi.order.invoice.id from OrderItem oi where oi.id = :id")
@@ -31,7 +33,9 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<Long> findIdsByInvoiceId(@Param("invoiceId") Long invoiceId);
 
     /** Mọi món của một hóa đơn, theo thứ tự thời gian gửi đơn. */
-    @Query("select oi from OrderItem oi join fetch oi.food join fetch oi.order o where o.invoice.id = :invoiceId order by o.createdAt, oi.id")
+    @Query(
+        "select oi from OrderItem oi join fetch oi.food join fetch oi.order o where o.invoice.id = :invoiceId order by o.createdAt, oi.id"
+    )
     List<OrderItem> findByInvoiceId(@Param("invoiceId") Long invoiceId);
 
     /** Bàn mà món này thuộc về (không nạp entity, không khóa). */
@@ -61,9 +65,13 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
     List<OrderItem> findByStatusIn(@Param("statuses") Collection<OrderItemStatus> statuses);
 
     /** Số món còn hiệu lực (chưa bị loại trừ theo status) của hóa đơn. */
-    @Query("select count(oi) from OrderItem oi where oi.order.invoice.id = :invoiceId and oi.status not in :excluded")
-    long countByInvoiceIdAndStatusNotIn(@Param("invoiceId") Long invoiceId,
-                                        @Param("excluded") Collection<OrderItemStatus> excluded);
+    @Query(
+        "select count(oi) from OrderItem oi where oi.order.invoice.id = :invoiceId and oi.status not in :excluded"
+    )
+    long countByInvoiceIdAndStatusNotIn(
+        @Param("invoiceId") Long invoiceId,
+        @Param("excluded") Collection<OrderItemStatus> excluded
+    );
 
     // ===================== Dành cho KDS (module kds) =====================
 
@@ -75,21 +83,27 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
      * trở đi, hoặc khi order cũ đó CÒN món chưa xong (open: chưa nấu hoặc đang nấu); order cũ đã xong hết thì ẩn.
      * Sắp theo thời điểm gửi đơn cũ nhất trước.
      */
-    @Query("select oi from OrderItem oi " +
-           "join fetch oi.food f join fetch f.category c join fetch c.kitchenStation " +
-           "join fetch oi.order o join fetch o.invoice i join fetch i.table " +
-           "left join fetch oi.orderCombo oc left join fetch oc.combo " +
-           "where oi.status = :waiting or (oi.status in :started and (o.createdAt >= :from or exists " +
-           "(select x.id from OrderItem x where x.order = o and x.status in :open))) " +
-           "order by o.createdAt, oi.id")
-    List<OrderItem> findForKds(@Param("waiting") OrderItemStatus waiting,
-                               @Param("started") Collection<OrderItemStatus> started,
-                               @Param("open") Collection<OrderItemStatus> open,
-                               @Param("from") LocalDateTime from);
+    @Query(
+        "select oi from OrderItem oi " +
+            "join fetch oi.food f join fetch f.category c join fetch c.kitchenStation " +
+            "join fetch oi.order o join fetch o.invoice i join fetch i.table " +
+            "left join fetch oi.orderCombo oc left join fetch oc.combo " +
+            "where oi.status = :waiting or (oi.status in :started and (o.createdAt >= :from or exists " +
+            "(select x.id from OrderItem x where x.order = o and x.status in :open))) " +
+            "order by o.createdAt, oi.id"
+    )
+    List<OrderItem> findForKds(
+        @Param("waiting") OrderItemStatus waiting,
+        @Param("started") Collection<OrderItemStatus> started,
+        @Param("open") Collection<OrderItemStatus> open,
+        @Param("from") LocalDateTime from
+    );
 
     /** Tên các option khách đã chọn cho nhiều món một lượt: mỗi dòng là [orderItemId, tên option]. */
-    @Query("select oio.orderItem.id, oio.option.name from OrderItemOption oio " +
-           "where oio.orderItem.id in :ids order by oio.id")
+    @Query(
+        "select oio.orderItem.id, oio.option.name from OrderItemOption oio " +
+            "where oio.orderItem.id in :ids order by oio.id"
+    )
     List<Object[]> findOptionNamesByItemIds(@Param("ids") Collection<Long> ids);
 
     /** Các option (entity) của một món, dùng khi tính nguyên liệu để trừ kho. */
@@ -106,35 +120,43 @@ public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
      * Dùng truy vấn con thay vì join để chỉ khóa các dòng order_item (không khóa món ăn/danh mục).
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select oi from OrderItem oi where oi.order.id = :orderId and oi.food.id in " +
-           "(select f.id from Food f where f.category.kitchenStation.id = :stationId) order by oi.id")
-    List<OrderItem> findByOrderIdAndStationIdForUpdate(@Param("orderId") Long orderId,
-                                                       @Param("stationId") Long stationId);
+    @Query(
+        "select oi from OrderItem oi where oi.order.id = :orderId and oi.food.id in " +
+            "(select f.id from Food f where f.category.kitchenStation.id = :stationId) order by oi.id"
+    )
+    List<OrderItem> findByOrderIdAndStationIdForUpdate(
+        @Param("orderId") Long orderId,
+        @Param("stationId") Long stationId
+    );
 
     /**
      * Id các order còn món ở trạng thái đã cho thuộc khu bếp, order cũ nhất trước.
      * Truyền PageRequest.of(0, 1) để chỉ lấy order cũ nhất. Order không có món nào của khu bếp thì không xuất hiện ở đây.
      * Chỉ xét order tạo từ thời điểm {@code from} (đầu ngày hôm nay) để không tự nấu nhầm đơn cũ không còn hiện trên màn hình.
      */
-    @Query("select o.id from OrderItem oi join oi.order o join oi.food f join f.category c " +
-           "where oi.status = :status and c.kitchenStation.id = :stationId and o.createdAt >= :from " +
-           "order by o.createdAt, o.id")
-    List<Long> findOrderIdsWithStatusForStation(@Param("status") OrderItemStatus status,
-                                                @Param("stationId") Long stationId,
-                                                @Param("from") LocalDateTime from,
-                                                Pageable pageable);
-
-
+    @Query(
+        "select o.id from OrderItem oi join oi.order o join oi.food f join f.category c " +
+            "where oi.status = :status and c.kitchenStation.id = :stationId and o.createdAt >= :from " +
+            "order by o.createdAt, o.id"
+    )
+    List<Long> findOrderIdsWithStatusForStation(
+        @Param("status") OrderItemStatus status,
+        @Param("stationId") Long stationId,
+        @Param("from") LocalDateTime from,
+        Pageable pageable
+    );
 
     // ===================== Dành cho lễ tân (module pos) =====================
-    @Query("""
-    select oi from OrderItem oi
-    join fetch oi.food f
-    left join fetch oi.orderCombo oc
-    left join fetch oc.combo c
-    where oi.order.id in :orderIds
-    order by oi.order.id asc, oi.id asc
-    """)
+    @Query(
+        """
+        select oi from OrderItem oi
+        join fetch oi.food f
+        left join fetch oi.orderCombo oc
+        left join fetch oc.combo c
+        where oi.order.id in :orderIds
+        order by oi.order.id asc, oi.id asc
+        """
+    )
     List<OrderItem> findByOrderIdInWithFood(@Param("orderIds") List<Long> orderIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

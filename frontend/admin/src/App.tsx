@@ -1,33 +1,33 @@
-import { useState, useEffect } from "react";
-import { RouterProvider, useRouter } from "./router/Router";
-import AdminLayout from "./components/layout/AdminLayout";
-import DashboardPage from "./pages/DashboardPage";
-import MenuPage from "./pages/MenuPage";
-import InventoryPage from "./pages/InventoryPage";
-import KitchenPage from "./pages/KitchenPage";
-import TablesPage from "./pages/TablesPage";
-import StaffPage from "./pages/StaffPage";
-import LoginPage from "./pages/LoginPage";
-import { getStoredAuth, setStoredAuth, HttpError } from "./services/http";
-import { getAdminSession } from "./services/adminApi";
-import "./styles/admin.css";
+import { useState, useEffect } from 'react';
+import { RouterProvider, useRouter } from './router/Router';
+import AdminLayout from './components/layout/AdminLayout';
+import DashboardPage from './pages/DashboardPage';
+import MenuPage from './pages/MenuPage';
+import InventoryPage from './pages/InventoryPage';
+import KitchenPage from './pages/KitchenPage';
+import TablesPage from './pages/TablesPage';
+import StaffPage from './pages/StaffPage';
+import LoginPage from './pages/LoginPage';
+import { getStoredAuth, setStoredAuth, HttpError } from './services/http';
+import { getAdminSession } from './services/adminApi';
+import './styles/admin.css';
 
 function AppContent({ onLogout }: { onLogout: () => void }) {
   const { pathname } = useRouter();
 
   const renderPage = () => {
     switch (pathname) {
-      case "/kitchen":
+      case '/kitchen':
         return <KitchenPage />;
-      case "/menu":
+      case '/menu':
         return <MenuPage />;
-      case "/inventory":
+      case '/inventory':
         return <InventoryPage />;
-      case "/tables":
+      case '/tables':
         return <TablesPage />;
-      case "/staff":
+      case '/staff':
         return <StaffPage />;
-      case "/dashboard":
+      case '/dashboard':
       default:
         return <DashboardPage />;
     }
@@ -47,22 +47,26 @@ export default function App() {
     const handleAuthExpired = () => {
       setIsAuthenticated(false);
     };
-    window.addEventListener("admin_auth_expired", handleAuthExpired);
+    window.addEventListener('admin_auth_expired', handleAuthExpired);
     if (getStoredAuth()) {
       getAdminSession()
-        .then(() => { if (active) setIsAuthenticated(true); })
-        .catch(error => {
+        .then(() => {
+          if (active) setIsAuthenticated(true);
+        })
+        .catch((error) => {
           if (!active) return;
           if (error instanceof HttpError && error.status === 403) {
             setStoredAuth(null);
             setIsAuthenticated(false);
           } else if (getStoredAuth()) setSessionError(true);
         })
-        .finally(() => { if (active) setCheckingSession(false); });
+        .finally(() => {
+          if (active) setCheckingSession(false);
+        });
     }
     return () => {
       active = false;
-      window.removeEventListener("admin_auth_expired", handleAuthExpired);
+      window.removeEventListener('admin_auth_expired', handleAuthExpired);
     };
   }, [sessionAttempt]);
 
@@ -77,19 +81,34 @@ export default function App() {
   };
 
   if (checkingSession) {
-    return <div className="login-wrapper" role="status">Đang kiểm tra phiên đăng nhập...</div>;
+    return (
+      <div className="login-wrapper" role="status">
+        Đang kiểm tra phiên đăng nhập...
+      </div>
+    );
   }
 
   if (sessionError) {
-    return <div className="login-wrapper"><div className="login-card">
-      <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng kiểm tra kết nối máy chủ.</p>
-      <button className="btn-primary" onClick={() => {
-        setSessionError(false);
-        setCheckingSession(true);
-        setSessionAttempt(attempt => attempt + 1);
-      }}>Thử lại</button>
-      <button className="btn-outline" onClick={handleLogout}>Về trang đăng nhập</button>
-    </div></div>;
+    return (
+      <div className="login-wrapper">
+        <div className="login-card">
+          <p role="alert">Không thể kiểm tra phiên đăng nhập. Vui lòng kiểm tra kết nối máy chủ.</p>
+          <button
+            className="btn-primary"
+            onClick={() => {
+              setSessionError(false);
+              setCheckingSession(true);
+              setSessionAttempt((attempt) => attempt + 1);
+            }}
+          >
+            Thử lại
+          </button>
+          <button className="btn-outline" onClick={handleLogout}>
+            Về trang đăng nhập
+          </button>
+        </div>
+      </div>
+    );
   }
 
   if (!isAuthenticated) {

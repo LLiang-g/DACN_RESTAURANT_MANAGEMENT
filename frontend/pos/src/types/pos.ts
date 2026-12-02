@@ -99,7 +99,6 @@ export interface InvoiceComboItem {
   status: string;
 }
 
-
 export type PaymentProviderType = 'MOCK' | 'VNPAY';
 export type PaymentTxStatus = 'PENDING' | 'RECONCILING' | 'SUCCESS' | 'FAILED' | 'EXPIRED';
 

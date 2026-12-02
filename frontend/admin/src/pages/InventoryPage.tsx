@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import "../styles/dashboard-alerts.css";
-import PageHeader from "../components/ui/PageHeader";
-import Modal from "../components/ui/Modal";
+import { useEffect, useState } from 'react';
+import '../styles/dashboard-alerts.css';
+import PageHeader from '../components/ui/PageHeader';
+import Modal from '../components/ui/Modal';
 import {
   getIngredients,
   createIngredient,
@@ -9,40 +9,36 @@ import {
   deleteIngredient,
   getStockTransactions,
   createStockTransaction,
-} from "../services/adminApi";
-import { formatDateTime, formatNumber } from "../utils/format";
-import type {
-  Ingredient,
-  StockTransaction,
-  StockTransactionType,
-} from "../types";
-import { subscribeAdminChanges } from "../realtime/adminSocket";
+} from '../services/adminApi';
+import { formatDateTime, formatNumber } from '../utils/format';
+import type { Ingredient, StockTransaction, StockTransactionType } from '../types';
+import { subscribeAdminChanges } from '../realtime/adminSocket';
 
 export default function InventoryPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [transactions, setTransactions] = useState<StockTransaction[]>([]);
-  const [tab, setTab] = useState("ingredients");
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState('ingredients');
+  const [search, setSearch] = useState('');
   const [low, setLow] = useState(false);
-  const [day, setDay] = useState("");
+  const [day, setDay] = useState('');
   const [revision, setRevision] = useState(0);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Ingredient | null>(null);
   const [open, setOpen] = useState(false);
   const [stockOpen, setStockOpen] = useState(false);
   const [form, setForm] = useState({
-    name: "",
-    unit: "kg",
+    name: '',
+    unit: 'kg',
     stockQuantity: 0,
     minThreshold: 0,
   });
   const [stock, setStock] = useState({
     ingredientId: 0,
-    type: "IMPORT" as StockTransactionType,
+    type: 'IMPORT' as StockTransactionType,
     quantity: 1,
-    note: "",
+    note: '',
   });
   // Realtime: nhập/xuất kho, bếp trừ kho, sửa nguyên liệu ở máy khác... -> tự tải lại số liệu (không hiện "đang tải")
   useEffect(() => subscribeAdminChanges(() => setRevision((n) => n + 1)), []);
@@ -66,59 +62,55 @@ export default function InventoryPage() {
     };
   }, [revision]);
   async function saveIngredient() {
-    if (
-      !form.name.trim() ||
-      !form.unit.trim() ||
-      form.stockQuantity < 0 ||
-      form.minThreshold < 0
-    ) {
-      setError("Nhập tên, đơn vị và số lượng không âm.");
+    if (!form.name.trim() || !form.unit.trim() || form.stockQuantity < 0 || form.minThreshold < 0) {
+      setError('Nhập tên, đơn vị và số lượng không âm.');
       return;
     }
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      if (editing) await updateIngredient(editing.id, {
-        name: form.name,
-        unit: form.unit,
-        minThreshold: form.minThreshold,
-      });
+      if (editing)
+        await updateIngredient(editing.id, {
+          name: form.name,
+          unit: form.unit,
+          minThreshold: form.minThreshold,
+        });
       else await createIngredient(form);
       setOpen(false);
       setRevision((n) => n + 1);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được nguyên liệu");
+      setError(e instanceof Error ? e.message : 'Không lưu được nguyên liệu');
     } finally {
       setBusy(false);
     }
   }
   async function remove(i: Ingredient) {
     if (!confirm(`Xóa nguyên liệu ${i.name}?`)) return;
-    setError("");
+    setError('');
     try {
       await deleteIngredient(i.id);
       setRevision((n) => n + 1);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không xóa được nguyên liệu");
+      setError(e instanceof Error ? e.message : 'Không xóa được nguyên liệu');
     }
   }
   async function saveStock() {
     if (
       !stock.ingredientId ||
       !Number.isFinite(stock.quantity) ||
-      (stock.type === "ADJUST" ? stock.quantity === 0 : stock.quantity <= 0)
+      (stock.type === 'ADJUST' ? stock.quantity === 0 : stock.quantity <= 0)
     ) {
-      setError("Chọn nguyên liệu; nhập/xuất phải lớn hơn 0, điều chỉnh phải khác 0.");
+      setError('Chọn nguyên liệu; nhập/xuất phải lớn hơn 0, điều chỉnh phải khác 0.');
       return;
     }
     setBusy(true);
-    setError("");
+    setError('');
     try {
       await createStockTransaction(stock);
       setStockOpen(false);
       setRevision((n) => n + 1);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được giao dịch");
+      setError(e instanceof Error ? e.message : 'Không lưu được giao dịch');
     } finally {
       setBusy(false);
     }
@@ -131,10 +123,7 @@ export default function InventoryPage() {
   const lowCount = ingredients.filter((i) => i.stockQuantity <= i.minThreshold).length;
   const history = [...transactions]
     .filter((t) => !day || t.createdAt?.slice(0, 10) === day)
-    .sort(
-      (a, b) =>
-        (b.createdAt || "").localeCompare(a.createdAt || "") || b.id - a.id,
-    );
+    .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '') || b.id - a.id);
   return (
     <div>
       <PageHeader
@@ -144,7 +133,7 @@ export default function InventoryPage() {
         <button
           className="btn-outline"
           onClick={() => {
-            setError("");
+            setError('');
             setStockOpen(true);
           }}
         >
@@ -155,12 +144,12 @@ export default function InventoryPage() {
           onClick={() => {
             setEditing(null);
             setForm({
-              name: "",
-              unit: "kg",
+              name: '',
+              unit: 'kg',
               stockQuantity: 0,
               minThreshold: 0,
             });
-            setError("");
+            setError('');
             setOpen(true);
           }}
         >
@@ -174,21 +163,21 @@ export default function InventoryPage() {
       )}
       <div className="tabs">
         <button
-          className={`tab ${tab === "ingredients" ? "active" : ""}`}
-          onClick={() => setTab("ingredients")}
+          className={`tab ${tab === 'ingredients' ? 'active' : ''}`}
+          onClick={() => setTab('ingredients')}
         >
           Nguyên liệu
         </button>
         <button
-          className={`tab ${tab === "history" ? "active" : ""}`}
-          onClick={() => setTab("history")}
+          className={`tab ${tab === 'history' ? 'active' : ''}`}
+          onClick={() => setTab('history')}
         >
           Lịch sử kho
         </button>
       </div>
       {loading ? (
         <p role="status">Đang tải kho...</p>
-      ) : tab === "ingredients" ? (
+      ) : tab === 'ingredients' ? (
         <>
           {lowCount > 0 && (
             <div className="stock-fire" role="alert">
@@ -204,12 +193,8 @@ export default function InventoryPage() {
               onChange={(e) => setSearch(e.target.value)}
             />
             <label>
-              <input
-                type="checkbox"
-                checked={low}
-                onChange={(e) => setLow(e.target.checked)}
-              />{" "}
-              Chỉ tồn kho thấp
+              <input type="checkbox" checked={low} onChange={(e) => setLow(e.target.checked)} /> Chỉ
+              tồn kho thấp
             </label>
           </div>
           <div className="card table-wrap">
@@ -226,14 +211,14 @@ export default function InventoryPage() {
                 {rows.map((i) => (
                   <tr
                     key={i.id}
-                    className={i.stockQuantity <= i.minThreshold ? "row-low-stock" : undefined}
+                    className={i.stockQuantity <= i.minThreshold ? 'row-low-stock' : undefined}
                   >
                     <td>{i.name}</td>
                     <td>
                       {formatNumber(i.stockQuantity)} {i.unit}
                       {i.stockQuantity <= i.minThreshold && (
                         <span className="low-stock-badge">
-                          {i.stockQuantity <= 0 ? "HẾT HÀNG" : "TỒN THẤP"}
+                          {i.stockQuantity <= 0 ? 'HẾT HÀNG' : 'TỒN THẤP'}
                         </span>
                       )}
                     </td>
@@ -251,16 +236,13 @@ export default function InventoryPage() {
                             stockQuantity: i.stockQuantity,
                             minThreshold: i.minThreshold,
                           });
-                          setError("");
+                          setError('');
                           setOpen(true);
                         }}
                       >
                         Sửa
-                      </button>{" "}
-                      <button
-                        className="link text-danger"
-                        onClick={() => remove(i)}
-                      >
+                      </button>{' '}
+                      <button className="link text-danger" onClick={() => remove(i)}>
                         Xóa
                       </button>
                     </td>
@@ -268,16 +250,14 @@ export default function InventoryPage() {
                 ))}
               </tbody>
             </table>
-            {!rows.length && (
-              <p className="empty">Không có nguyên liệu phù hợp.</p>
-            )}
+            {!rows.length && <p className="empty">Không có nguyên liệu phù hợp.</p>}
           </div>
         </>
       ) : (
         <>
           <div className="toolbar">
             <label>
-              Ngày giao dịch{" "}
+              Ngày giao dịch{' '}
               <input
                 aria-label="Ngày giao dịch"
                 type="date"
@@ -286,7 +266,7 @@ export default function InventoryPage() {
                 onChange={(e) => setDay(e.target.value)}
               />
             </label>
-            <button className="btn-outline" onClick={() => setDay("")}>
+            <button className="btn-outline" onClick={() => setDay('')}>
               Tất cả ngày
             </button>
           </div>
@@ -310,9 +290,9 @@ export default function InventoryPage() {
                     <td>
                       {
                         {
-                          IMPORT: "Nhập kho",
-                          EXPORT: "Xuất kho",
-                          ADJUST: "Điều chỉnh",
+                          IMPORT: 'Nhập kho',
+                          EXPORT: 'Xuất kho',
+                          ADJUST: 'Điều chỉnh',
                         }[t.type]
                       }
                     </td>
@@ -321,28 +301,22 @@ export default function InventoryPage() {
                     </td>
                     <td>
                       {t.note ||
-                        `Giao dịch ${t.quantity} ${t.ingredient?.unit || ""} ${t.ingredient?.name || "nguyên liệu"}`}
+                        `Giao dịch ${t.quantity} ${t.ingredient?.unit || ''} ${t.ingredient?.name || 'nguyên liệu'}`}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!history.length && (
-              <p className="empty">Không có giao dịch trong ngày đã chọn.</p>
-            )}
+            {!history.length && <p className="empty">Không có giao dịch trong ngày đã chọn.</p>}
           </div>
         </>
       )}
       <Modal
         isOpen={open}
         onClose={() => setOpen(false)}
-        title={editing ? "Sửa nguyên liệu" : "Thêm nguyên liệu"}
+        title={editing ? 'Sửa nguyên liệu' : 'Thêm nguyên liệu'}
         footer={
-          <button
-            className="btn-primary"
-            disabled={busy}
-            onClick={saveIngredient}
-          >
+          <button className="btn-primary" disabled={busy} onClick={saveIngredient}>
             Lưu nguyên liệu
           </button>
         }
@@ -369,7 +343,7 @@ export default function InventoryPage() {
           />
         </label>
         <label className="form-group">
-          {editing ? "Tồn kho (thay đổi qua giao dịch kho)" : "Tồn kho ban đầu"}
+          {editing ? 'Tồn kho (thay đổi qua giao dịch kho)' : 'Tồn kho ban đầu'}
           <input
             className="field wide"
             type="number"
@@ -377,9 +351,7 @@ export default function InventoryPage() {
             step="0.001"
             disabled={editing !== null}
             value={form.stockQuantity}
-            onChange={(e) =>
-              setForm({ ...form, stockQuantity: Number(e.target.value) })
-            }
+            onChange={(e) => setForm({ ...form, stockQuantity: Number(e.target.value) })}
           />
         </label>
         <label className="form-group">
@@ -390,9 +362,7 @@ export default function InventoryPage() {
             min="0"
             step="0.001"
             value={form.minThreshold}
-            onChange={(e) =>
-              setForm({ ...form, minThreshold: Number(e.target.value) })
-            }
+            onChange={(e) => setForm({ ...form, minThreshold: Number(e.target.value) })}
           />
         </label>
       </Modal>
@@ -416,9 +386,7 @@ export default function InventoryPage() {
           <select
             className="field wide"
             value={stock.ingredientId}
-            onChange={(e) =>
-              setStock({ ...stock, ingredientId: Number(e.target.value) })
-            }
+            onChange={(e) => setStock({ ...stock, ingredientId: Number(e.target.value) })}
           >
             <option value={0}>Chọn nguyên liệu</option>
             {ingredients.map((i) => (
@@ -450,12 +418,10 @@ export default function InventoryPage() {
           <input
             className="field wide"
             type="number"
-            min={stock.type === "ADJUST" ? undefined : "0.001"}
+            min={stock.type === 'ADJUST' ? undefined : '0.001'}
             step="0.001"
             value={stock.quantity}
-            onChange={(e) =>
-              setStock({ ...stock, quantity: Number(e.target.value) })
-            }
+            onChange={(e) => setStock({ ...stock, quantity: Number(e.target.value) })}
           />
         </label>
         <label className="form-group">
@@ -466,10 +432,7 @@ export default function InventoryPage() {
             onChange={(e) => setStock({ ...stock, note: e.target.value })}
           />
         </label>
-        <p>
-          Hệ thống tự ghi chi tiết nguyên liệu, số lượng và đơn vị kể cả khi để
-          trống ghi chú.
-        </p>
+        <p>Hệ thống tự ghi chi tiết nguyên liệu, số lượng và đơn vị kể cả khi để trống ghi chú.</p>
       </Modal>
     </div>
   );

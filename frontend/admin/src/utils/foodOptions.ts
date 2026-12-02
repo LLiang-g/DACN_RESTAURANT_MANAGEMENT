@@ -1,4 +1,4 @@
-import type { AdjustType } from "../types";
+import type { AdjustType } from '../types';
 
 /** Một option của món (dùng cả cho danh sách tạm khi món chưa lưu). */
 export interface OptionDraft {

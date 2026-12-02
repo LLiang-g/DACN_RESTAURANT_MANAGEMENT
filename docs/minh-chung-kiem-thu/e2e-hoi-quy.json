@@ -1,0 +1,696 @@
+{
+  "baseCommit": "1dbe860",
+  "workingTree": true,
+  "summaries": {
+    "final-main": {
+      "date": "2026-11-30T01:50:49.241Z",
+      "status": "failed",
+      "tests": [
+        {
+          "title": " / additional-ui.spec.cjs / [CUSTOMER-09] UI staff call reaches POS and is resolved",
+          "status": "passed",
+          "durationMs": 6469
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [KDS-03] UI foreign kitchen cannot start another station item",
+          "status": "passed",
+          "durationMs": 4862
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [KDS-05] API finishing auto-starts only next order of same station",
+          "status": "passed",
+          "durationMs": 5154
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [KDS-06] UI SLA warning then late using controlled browser clock",
+          "status": "passed",
+          "durationMs": 6715
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [KDS-06] UI highlights an order from yesterday",
+          "status": "passed",
+          "durationMs": 5693
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [ADMIN-06] UI rejects a non-image upload",
+          "status": "passed",
+          "durationMs": 4853
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [ADMIN-15] UI stock history date filter",
+          "status": "passed",
+          "durationMs": 5206
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [ADMIN-09][ADMIN-10] API fixed/percent combo price and invalid quantity",
+          "status": "passed",
+          "durationMs": 3490
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [ADMIN-11] API option group and ingredient surcharge contract",
+          "status": "passed",
+          "durationMs": 3424
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [POS-08] UI provisional and paid receipt show correct money",
+          "status": "passed",
+          "durationMs": 4886
+        },
+        {
+          "title": " / additional-ui.spec.cjs / [CONCURRENT-08] UI reconnect refreshes POS after missed event",
+          "status": "passed",
+          "durationMs": 9885
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-01] UI create and edit food persists after reload",
+          "status": "passed",
+          "durationMs": 4834
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-02] UI incomplete food rejected without creating record",
+          "status": "passed",
+          "durationMs": 4413
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-05] UI image upload is persisted and downloadable",
+          "status": "passed",
+          "durationMs": 4605
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-07] UI recipe change persists",
+          "status": "passed",
+          "durationMs": 4572
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-09] UI combo item add persists",
+          "status": "passed",
+          "durationMs": 4785
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-12] UI ingredient create/edit prevents direct stock overwrite",
+          "status": "passed",
+          "durationMs": 4414
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-13] UI stock import writes inventory and journal",
+          "status": "passed",
+          "durationMs": 5205
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-16] UI creates receptionist account that can login",
+          "status": "passed",
+          "durationMs": 4446
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-17] UI creates a kitchen station",
+          "status": "passed",
+          "durationMs": 4460
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-18] UI new table always AVAILABLE",
+          "status": "passed",
+          "durationMs": 4641
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-19] UI individual and batch QR print",
+          "status": "passed",
+          "durationMs": 5166
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-20] UI journal contains actual stock action",
+          "status": "passed",
+          "durationMs": 4071
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-04] API CRUD categories",
+          "status": "passed",
+          "durationMs": 3464
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-11] API CRUD option-groups",
+          "status": "passed",
+          "durationMs": 3174
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-12] API CRUD ingredients",
+          "status": "passed",
+          "durationMs": 3261
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-16] API CRUD staff-accounts",
+          "status": "passed",
+          "durationMs": 3564
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-17] API CRUD kitchen-accounts",
+          "status": "passed",
+          "durationMs": 3395
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-03] API deletes unused food",
+          "status": "passed",
+          "durationMs": 3250
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-14] API cannot export more than stock",
+          "status": "passed",
+          "durationMs": 4047
+        },
+        {
+          "title": " / admin.spec.cjs / [ADMIN-08] API invalid recipe cannot persist",
+          "status": "passed",
+          "durationMs": 3215
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-03] API: order reserves stock but does not export it",
+          "status": "passed",
+          "durationMs": 4337
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-04] API invalid order {\"foodId\":900003}",
+          "status": "passed",
+          "durationMs": 3516
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-04] API invalid order {\"quantity\":0}",
+          "status": "passed",
+          "durationMs": 3469
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-04] API invalid order {\"quantity\":-1}",
+          "status": "passed",
+          "durationMs": 3444
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-04] API invalid order {\"foodId\":999999}",
+          "status": "passed",
+          "durationMs": 3545
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-05] API retry and concurrent same-key return one order",
+          "status": "passed",
+          "durationMs": 3709
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-06] API conflicting, missing and malformed keys",
+          "status": "passed",
+          "durationMs": 3521
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-08] API cancellation releases reservation; cannot cancel cooking",
+          "status": "passed",
+          "durationMs": 4293
+        },
+        {
+          "title": " / api-business.spec.cjs / [POS-02] API reject/return require reason",
+          "status": "passed",
+          "durationMs": 3535
+        },
+        {
+          "title": " / api-business.spec.cjs / [POS-03] API serve only DONE, repeated serve rejected",
+          "status": "passed",
+          "durationMs": 3615
+        },
+        {
+          "title": " / api-business.spec.cjs / [POS-04] API return/undo updates total without restoring cooked stock",
+          "status": "passed",
+          "durationMs": 3657
+        },
+        {
+          "title": " / api-business.spec.cjs / [POS-05] API cancel pending invoice ends items and releases table",
+          "status": "passed",
+          "durationMs": 4232
+        },
+        {
+          "title": " / api-business.spec.cjs / [POS-06] API cannot cancel invoice after cooking",
+          "status": "passed",
+          "durationMs": 3653
+        },
+        {
+          "title": " / api-business.spec.cjs / [POS-07] API free requires no OPEN invoice",
+          "status": "passed",
+          "durationMs": 3629
+        },
+        {
+          "title": " / api-business.spec.cjs / [KDS-02] API cooking exports BOM + option exactly once",
+          "status": "passed",
+          "durationMs": 4370
+        },
+        {
+          "title": " / api-business.spec.cjs / [KDS-03] API station ownership rejects foreign cooking",
+          "status": "passed",
+          "durationMs": 4209
+        },
+        {
+          "title": " / api-business.spec.cjs / [KDS-04] API missing stock rolls back cooking",
+          "status": "passed",
+          "durationMs": 4676
+        },
+        {
+          "title": " / api-business.spec.cjs / [CUSTOMER-10] API order blocked after collection starts",
+          "status": "passed",
+          "durationMs": 3950
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-01] UI login admin",
+          "status": "passed",
+          "durationMs": 4114
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-01] UI login pos",
+          "status": "passed",
+          "durationMs": 4689
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-01] UI login hot",
+          "status": "passed",
+          "durationMs": 4689
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-01] UI login bar",
+          "status": "passed",
+          "durationMs": 4752
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-02] UI wrong password admin",
+          "status": "passed",
+          "durationMs": 4229
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-02] UI wrong password pos",
+          "status": "passed",
+          "durationMs": 5385
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-02] UI wrong password hot",
+          "status": "passed",
+          "durationMs": 4315
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-03] UI invalid POS token returns to login",
+          "status": "passed",
+          "durationMs": 4795
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-04] API wrong roles blocked",
+          "status": "passed",
+          "durationMs": 3855
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-05] UI logout does not restore session on reload admin",
+          "status": "passed",
+          "durationMs": 4183
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-05] UI logout does not restore session on reload pos",
+          "status": "passed",
+          "durationMs": 4817
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [AUTH-05] UI logout does not restore session on reload hot",
+          "status": "passed",
+          "durationMs": 4448
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-01] UI missing/invalid QR and valid table",
+          "status": "passed",
+          "durationMs": 4562
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-02] UI option prices and sold-out item",
+          "status": "passed",
+          "durationMs": 4878
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-02] UI combo with option persists correct price",
+          "status": "passed",
+          "durationMs": 6822
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-07] UI lost response after commit retries same order",
+          "status": "passed",
+          "durationMs": 6518
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-08] UI customer cancels pending item",
+          "status": "passed",
+          "durationMs": 6075
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-11] UI chat opens without losing cart",
+          "status": "passed",
+          "durationMs": 5450
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CONCURRENT-09] UI menu API failure shows retry and recovers",
+          "status": "passed",
+          "durationMs": 5075
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [CUSTOMER-03][POS-01][KDS-01][KDS-02][KDS-05][PAY-01][POS-07] UI full order-to-cash across three roles",
+          "status": "passed",
+          "durationMs": 15977
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [POS-01][CONCURRENT-01] UI reject broadcasts to second POS",
+          "status": "passed",
+          "durationMs": 7456
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [POS-04] UI return and undo on an open invoice",
+          "status": "passed",
+          "durationMs": 5593
+        },
+        {
+          "title": " / browser-roles.spec.cjs / [PAY-02] UI partial cash keeps balance due",
+          "status": "passed",
+          "durationMs": 5573
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-01] API simultaneous approve vs approve",
+          "status": "passed",
+          "durationMs": 4317
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-01] API simultaneous approve vs reject",
+          "status": "passed",
+          "durationMs": 3827
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-02] API simultaneous served",
+          "status": "passed",
+          "durationMs": 4081
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-02] API simultaneous return",
+          "status": "passed",
+          "durationMs": 3821
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-02] API simultaneous undo-return",
+          "status": "passed",
+          "durationMs": 4121
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-03] API free table vs new order round 1",
+          "status": "passed",
+          "durationMs": 4271
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-03] API free table vs new order round 2",
+          "status": "passed",
+          "durationMs": 4365
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-03] API free table vs new order round 3",
+          "status": "passed",
+          "durationMs": 4943
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-04] API two tables compete for final ingredient portion",
+          "status": "passed",
+          "durationMs": 4673
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-05] API start cooking vs customer cancel",
+          "status": "passed",
+          "durationMs": 4610
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-06] API partial collection vs returning served item",
+          "status": "passed",
+          "durationMs": 3473
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-07] API simultaneous identical collection requests count once",
+          "status": "passed",
+          "durationMs": 3976
+        },
+        {
+          "title": " / concurrency.spec.cjs / [CONCURRENT-10] two guests at one table submit distinct orders",
+          "status": "passed",
+          "durationMs": 4314
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-01] API cash change and paid state",
+          "status": "passed",
+          "durationMs": 4141
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-02] API partial cash then remainder",
+          "status": "passed",
+          "durationMs": 3444
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-03] API invalid collection {\"amount\":0}",
+          "status": "passed",
+          "durationMs": 3764
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-03] API invalid collection {\"amount\":-1}",
+          "status": "passed",
+          "durationMs": 3936
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-03] API invalid collection {\"confirmed\":false}",
+          "status": "passed",
+          "durationMs": 3791
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-03] API identical collection retry vs conflicting requestKey",
+          "status": "passed",
+          "durationMs": 3866
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-04] API bank evidence verify",
+          "status": "passed",
+          "durationMs": 3893
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-04] API bank evidence discard",
+          "status": "passed",
+          "durationMs": 3517
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-05] API MOCK resumes and repeated callback settles once",
+          "status": "passed",
+          "durationMs": 3619
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-06] API invalid secret, amount and unknown ref cannot settle",
+          "status": "passed",
+          "durationMs": 3446
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-07] API expired MOCK replacement and retry",
+          "status": "passed",
+          "durationMs": 4091
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-08] API cash fallback then late callback creates excess case",
+          "status": "passed",
+          "durationMs": 4116
+        },
+        {
+          "title": " / payments.spec.cjs / [PAY-09] API admin completes real-world refund record, POS cannot",
+          "status": "passed",
+          "durationMs": 3805
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC05-02 missing record returns HTTP 404",
+          "status": "passed",
+          "durationMs": 3546
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC07-02 missing record returns HTTP 404",
+          "status": "passed",
+          "durationMs": 3513
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC18-02 missing record returns HTTP 404",
+          "status": "passed",
+          "durationMs": 3424
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC06-02 customer cannot cancel a cooking item",
+          "status": "passed",
+          "durationMs": 4021
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC10-02 reject records the reason and removes the item from the total",
+          "status": "failed",
+          "durationMs": 4305
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC13-02 duplicate staff call resolution is rejected",
+          "status": "passed",
+          "durationMs": 4388
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC14-01 serving a completed item sets the served timestamp",
+          "status": "passed",
+          "durationMs": 3796
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC16-02 a table with an open invoice cannot be freed",
+          "status": "passed",
+          "durationMs": 3914
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC23-02 inventory adjustment requires ADD or REMOVE",
+          "status": "passed",
+          "durationMs": 3458
+        },
+        {
+          "title": " / report-regressions.spec.cjs / UC03-02 a required single-choice group rejects zero or two selections",
+          "status": "passed",
+          "durationMs": 4562
+        },
+        {
+          "title": " / websocket-load.spec.cjs / 50 simultaneous table WebSocket subscriptions receive approval",
+          "status": "passed",
+          "durationMs": 43355
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] guest cannot receive real POS events",
+          "status": "passed",
+          "durationMs": 4222
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] POS JWT receives real event after subscription",
+          "status": "passed",
+          "durationMs": 4169
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] guest table notification remains available",
+          "status": "passed",
+          "durationMs": 4067
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] hot may subscribe /topic/kds",
+          "status": "passed",
+          "durationMs": 4334
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] admin may subscribe /topic/pos",
+          "status": "passed",
+          "durationMs": 4656
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] admin may subscribe /topic/kds",
+          "status": "passed",
+          "durationMs": 4517
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] admin may subscribe /topic/admin/activity",
+          "status": "passed",
+          "durationMs": 4496
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] hot cannot subscribe /topic/pos",
+          "status": "passed",
+          "durationMs": 4412
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] pos cannot subscribe /topic/admin/activity",
+          "status": "passed",
+          "durationMs": 4341
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] pos cannot subscribe /topic/kds",
+          "status": "passed",
+          "durationMs": 4382
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] pos cannot subscribe /topic/**",
+          "status": "passed",
+          "durationMs": 4313
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] malformed JWT rejected on CONNECT",
+          "status": "passed",
+          "durationMs": 4621
+        },
+        {
+          "title": " / websocket-security.spec.cjs / [AUTH-06] authenticated client cannot publish a forged event",
+          "status": "passed",
+          "durationMs": 4625
+        }
+      ]
+    },
+    "vnpay": {
+      "date": "2026-11-30T01:51:38.890Z",
+      "status": "passed",
+      "tests": [
+        {
+          "title": " / vnpay.spec.cjs / [PAY-10] @vnpay UI return success hint waits for signed IPN then updates",
+          "status": "passed",
+          "durationMs": 9068
+        },
+        {
+          "title": " / vnpay.spec.cjs / [PAY-10] @vnpay UI cancelled browser return does not falsely fail or settle",
+          "status": "passed",
+          "durationMs": 5203
+        },
+        {
+          "title": " / vnpay.spec.cjs / [PAY-11] @vnpay invalid checksum cannot expose payment result",
+          "status": "passed",
+          "durationMs": 5030
+        },
+        {
+          "title": " / vnpay.spec.cjs / [PAY-11] @vnpay forged and expired result tickets rejected",
+          "status": "passed",
+          "durationMs": 5390
+        }
+      ]
+    },
+    "auto-cancel": {
+      "date": "2026-11-30T01:52:38.218Z",
+      "status": "passed",
+      "tests": [
+        {
+          "title": " / auto-cancel.spec.cjs / [POS-10] @auto-cancel scheduler closes empty rejected invoice",
+          "status": "passed",
+          "durationMs": 4911
+        },
+        {
+          "title": " / auto-cancel.spec.cjs / [POS-10] @auto-cancel active new order survives empty-invoice scan",
+          "status": "passed",
+          "durationMs": 7200
+        }
+      ]
+    },
+    "known-gaps": {
+      "date": "2026-11-30T01:53:25.713Z",
+      "status": "failed",
+      "tests": [
+        {
+          "title": " / admin.spec.cjs / [ADMIN-16] @known-gap duplicate username must return business error, not HTTP 500",
+          "status": "failed",
+          "durationMs": 4114
+        },
+        {
+          "title": " / known-gaps.spec.cjs / [POS-09] @known-gap pending urgency changes without another business event",
+          "status": "failed",
+          "durationMs": 8021
+        },
+        {
+          "title": " / known-gaps.spec.cjs / [ADMIN-09] @known-gap historical combo deduction survives food price change",
+          "status": "failed",
+          "durationMs": 4971
+        }
+      ]
+    },
+    "uc10-recheck": {
+      "date": "2026-11-30T01:53:52.835Z",
+      "status": "passed",
+      "tests": [
+        {
+          "title": " / report-regressions.spec.cjs / UC10-02 reject records the reason and removes the item from the total",
+          "status": "passed",
+          "durationMs": 4527
+        }
+      ]
+    }
+  }
+}

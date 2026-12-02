@@ -1,4 +1,4 @@
-import type { TabItem } from "../../types";
+import type { TabItem } from '../../types';
 
 interface Props {
   tabs: TabItem[];
@@ -14,7 +14,7 @@ export default function Tabs({ tabs, value, onChange }: Props) {
           key={t.key}
           role="tab"
           aria-selected={value === t.key}
-          className={`tab${value === t.key ? " active" : ""}`}
+          className={`tab${value === t.key ? ' active' : ''}`}
           onClick={() => onChange(t.key)}
         >
           {t.label}

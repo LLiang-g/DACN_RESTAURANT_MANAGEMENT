@@ -85,7 +85,7 @@ Báo cáo `results/environment-smoke.json` chỉ xuất tên kiểm tra/trạng 
 - Test dùng tên có case ID và mã duy nhất; lưu ID tạo được. Cleanup trong fixture teardown/finally; nếu lỗi không dọn được thì reset stack trước bộ tiếp theo. Không dùng một bài dài phụ thuộc thứ tự cho toàn bộ nghiệp vụ.
 - API/mạng lỗi được inject ở trình duyệt hoặc mock callback test; chưa thêm endpoint ép thời gian/reset DB vào Backend thật.
 - MOCK được bật, VNPay/QueryDR/Swagger/demo seeder bị tắt. Các ca Return/IPN chữ ký VNPay cần profile riêng ở bước sau; không tự bật sandbox trong CI chính.
-- QR bàn của frontend test được build với VITE_CUSTOMER_URL trỏ Customer test. Frontend.Dockerfile thêm build argument này và ép VITE_API_URL=/api, tránh .env frontend cục bộ trỏ sang Backend khác.
+- QR bàn dùng CUSTOMER_PUBLIC_BASE_URL tại runtime. Frontend.Dockerfile ép VITE_API_URL=/api để gọi đúng Backend thử nghiệm.
 
 Các lệnh này chưa chạy Playwright, chưa tạo workflow CI/CD. Đó là bước 3–5.
 

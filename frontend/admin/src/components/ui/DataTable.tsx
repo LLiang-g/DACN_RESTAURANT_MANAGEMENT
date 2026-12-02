@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
 export interface Column<T> {
   key: string;
@@ -18,7 +18,7 @@ export default function DataTable<T extends { id: number }>({
   columns,
   rows,
   actions,
-  empty = "Chưa có dữ liệu",
+  empty = 'Chưa có dữ liệu',
 }: Props<T>) {
   return (
     <div className="card table-wrap">
@@ -29,7 +29,9 @@ export default function DataTable<T extends { id: number }>({
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.key} className={c.className}>{c.header}</th>
+                <th key={c.key} className={c.className}>
+                  {c.header}
+                </th>
               ))}
               {actions && <th />}
             </tr>
@@ -39,7 +41,9 @@ export default function DataTable<T extends { id: number }>({
               <tr key={row.id}>
                 {columns.map((c) => (
                   <td key={c.key} className={c.className}>
-                    {c.render ? c.render(row) : (row as unknown as Record<string, ReactNode>)[c.key]}
+                    {c.render
+                      ? c.render(row)
+                      : (row as unknown as Record<string, ReactNode>)[c.key]}
                   </td>
                 ))}
                 {actions && <td>{actions(row)}</td>}

@@ -30,7 +30,9 @@ function open() {
     },
     onConnect: () => {
       setConnected(true);
-      next.subscribe('/topic/admin/activity', () => changeListeners.forEach((listener) => listener()));
+      next.subscribe('/topic/admin/activity', () =>
+        changeListeners.forEach((listener) => listener()),
+      );
       // vừa (kết nối lại): tải lại để bù phần đã lỡ trong lúc mất kết nối
       changeListeners.forEach((listener) => listener());
     },
@@ -46,7 +48,10 @@ function open() {
  * @param onStatus gọi khi trạng thái kết nối đổi; được gọi ngay một lần với trạng thái hiện tại
  * @returns hàm huỷ đăng ký
  */
-export function subscribeAdminChanges(onChanged: ChangeListener, onStatus?: StatusListener): () => void {
+export function subscribeAdminChanges(
+  onChanged: ChangeListener,
+  onStatus?: StatusListener,
+): () => void {
   changeListeners.add(onChanged);
   if (onStatus) {
     statusListeners.add(onStatus);

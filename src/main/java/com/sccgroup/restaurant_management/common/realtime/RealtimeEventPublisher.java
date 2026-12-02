@@ -21,12 +21,14 @@ public class RealtimeEventPublisher {
      */
     public void publishAfterCommit(String topic, Object payload) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    messagingTemplate.convertAndSend(topic, payload);
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        messagingTemplate.convertAndSend(topic, payload);
+                    }
                 }
-            });
+            );
         } else {
             messagingTemplate.convertAndSend(topic, payload);
         }

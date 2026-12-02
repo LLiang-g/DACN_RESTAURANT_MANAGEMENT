@@ -1,6 +1,8 @@
 services:
   mysql-db:
     ports: !reset []
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set the server password}
 
   backend:
     restart: unless-stopped
@@ -8,6 +10,8 @@ services:
     cpus: 1.0
     ports: !reset []
     environment:
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set the server password}
+      JWT_SECRET: ${JWT_SECRET:?Set a Base64 JWT secret}
       # Deploy defaults stay independent from local debugging flags.
       API_DOCS_ENABLED: "false"
       SHOW_SQL: "false"
@@ -27,6 +31,8 @@ services:
       retries: 3
 
   frontend:
+    environment:
+      CUSTOMER_PUBLIC_BASE_URL: https://customer.${DEPLOY_DOMAIN:?Set DEPLOY_DOMAIN in .env}/
     build:
       args:
         VITE_CUSTOMER_URL: https://customer.${DEPLOY_DOMAIN:?Set DEPLOY_DOMAIN in .env}/

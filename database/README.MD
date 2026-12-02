@@ -40,3 +40,20 @@ docker compose up --build
 - Chỉ thêm bảng hoặc cột mà không muốn mất dữ liệu: chạy lệnh SQL trực tiếp (Workbench, DBeaver), rồi cập nhật luôn file trong `init/` để người khác nạp đúng bản mới.
 - Đầu file SQL có `DROP DATABASE IF EXISTS smart_pos_kds`. **Không chạy tay file này trên MySQL cài sẵn** nếu không muốn mất dữ liệu cũ.
 - Mật khẩu và cổng đặt trong file `.env` (copy từ `.env.example`), không commit file `.env`.
+
+## Nâng cấp  — thanh toán chung hóa đơn
+
+Schema trong `init/sample_database.26.11.22.sql` đã có bảng/cột nhóm cho **database mới**.
+Database đang tồn tại: sao lưu, dừng backend rồi chạy **một lần** `migrations/053-group-invoice-payment.sql` trên đúng schema bằng MySQL client/Workbench.
+Nếu Hibernate đã tự tạo cột, kiểm tra schema và chỉ áp dụng phần còn thiếu; không chạy lại toàn bộ ALTER TABLE.
+**Không chạy lại file full seed để nâng cấp:** file đó có DROP DATABASE. Không xóa Docker volume.
+Cập nhật riêng từng môi trường local/E2E/server trước khi dùng code mới. SQL khởi tạo không tự chạy lại trên volume cũ.
+Không rollback backend cũ khi QR chung còn có thể báo IPN: cần giữ đường phân bổ tiền nhóm để xử lý đúng tiền về muộn.
+
+
+## Đồng bộ nhóm đã thu đủ — sửa dữ liệu cũ
+
+Backend mới tự lưu nhóm thành `CLOSED` khi các hóa đơn thành viên đều `PAID`, kể cả nhận tiền qua QR riêng cũ. Không thêm bảng/cột cho thay đổi này.
+Nếu database đã có nhóm bị kẹt `ACTIVE` từ bản cũ, sao lưu và dừng backend rồi chạy `migrations/054-close-paid-payment-groups.sql` trên đúng schema đã có bản 53.
+Script chỉ đóng nhóm ACTIVE không rỗng mà mọi hóa đơn thành viên đều PAID; không sửa số tiền, khoản thu, hóa đơn hay nhóm CANCELLED. Có thể chạy lại, không cần chạy full seed.
+Script sửa dữ liệu cũ không được backend tự thực thi. Nếu chưa từng có dữ liệu nhóm thì không cần chạy 054.

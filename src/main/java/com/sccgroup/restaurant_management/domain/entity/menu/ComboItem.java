@@ -30,9 +30,23 @@ public class ComboItem {
         this.quantity = quantity;
     }
 
-    public ComboItemId getId() { return id; }
-    public Combo getCombo() { return combo; }
-    public Food getFood() { return food; }
-    public Integer getQuantity() { return quantity; }
-    public void setQuantity(Integer quantity) { this.quantity = quantity; }
+    public ComboItemId getId() {
+        return id;
+    }
+
+    public Combo getCombo() {
+        return combo;
+    }
+
+    public Food getFood() {
+        return food;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
 }

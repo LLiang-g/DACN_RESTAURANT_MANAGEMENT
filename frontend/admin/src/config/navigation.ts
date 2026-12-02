@@ -5,10 +5,10 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: "📊" },
-  { to: "/kitchen", label: "Khu vực bếp", icon: "🍳" },
-  { to: "/menu", label: "Thực đơn", icon: "🍽️" },
-  { to: "/inventory", label: "Kho", icon: "📦" },
-  { to: "/tables", label: "Bàn ăn", icon: "🪑" },
-  { to: "/staff", label: "Nhân sự", icon: "👥" },
+  { to: '/dashboard', label: 'Dashboard', icon: '📊' },
+  { to: '/kitchen', label: 'Khu vực bếp', icon: '🍳' },
+  { to: '/menu', label: 'Thực đơn', icon: '🍽️' },
+  { to: '/inventory', label: 'Kho', icon: '📦' },
+  { to: '/tables', label: 'Bàn ăn', icon: '🪑' },
+  { to: '/staff', label: 'Nhân sự', icon: '👥' },
 ];

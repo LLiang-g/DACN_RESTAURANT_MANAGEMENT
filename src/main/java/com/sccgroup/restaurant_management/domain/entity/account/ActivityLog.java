@@ -36,8 +36,15 @@ public class ActivityLog {
 
     protected ActivityLog() {}
 
-    public ActivityLog(Long accountId, AccountType accountType, String action,
-                       String targetType, Long targetId, String detail, LocalDateTime createdAt) {
+    public ActivityLog(
+        Long accountId,
+        AccountType accountType,
+        String action,
+        String targetType,
+        Long targetId,
+        String detail,
+        LocalDateTime createdAt
+    ) {
         this.accountId = accountId;
         this.accountType = accountType;
         this.action = action;
@@ -47,21 +54,53 @@ public class ActivityLog {
         this.createdAt = createdAt;
     }
 
-    public String getActorName() { return actorName; }
-    public String getTargetName() { return targetName; }
-    public void setNames(String actor, String target) { this.actorName = actor; this.targetName = target; }
+    public String getActorName() {
+        return actorName;
+    }
+
+    public String getTargetName() {
+        return targetName;
+    }
+
+    public void setNames(String actor, String target) {
+        this.actorName = actor;
+        this.targetName = target;
+    }
 
     @PrePersist
     private void completeDetail() {
         if (createdAt == null) createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public Long getAccountId() { return accountId; }
-    public AccountType getAccountType() { return accountType; }
-    public String getAction() { return action; }
-    public String getTargetType() { return targetType; }
-    public Long getTargetId() { return targetId; }
-    public String getDetail() { return detail; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public Long getAccountId() {
+        return accountId;
+    }
+
+    public AccountType getAccountType() {
+        return accountType;
+    }
+
+    public String getAction() {
+        return action;
+    }
+
+    public String getTargetType() {
+        return targetType;
+    }
+
+    public Long getTargetId() {
+        return targetId;
+    }
+
+    public String getDetail() {
+        return detail;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

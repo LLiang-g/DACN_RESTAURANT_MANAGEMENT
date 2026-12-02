@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import RecipeEditor, { type RecipeDraft } from "../components/admin/RecipeEditor";
-import FoodOptionsEditor from "../components/admin/FoodOptionsEditor";
-import { optionPayload, type OptionDraft } from "../utils/foodOptions";
-import PageHeader from "../components/ui/PageHeader";
-import Tabs from "../components/ui/Tabs";
-import DataTable, { type Column } from "../components/ui/DataTable";
-import RowActions from "../components/ui/RowActions";
-import Modal from "../components/ui/Modal";
-import Toast, { type ToastMessage } from "../components/ui/Toast";
+import { useEffect, useMemo, useState } from 'react';
+import RecipeEditor, { type RecipeDraft } from '../components/admin/RecipeEditor';
+import FoodOptionsEditor from '../components/admin/FoodOptionsEditor';
+import { optionPayload, type OptionDraft } from '../utils/foodOptions';
+import PageHeader from '../components/ui/PageHeader';
+import Tabs from '../components/ui/Tabs';
+import DataTable, { type Column } from '../components/ui/DataTable';
+import RowActions from '../components/ui/RowActions';
+import Modal from '../components/ui/Modal';
+import Toast, { type ToastMessage } from '../components/ui/Toast';
 import {
   uploadFoodImage,
   getFoods,
@@ -34,9 +34,9 @@ import {
   deleteComboItem,
   getIngredients,
   createRecipe,
-} from "../services/adminApi";
+} from '../services/adminApi';
 
-import { formatVND } from "../utils/format";
+import { formatVND } from '../utils/format';
 import type {
   Food,
   Category,
@@ -49,13 +49,13 @@ import type {
   TabItem,
   DiscountType,
   SelectionType,
-} from "../types";
+} from '../types';
 
 const TABS: TabItem[] = [
-  { key: "dishes", label: "Món ăn" },
-  { key: "categories", label: "Danh mục" },
-  { key: "optionGroups", label: "Nhóm option" },
-  { key: "combos", label: "Combo" },
+  { key: 'dishes', label: 'Món ăn' },
+  { key: 'categories', label: 'Danh mục' },
+  { key: 'optionGroups', label: 'Nhóm option' },
+  { key: 'combos', label: 'Combo' },
 ];
 
 export default function MenuPage() {
@@ -63,7 +63,7 @@ export default function MenuPage() {
   // Công thức / option nhập sẵn trong form thêm món (lưu cùng lúc khi bấm Lưu món)
   const [draftRecipes, setDraftRecipes] = useState<RecipeDraft[]>([]);
   const [draftOptions, setDraftOptions] = useState<OptionDraft[]>([]);
-  const [tab, setTab] = useState("dishes");
+  const [tab, setTab] = useState('dishes');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   // Data states
@@ -76,25 +76,25 @@ export default function MenuPage() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
 
   // Search & Filters
-  const [searchFood, setSearchFood] = useState("");
-  const [filterCategory, setFilterCategory] = useState<string>("");
+  const [searchFood, setSearchFood] = useState('');
+  const [filterCategory, setFilterCategory] = useState<string>('');
 
   // Modals state
   const [foodModalOpen, setFoodModalOpen] = useState(false);
   const [editingFood, setEditingFood] = useState<Food | null>(null);
   const [foodForm, setFoodForm] = useState({
-    name: "",
+    name: '',
     categoryId: 0,
     price: 0,
-    image: "",
-    description: "",
+    image: '',
+    description: '',
     estimatedCookingTime: 15,
   });
 
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryForm, setCategoryForm] = useState({
-    name: "",
+    name: '',
     stationId: 0,
   });
 
@@ -104,8 +104,8 @@ export default function MenuPage() {
     name: string;
     selectionType: SelectionType;
   }>({
-    name: "",
-    selectionType: "SINGLE_CHOICE",
+    name: '',
+    selectionType: 'SINGLE_CHOICE',
   });
 
   const [comboModalOpen, setComboModalOpen] = useState(false);
@@ -115,8 +115,8 @@ export default function MenuPage() {
     discountType: DiscountType;
     discountValue: number;
   }>({
-    name: "",
-    discountType: "PERCENT",
+    name: '',
+    discountType: 'PERCENT',
     discountValue: 10,
   });
 
@@ -128,7 +128,7 @@ export default function MenuPage() {
   const [newComboItemFoodId, setNewComboItemFoodId] = useState<number>(0);
   const [newComboItemQuantity, setNewComboItemQuantity] = useState<number>(1);
 
-  const addToast = (type: "success" | "error" | "info", text: string) => {
+  const addToast = (type: 'success' | 'error' | 'info', text: string) => {
     setToasts((prev) => [...prev, { id: Date.now(), type, text }]);
   };
 
@@ -136,13 +136,34 @@ export default function MenuPage() {
   const loadAll = async () => {
     try {
       const [f, c, s, og, opt, cb, ing] = await Promise.all([
-        getFoods().catch(error => { addToast("error", error.message); return []; }),
-        getCategories().catch(error => { addToast("error", error.message); return []; }),
-        getKitchenStations().catch(error => { addToast("error", error.message); return []; }),
-        getOptionGroups().catch(error => { addToast("error", error.message); return []; }),
-        getOptions().catch(error => { addToast("error", error.message); return []; }),
-        getCombos().catch(error => { addToast("error", error.message); return []; }),
-        getIngredients().catch(error => { addToast("error", error.message); return []; }),
+        getFoods().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getCategories().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getKitchenStations().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getOptionGroups().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getOptions().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getCombos().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
+        getIngredients().catch((error) => {
+          addToast('error', error.message);
+          return [];
+        }),
       ]);
       setFoods(f);
       setCategories(c);
@@ -150,31 +171,90 @@ export default function MenuPage() {
       setOptionGroups(og);
       setOptions(opt);
       setCombos(cb);
-      const counts = await Promise.all(cb.map(async combo => {
-        try { return [combo.id, (await getComboItems(combo.id)).length] as const; }
-        catch { return [combo.id, undefined] as const; }
-      }));
-      setComboCounts(Object.fromEntries(counts.filter(([, count]) => count !== undefined)) as Record<number, number>);
+      const counts = await Promise.all(
+        cb.map(async (combo) => {
+          try {
+            return [combo.id, (await getComboItems(combo.id)).length] as const;
+          } catch {
+            return [combo.id, undefined] as const;
+          }
+        }),
+      );
+      setComboCounts(
+        Object.fromEntries(counts.filter(([, count]) => count !== undefined)) as Record<
+          number,
+          number
+        >,
+      );
       setIngredients(ing);
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải/lưu được dữ liệu. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không tải/lưu được dữ liệu. Vui lòng thử lại.',
+      );
+    }
   };
 
   useEffect(() => {
     let active = true;
-    Promise.all([getFoods().catch(error => { addToast("error", error.message); return []; }), getCategories().catch(error => { addToast("error", error.message); return []; }),
-      getKitchenStations().catch(error => { addToast("error", error.message); return []; }), getOptionGroups().catch(error => { addToast("error", error.message); return []; }),
-      getOptions().catch(error => { addToast("error", error.message); return []; }), getCombos().catch(error => { addToast("error", error.message); return []; }), getIngredients().catch(error => { addToast("error", error.message); return []; })])
-      .then(async ([foods, categories, stations, groups, options, combos, ingredients]) => {
-        if (!active) return;
-        setFoods(foods); setCategories(categories); setStations(stations); setOptionGroups(groups);
-        setOptions(options); setCombos(combos); setIngredients(ingredients);
-        const counts = await Promise.all(combos.map(async combo => {
-          try { return [combo.id, (await getComboItems(combo.id)).length] as const; }
-          catch { return [combo.id, undefined] as const; }
-        }));
-        if (active) setComboCounts(Object.fromEntries(counts.filter(([, count]) => count !== undefined)) as Record<number, number>);
-      });
-    return () => { active = false; };
+    Promise.all([
+      getFoods().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getCategories().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getKitchenStations().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getOptionGroups().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getOptions().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getCombos().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+      getIngredients().catch((error) => {
+        addToast('error', error.message);
+        return [];
+      }),
+    ]).then(async ([foods, categories, stations, groups, options, combos, ingredients]) => {
+      if (!active) return;
+      setFoods(foods);
+      setCategories(categories);
+      setStations(stations);
+      setOptionGroups(groups);
+      setOptions(options);
+      setCombos(combos);
+      setIngredients(ingredients);
+      const counts = await Promise.all(
+        combos.map(async (combo) => {
+          try {
+            return [combo.id, (await getComboItems(combo.id)).length] as const;
+          } catch {
+            return [combo.id, undefined] as const;
+          }
+        }),
+      );
+      if (active)
+        setComboCounts(
+          Object.fromEntries(counts.filter(([, count]) => count !== undefined)) as Record<
+            number,
+            number
+          >,
+        );
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Filtered foods
@@ -195,11 +275,11 @@ export default function MenuPage() {
     setDraftRecipes([]);
     setDraftOptions([]);
     setFoodForm({
-      name: "",
+      name: '',
       categoryId: categories[0]?.id || 0,
       price: 50000,
-      image: "",
-      description: "",
+      image: '',
+      description: '',
       estimatedCookingTime: 15,
     });
     setFoodModalOpen(true);
@@ -213,8 +293,8 @@ export default function MenuPage() {
       name: food.name,
       categoryId: food.category?.id || 0,
       price: food.price,
-      image: food.image || "",
-      description: food.description || "",
+      image: food.image || '',
+      description: food.description || '',
       estimatedCookingTime: food.estimatedCookingTime || 15,
     });
     setFoodModalOpen(true);
@@ -222,25 +302,31 @@ export default function MenuPage() {
 
   const handleSaveFood = async () => {
     if (!foodForm.name.trim()) {
-      addToast("error", "Tên món ăn không được để trống");
+      addToast('error', 'Tên món ăn không được để trống');
       return;
     }
     if (foodForm.price <= 0) {
-      addToast("error", "Giá món ăn phải lớn hơn 0");
+      addToast('error', 'Giá món ăn phải lớn hơn 0');
       return;
     }
     try {
       if (editingFood) {
         await updateFood(editingFood.id, foodForm);
-        addToast("success", `Đã cập nhật món "${foodForm.name}"`);
+        addToast('success', `Đã cập nhật món "${foodForm.name}"`);
       } else {
         const saved = await createFood(foodForm);
         const failed: string[] = [];
         for (const line of draftRecipes) {
           try {
-            await createRecipe({ foodId: saved.id, ingredientId: line.ingredientId, quantityRequired: line.quantityRequired });
+            await createRecipe({
+              foodId: saved.id,
+              ingredientId: line.ingredientId,
+              quantityRequired: line.quantityRequired,
+            });
           } catch {
-            failed.push(`nguyên liệu ${ingredients.find(i => i.id === line.ingredientId)?.name ?? `#${line.ingredientId}`}`);
+            failed.push(
+              `nguyên liệu ${ingredients.find((i) => i.id === line.ingredientId)?.name ?? `#${line.ingredientId}`}`,
+            );
           }
         }
         for (const option of draftOptions) {
@@ -255,29 +341,42 @@ export default function MenuPage() {
         if (failed.length) {
           // Món đã tạo nhưng thiếu một số phần: giữ form mở ở chế độ sửa để bổ sung
           setEditingFood(saved);
-          addToast("error", `Đã tạo món "${foodForm.name}" nhưng chưa lưu được: ${failed.join(", ")}. Hãy thêm lại trong form.`);
+          addToast(
+            'error',
+            `Đã tạo món "${foodForm.name}" nhưng chưa lưu được: ${failed.join(', ')}. Hãy thêm lại trong form.`,
+          );
         } else {
           setFoodModalOpen(false);
-          addToast("success", `Đã thêm món "${foodForm.name}" thành công`);
+          addToast('success', `Đã thêm món "${foodForm.name}" thành công`);
         }
       }
       loadAll();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteFood = async (food: Food) => {
     if (!window.confirm(`Xóa món "${food.name}" khỏi thực đơn?`)) return;
     try {
       await deleteFood(food.id);
-      addToast("success", `Đã xóa món "${food.name}"`);
+      addToast('success', `Đã xóa món "${food.name}"`);
       loadAll();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   // Category Handlers
   const handleOpenAddCategory = () => {
     setEditingCategory(null);
-    setCategoryForm({ name: "", stationId: stations[0]?.id || 0 });
+    setCategoryForm({ name: '', stationId: stations[0]?.id || 0 });
     setCategoryModalOpen(true);
   };
 
@@ -292,35 +391,45 @@ export default function MenuPage() {
 
   const handleSaveCategory = async () => {
     if (!categoryForm.name.trim()) {
-      addToast("error", "Tên danh mục không được để trống");
+      addToast('error', 'Tên danh mục không được để trống');
       return;
     }
     try {
       if (editingCategory) {
         await updateCategory(editingCategory.id, categoryForm);
-        addToast("success", "Cập nhật danh mục thành công");
+        addToast('success', 'Cập nhật danh mục thành công');
       } else {
         await createCategory(categoryForm);
-        addToast("success", "Thêm danh mục mới thành công");
+        addToast('success', 'Thêm danh mục mới thành công');
       }
       setCategoryModalOpen(false);
       loadAll();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteCategory = async (cat: Category) => {
     if (!window.confirm(`Xóa danh mục "${cat.name}"?`)) return;
     try {
       await deleteCategory(cat.id);
-      addToast("success", `Đã xóa danh mục "${cat.name}"`);
+      addToast('success', `Đã xóa danh mục "${cat.name}"`);
       loadAll();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   // Option Group Handlers
   const handleOpenAddGroup = () => {
     setEditingGroup(null);
-    setGroupForm({ name: "", selectionType: "SINGLE_CHOICE" });
+    setGroupForm({ name: '', selectionType: 'SINGLE_CHOICE' });
     setGroupModalOpen(true);
   };
 
@@ -332,7 +441,7 @@ export default function MenuPage() {
 
   const handleSaveGroup = async () => {
     if (!groupForm.name.trim()) {
-      addToast("error", "Tên nhóm tùy chọn không được để trống");
+      addToast('error', 'Tên nhóm tùy chọn không được để trống');
       return;
     }
     try {
@@ -343,8 +452,13 @@ export default function MenuPage() {
       }
       setGroupModalOpen(false);
       loadAll();
-      addToast("success", "Lưu nhóm tùy chọn thành công");
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+      addToast('success', 'Lưu nhóm tùy chọn thành công');
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteGroup = async (g: OptionGroup) => {
@@ -352,13 +466,18 @@ export default function MenuPage() {
     try {
       await deleteOptionGroup(g.id);
       loadAll();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải/lưu được dữ liệu. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không tải/lưu được dữ liệu. Vui lòng thử lại.',
+      );
+    }
   };
 
   // Combo Handlers
   const handleOpenAddCombo = () => {
     setEditingCombo(null);
-    setComboForm({ name: "", discountType: "PERCENT", discountValue: 10 });
+    setComboForm({ name: '', discountType: 'PERCENT', discountValue: 10 });
     setComboModalOpen(true);
   };
 
@@ -374,7 +493,7 @@ export default function MenuPage() {
 
   const handleSaveCombo = async () => {
     if (!comboForm.name.trim()) {
-      addToast("error", "Tên Combo không được để trống");
+      addToast('error', 'Tên Combo không được để trống');
       return;
     }
     try {
@@ -385,8 +504,13 @@ export default function MenuPage() {
       }
       setComboModalOpen(false);
       loadAll();
-      addToast("success", "Lưu Combo thành công");
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+      addToast('success', 'Lưu Combo thành công');
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteCombo = async (c: Combo) => {
@@ -394,7 +518,12 @@ export default function MenuPage() {
     try {
       await deleteCombo(c.id);
       loadAll();
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải/lưu được dữ liệu. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không tải/lưu được dữ liệu. Vui lòng thử lại.',
+      );
+    }
   };
 
   // Open Combo Items
@@ -406,12 +535,20 @@ export default function MenuPage() {
     try {
       const items = await getComboItems(c.id);
       setComboItems(items);
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải/lưu được dữ liệu. Vui lòng thử lại."); }
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không tải/lưu được dữ liệu. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleAddComboItem = async () => {
     if (!selectedComboForItems || newComboItemFoodId === 0) return;
-    if (!Number.isInteger(newComboItemQuantity) || newComboItemQuantity < 1) { addToast("error", "Số lượng phải là số nguyên dương"); return; }
+    if (!Number.isInteger(newComboItemQuantity) || newComboItemQuantity < 1) {
+      addToast('error', 'Số lượng phải là số nguyên dương');
+      return;
+    }
     try {
       await addComboItem(selectedComboForItems.id, {
         foodId: newComboItemFoodId,
@@ -421,8 +558,13 @@ export default function MenuPage() {
       setComboItems(items);
       setComboCounts((prev) => ({ ...prev, [selectedComboForItems.id]: items.length }));
       loadAll();
-      addToast("success", "Đã thêm món vào combo");
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+      addToast('success', 'Đã thêm món vào combo');
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   const handleDeleteComboItem = async (foodId: number) => {
@@ -432,58 +574,123 @@ export default function MenuPage() {
       const items = await getComboItems(selectedComboForItems.id);
       setComboItems(items);
       setComboCounts((prev) => ({ ...prev, [selectedComboForItems.id]: items.length }));
-      addToast("success", "Đã xóa món khỏi combo");
-    } catch (error) { addToast("error", error instanceof Error ? error.message : "Không lưu được thay đổi. Vui lòng thử lại."); }
+      addToast('success', 'Đã xóa món khỏi combo');
+    } catch (error) {
+      addToast(
+        'error',
+        error instanceof Error ? error.message : 'Không lưu được thay đổi. Vui lòng thử lại.',
+      );
+    }
   };
 
   // Table Columns Definitions
   const foodColumns: Column<Food>[] = [
-    { key: "name", header: "Tên món", className: "strong" },
-    { key: "category", header: "Danh mục", render: f => f.category?.name || "—" },
-    { key: "station", header: "Khu bếp", render: f => categories.find(c => c.id === f.category?.id)?.kitchenStation?.name || "—" },
-    { key: "price", header: "Giá", render: f => formatVND(f.price) },
-    { key: "estimatedCookingTime", header: "Thời gian nấu", render: f => `${f.estimatedCookingTime ?? 15} phút` },
+    { key: 'name', header: 'Tên món', className: 'strong' },
+    { key: 'category', header: 'Danh mục', render: (f) => f.category?.name || '—' },
+    {
+      key: 'station',
+      header: 'Khu bếp',
+      render: (f) => categories.find((c) => c.id === f.category?.id)?.kitchenStation?.name || '—',
+    },
+    { key: 'price', header: 'Giá', render: (f) => formatVND(f.price) },
+    {
+      key: 'estimatedCookingTime',
+      header: 'Thời gian nấu',
+      render: (f) => `${f.estimatedCookingTime ?? 15} phút`,
+    },
   ];
   const categoryColumns: Column<Category>[] = [
-    { key: "name", header: "Tên danh mục", className: "strong" },
-    { key: "kitchenStation", header: "Khu bếp", render: c => c.kitchenStation?.name || "—" },
-    { key: "count", header: "Số món", render: c => foods.filter(f => f.category?.id === c.id).length },
+    { key: 'name', header: 'Tên danh mục', className: 'strong' },
+    { key: 'kitchenStation', header: 'Khu bếp', render: (c) => c.kitchenStation?.name || '—' },
+    {
+      key: 'count',
+      header: 'Số món',
+      render: (c) => foods.filter((f) => f.category?.id === c.id).length,
+    },
   ];
   const groupColumns: Column<OptionGroup>[] = [
-    { key: "name", header: "Tên nhóm", className: "strong" },
-    { key: "selectionType", header: "Kiểu chọn", render: g => <span className="badge">{g.selectionType === "SINGLE_CHOICE" ? "Chọn một" : "Chọn nhiều"}</span> },
-    { key: "count", header: "Số option", render: g => options.filter(o => o.optionGroup?.id === g.id).length },
+    { key: 'name', header: 'Tên nhóm', className: 'strong' },
+    {
+      key: 'selectionType',
+      header: 'Kiểu chọn',
+      render: (g) => (
+        <span className="badge">
+          {g.selectionType === 'SINGLE_CHOICE' ? 'Chọn một' : 'Chọn nhiều'}
+        </span>
+      ),
+    },
+    {
+      key: 'count',
+      header: 'Số option',
+      render: (g) => options.filter((o) => o.optionGroup?.id === g.id).length,
+    },
   ];
   const comboColumns: Column<Combo>[] = [
-    { key: "name", header: "Tên combo", className: "strong" },
-    { key: "discount", header: "Mức giảm giá", render: c => c.discountType === "PERCENT" ? `Giảm ${c.discountValue}%` : `Giảm ${formatVND(c.discountValue)}` },
-    { key: "count", header: "Số món", render: c => <button className="combo-count" onClick={() => handleOpenComboItems(c)} title="Xem và quản lý món trong combo">Quản lý món ({comboCounts[c.id] ?? "—"})</button> },
+    { key: 'name', header: 'Tên combo', className: 'strong' },
+    {
+      key: 'discount',
+      header: 'Mức giảm giá',
+      render: (c) =>
+        c.discountType === 'PERCENT'
+          ? `Giảm ${c.discountValue}%`
+          : `Giảm ${formatVND(c.discountValue)}`,
+    },
+    {
+      key: 'count',
+      header: 'Số món',
+      render: (c) => (
+        <button
+          className="combo-count"
+          onClick={() => handleOpenComboItems(c)}
+          title="Xem và quản lý món trong combo"
+        >
+          Quản lý món ({comboCounts[c.id] ?? '—'})
+        </button>
+      ),
+    },
   ];
 
   return (
     <div className="menu-page">
-      <Toast toasts={toasts} onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
+      <Toast
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+      />
 
       <PageHeader
-        title={{ dishes: "Món ăn", categories: "Danh mục món", optionGroups: "Nhóm option", combos: "Combo" }[tab] ?? "Thực đơn"}
-        subtitle={{ dishes: `${foods.length} món trong thực đơn`, categories: `${categories.length} danh mục`, optionGroups: `${optionGroups.length} nhóm`, combos: `${combos.length} combo` }[tab]}
+        title={
+          {
+            dishes: 'Món ăn',
+            categories: 'Danh mục món',
+            optionGroups: 'Nhóm option',
+            combos: 'Combo',
+          }[tab] ?? 'Thực đơn'
+        }
+        subtitle={
+          {
+            dishes: `${foods.length} món trong thực đơn`,
+            categories: `${categories.length} danh mục`,
+            optionGroups: `${optionGroups.length} nhóm`,
+            combos: `${combos.length} combo`,
+          }[tab]
+        }
       >
-        {tab === "dishes" && (
+        {tab === 'dishes' && (
           <button type="button" className="btn-primary" onClick={handleOpenAddFood}>
             + Thêm món
           </button>
         )}
-        {tab === "categories" && (
+        {tab === 'categories' && (
           <button type="button" className="btn-primary" onClick={handleOpenAddCategory}>
             + Thêm danh mục
           </button>
         )}
-        {tab === "optionGroups" && (
+        {tab === 'optionGroups' && (
           <button type="button" className="btn-primary" onClick={handleOpenAddGroup}>
             + Thêm nhóm
           </button>
         )}
-        {tab === "combos" && (
+        {tab === 'combos' && (
           <button type="button" className="btn-primary" onClick={handleOpenAddCombo}>
             + Thêm combo
           </button>
@@ -493,7 +700,7 @@ export default function MenuPage() {
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
 
       {/* TAB 1: MÓN ĂN */}
-      {tab === "dishes" && (
+      {tab === 'dishes' && (
         <>
           <div className="toolbar">
             <input
@@ -531,7 +738,7 @@ export default function MenuPage() {
       )}
 
       {/* TAB 2: DANH MỤC */}
-      {tab === "categories" && (
+      {tab === 'categories' && (
         <DataTable
           columns={categoryColumns}
           rows={categories}
@@ -546,7 +753,7 @@ export default function MenuPage() {
       )}
 
       {/* TAB 3: NHÓM TÙY CHỌN */}
-      {tab === "optionGroups" && (
+      {tab === 'optionGroups' && (
         <DataTable
           columns={groupColumns}
           rows={optionGroups}
@@ -561,25 +768,17 @@ export default function MenuPage() {
       )}
 
       {/* TAB 5: COMBOS */}
-      {tab === "combos" && (
+      {tab === 'combos' && (
         <DataTable
           columns={comboColumns}
           rows={combos}
           empty="Chưa có combo món ăn nào"
           actions={(c) => (
             <div className="row-actions">
-              <button
-                type="button"
-                className="link edit"
-                onClick={() => handleOpenEditCombo(c)}
-              >
+              <button type="button" className="link edit" onClick={() => handleOpenEditCombo(c)}>
                 Sửa
               </button>
-              <button
-                type="button"
-                className="link"
-                onClick={() => handleDeleteCombo(c)}
-              >
+              <button type="button" className="link" onClick={() => handleDeleteCombo(c)}>
                 Xóa
               </button>
             </div>
@@ -591,75 +790,163 @@ export default function MenuPage() {
       <Modal
         isOpen={foodModalOpen}
         onClose={() => setFoodModalOpen(false)}
-        title={editingFood ? "Sửa món ăn" : "Thêm món ăn"}
+        title={editingFood ? 'Sửa món ăn' : 'Thêm món ăn'}
         maxWidth="760px"
         footer={
           <>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => setFoodModalOpen(false)}
-            >
+            <button type="button" className="btn-outline" onClick={() => setFoodModalOpen(false)}>
               Hủy
             </button>
-            <button type="button" className="btn-primary" disabled={uploading} onClick={handleSaveFood}>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={uploading}
+              onClick={handleSaveFood}
+            >
               Lưu món
             </button>
           </>
         }
       >
         <div className="form-group">
-          <label className="form-label" htmlFor="food-name">Tên món</label>
-          <input id="food-name" className="field wide" placeholder="Nhập tên món" value={foodForm.name}
-            onChange={e => setFoodForm({ ...foodForm, name: e.target.value })} />
+          <label className="form-label" htmlFor="food-name">
+            Tên món
+          </label>
+          <input
+            id="food-name"
+            className="field wide"
+            placeholder="Nhập tên món"
+            value={foodForm.name}
+            onChange={(e) => setFoodForm({ ...foodForm, name: e.target.value })}
+          />
         </div>
         <div className="form-group">
-          <label className="form-label" htmlFor="food-category">Danh mục</label>
-          <select id="food-category" className="field wide" value={foodForm.categoryId}
-            onChange={e => setFoodForm({ ...foodForm, categoryId: Number(e.target.value) })}>
+          <label className="form-label" htmlFor="food-category">
+            Danh mục
+          </label>
+          <select
+            id="food-category"
+            className="field wide"
+            value={foodForm.categoryId}
+            onChange={(e) => setFoodForm({ ...foodForm, categoryId: Number(e.target.value) })}
+          >
             <option value={0}>Chọn danh mục</option>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </div>
         <div className="form-row">
-          <div className="form-group"><label className="form-label" htmlFor="food-price">Giá (VND)</label>
-            <input id="food-price" type="number" min="0" className="field wide" value={foodForm.price}
-              onChange={e => setFoodForm({ ...foodForm, price: Number(e.target.value) })} /></div>
-          <div className="form-group"><label className="form-label" htmlFor="food-time">Thời gian nấu (phút)</label>
-            <input id="food-time" type="number" min="0" className="field wide" value={foodForm.estimatedCookingTime}
-              onChange={e => setFoodForm({ ...foodForm, estimatedCookingTime: Number(e.target.value) })} /></div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="food-price">
+              Giá (VND)
+            </label>
+            <input
+              id="food-price"
+              type="number"
+              min="0"
+              className="field wide"
+              value={foodForm.price}
+              onChange={(e) => setFoodForm({ ...foodForm, price: Number(e.target.value) })}
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="food-time">
+              Thời gian nấu (phút)
+            </label>
+            <input
+              id="food-time"
+              type="number"
+              min="0"
+              className="field wide"
+              value={foodForm.estimatedCookingTime}
+              onChange={(e) =>
+                setFoodForm({ ...foodForm, estimatedCookingTime: Number(e.target.value) })
+              }
+            />
+          </div>
         </div>
-        <div className="form-group"><label className="form-label" htmlFor="food-description">Mô tả</label>
-          <textarea id="food-description" className="field wide textarea" rows={3} placeholder="Mô tả ngắn về món" value={foodForm.description}
-            onChange={e => setFoodForm({ ...foodForm, description: e.target.value })} /></div>
-        <div className="form-group food-image-field"><label className="form-label" htmlFor="food-image">Ảnh món ăn</label>
-          <input id="food-image" type="file" accept="image/png,image/jpeg" disabled={uploading} onChange={async e => {
-              const file = e.target.files?.[0]; if (!file) return;
+        <div className="form-group">
+          <label className="form-label" htmlFor="food-description">
+            Mô tả
+          </label>
+          <textarea
+            id="food-description"
+            className="field wide textarea"
+            rows={3}
+            placeholder="Mô tả ngắn về món"
+            value={foodForm.description}
+            onChange={(e) => setFoodForm({ ...foodForm, description: e.target.value })}
+          />
+        </div>
+        <div className="form-group food-image-field">
+          <label className="form-label" htmlFor="food-image">
+            Ảnh món ăn
+          </label>
+          <input
+            id="food-image"
+            type="file"
+            accept="image/png,image/jpeg"
+            disabled={uploading}
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
               setUploading(true);
               try {
                 const image = await uploadFoodImage(file);
-                setFoodForm(current => ({...current, image}));
-                addToast("info", "Ảnh đã tải lên. Bấm Lưu món để gắn ảnh vào món.");
-              } catch (error) { addToast("error", error instanceof Error ? error.message : "Không tải được ảnh"); }
-              finally { setUploading(false); }
-            }} />
-            {uploading && <p role="status">Đang tải ảnh lên...</p>}
-            {foodForm.image && <img src={foodForm.image} alt="Ảnh món ăn đã chọn" style={{maxWidth:160,maxHeight:120,display:'block'}} />}
-          </div>
-          {editingFood
-            ? <RecipeEditor key={`recipe-${editingFood.id}`} foodId={editingFood.id} onChanged={loadAll} />
-            : <RecipeEditor key="recipe-new" draft={draftRecipes} onDraftChange={setDraftRecipes} />}
-          {editingFood
-            ? <FoodOptionsEditor key={`options-${editingFood.id}`} foodId={editingFood.id} optionGroups={optionGroups} ingredients={ingredients} onChanged={loadAll} />
-            : <FoodOptionsEditor key="options-new" draft={draftOptions} onDraftChange={setDraftOptions} optionGroups={optionGroups} ingredients={ingredients} />}
-
+                setFoodForm((current) => ({ ...current, image }));
+                addToast('info', 'Ảnh đã tải lên. Bấm Lưu món để gắn ảnh vào món.');
+              } catch (error) {
+                addToast('error', error instanceof Error ? error.message : 'Không tải được ảnh');
+              } finally {
+                setUploading(false);
+              }
+            }}
+          />
+          {uploading && <p role="status">Đang tải ảnh lên...</p>}
+          {foodForm.image && (
+            <img
+              src={foodForm.image}
+              alt="Ảnh món ăn đã chọn"
+              style={{ maxWidth: 160, maxHeight: 120, display: 'block' }}
+            />
+          )}
+        </div>
+        {editingFood ? (
+          <RecipeEditor
+            key={`recipe-${editingFood.id}`}
+            foodId={editingFood.id}
+            onChanged={loadAll}
+          />
+        ) : (
+          <RecipeEditor key="recipe-new" draft={draftRecipes} onDraftChange={setDraftRecipes} />
+        )}
+        {editingFood ? (
+          <FoodOptionsEditor
+            key={`options-${editingFood.id}`}
+            foodId={editingFood.id}
+            optionGroups={optionGroups}
+            ingredients={ingredients}
+            onChanged={loadAll}
+          />
+        ) : (
+          <FoodOptionsEditor
+            key="options-new"
+            draft={draftOptions}
+            onDraftChange={setDraftOptions}
+            optionGroups={optionGroups}
+            ingredients={ingredients}
+          />
+        )}
       </Modal>
 
       {/* MODAL DANH MỤC */}
       <Modal
         isOpen={categoryModalOpen}
         onClose={() => setCategoryModalOpen(false)}
-        title={editingCategory ? "Sửa danh mục" : "Thêm danh mục mới"}
+        title={editingCategory ? 'Sửa danh mục' : 'Thêm danh mục mới'}
         footer={
           <>
             <button
@@ -669,11 +956,7 @@ export default function MenuPage() {
             >
               Hủy
             </button>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleSaveCategory}
-            >
+            <button type="button" className="btn-primary" onClick={handleSaveCategory}>
               Lưu danh mục
             </button>
           </>
@@ -686,9 +969,7 @@ export default function MenuPage() {
             className="field wide"
             placeholder="Ví dụ: Món hải sản, Đồ uống, Món khai vị..."
             value={categoryForm.name}
-            onChange={(e) =>
-              setCategoryForm({ ...categoryForm, name: e.target.value })
-            }
+            onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
           />
         </div>
 
@@ -721,14 +1002,10 @@ export default function MenuPage() {
       <Modal
         isOpen={groupModalOpen}
         onClose={() => setGroupModalOpen(false)}
-        title={editingGroup ? "Sửa nhóm tùy chọn" : "Thêm nhóm tùy chọn mới"}
+        title={editingGroup ? 'Sửa nhóm tùy chọn' : 'Thêm nhóm tùy chọn mới'}
         footer={
           <>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => setGroupModalOpen(false)}
-            >
+            <button type="button" className="btn-outline" onClick={() => setGroupModalOpen(false)}>
               Hủy
             </button>
             <button type="button" className="btn-primary" onClick={handleSaveGroup}>
@@ -770,14 +1047,10 @@ export default function MenuPage() {
       <Modal
         isOpen={comboModalOpen}
         onClose={() => setComboModalOpen(false)}
-        title={editingCombo ? "Sửa Combo" : "Thêm Combo mới"}
+        title={editingCombo ? 'Sửa Combo' : 'Thêm Combo mới'}
         footer={
           <>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => setComboModalOpen(false)}
-            >
+            <button type="button" className="btn-outline" onClick={() => setComboModalOpen(false)}>
               Hủy
             </button>
             <button type="button" className="btn-primary" onClick={handleSaveCombo}>
@@ -816,13 +1089,15 @@ export default function MenuPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">{comboForm.discountType === "PERCENT" ? "Tỷ lệ giảm (%) *" : "Số tiền giảm (VNĐ) *"}</label>
+            <label className="form-label">
+              {comboForm.discountType === 'PERCENT' ? 'Tỷ lệ giảm (%) *' : 'Số tiền giảm (VNĐ) *'}
+            </label>
             <input
               type="number"
               className="field wide"
               min="0"
-              max={comboForm.discountType === "PERCENT" ? 100 : undefined}
-              placeholder={comboForm.discountType === "PERCENT" ? "Ví dụ: 15" : "Ví dụ: 50000"}
+              max={comboForm.discountType === 'PERCENT' ? 100 : undefined}
+              placeholder={comboForm.discountType === 'PERCENT' ? 'Ví dụ: 15' : 'Ví dụ: 50000'}
               value={comboForm.discountValue}
               onChange={(e) =>
                 setComboForm({
@@ -834,9 +1109,9 @@ export default function MenuPage() {
           </div>
         </div>
         <p>
-          {comboForm.discountType === "FIXED"
-            ? "Giá combo = tổng giá các món thành phần trừ số tiền giảm, tối thiểu 0 đồng. Ví dụ: tổng 90.000đ, giảm 15.000đ thì giá combo là 75.000đ."
-            : "Giá combo = tổng giá các món thành phần × (1 − tỷ lệ giảm / 100), làm tròn đến đồng."}
+          {comboForm.discountType === 'FIXED'
+            ? 'Giá combo = tổng giá các món thành phần trừ số tiền giảm, tối thiểu 0 đồng. Ví dụ: tổng 90.000đ, giảm 15.000đ thì giá combo là 75.000đ.'
+            : 'Giá combo = tổng giá các món thành phần × (1 − tỷ lệ giảm / 100), làm tròn đến đồng.'}
         </p>
       </Modal>
 
@@ -844,7 +1119,7 @@ export default function MenuPage() {
       <Modal
         isOpen={comboItemsModalOpen}
         onClose={() => setComboItemsModalOpen(false)}
-        title={`Món trong "${selectedComboForItems?.name || "Combo"}"`}
+        title={`Món trong "${selectedComboForItems?.name || 'Combo'}"`}
         maxWidth="600px"
         footer={
           <button
@@ -880,18 +1155,12 @@ export default function MenuPage() {
                 min={1}
                 className="field wide"
                 value={newComboItemQuantity}
-                onChange={(e) =>
-                  setNewComboItemQuantity(Math.max(1, Number(e.target.value)))
-                }
+                onChange={(e) => setNewComboItemQuantity(Math.max(1, Number(e.target.value)))}
               />
             </div>
 
-            <div style={{ alignSelf: "flex-end", marginBottom: "16px" }}>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handleAddComboItem}
-              >
+            <div style={{ alignSelf: 'flex-end', marginBottom: '16px' }}>
+              <button type="button" className="btn-primary" onClick={handleAddComboItem}>
                 + Thêm
               </button>
             </div>
@@ -921,7 +1190,7 @@ export default function MenuPage() {
                   return (
                     <tr key={fId}>
                       <td className="strong">{ci.food?.name || `Món #${fId}`}</td>
-                      <td>{ci.food?.price ? formatVND(ci.food.price) : "-"}</td>
+                      <td>{ci.food?.price ? formatVND(ci.food.price) : '-'}</td>
                       <td>x{ci.quantity}</td>
                       <td>
                         <button

@@ -3,11 +3,11 @@ package com.sccgroup.restaurant_management.common.security;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.Map;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 @Component
 public class JwtUtil {
@@ -16,30 +16,32 @@ public class JwtUtil {
     private String secret;
 
     private SecretKey getKey() {
-        return Keys.hmacShaKeyFor(
-                Decoders.BASE64.decode(secret)
-        );
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
+
     private static final long EXPIRATION_MS = 8 * 60 * 60 * 1000; // 8 tiếng
 
     public String generateToken(String username, Map<String, Object> claims) {
         return Jwts.builder()
-                .claims(claims)
-                .subject(username)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_MS))
-                .signWith(getKey())
-                .compact();
+            .claims(claims)
+            .subject(username)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + EXPIRATION_MS))
+            .signWith(getKey())
+            .compact();
     }
 
     public String extractUsername(String token) {
-        return Jwts.parser().verifyWith(getKey()).build()
-                .parseSignedClaims(token).getPayload().getSubject();
+        return Jwts.parser()
+            .verifyWith(getKey())
+            .build()
+            .parseSignedClaims(token)
+            .getPayload()
+            .getSubject();
     }
 
     public Map<String, Object> extractClaims(String token) {
-        return Jwts.parser().verifyWith(getKey()).build()
-                .parseSignedClaims(token).getPayload();
+        return Jwts.parser().verifyWith(getKey()).build().parseSignedClaims(token).getPayload();
     }
 
     public boolean isValid(String token) {

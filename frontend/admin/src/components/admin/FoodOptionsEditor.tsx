@@ -1,21 +1,16 @@
-import { useEffect, useState } from "react";
-import "../../styles/dashboard-alerts.css";
-import {
-  getOptions,
-  createOption,
-  updateOption,
-  deleteOption,
-} from "../../services/adminApi";
-import { formatVND } from "../../utils/format";
-import { optionPayload, type OptionDraft } from "../../utils/foodOptions";
-import type { AdjustType, Ingredient, Option, OptionGroup } from "../../types";
+import { useEffect, useState } from 'react';
+import '../../styles/dashboard-alerts.css';
+import { getOptions, createOption, updateOption, deleteOption } from '../../services/adminApi';
+import { formatVND } from '../../utils/format';
+import { optionPayload, type OptionDraft } from '../../utils/foodOptions';
+import type { AdjustType, Ingredient, Option, OptionGroup } from '../../types';
 
 const EMPTY: OptionDraft = {
-  name: "",
+  name: '',
   groupId: 0,
   ingredientId: 0,
   adjustAmount: 0,
-  adjustType: "ADD",
+  adjustType: 'ADD',
   priceDelta: 0,
   scaleFactor: 1,
 };
@@ -42,7 +37,7 @@ function toForm(o: Option): OptionDraft {
     groupId: o.optionGroup?.id || 0,
     ingredientId: o.ingredient?.id || 0,
     adjustAmount: o.adjustAmount || 0,
-    adjustType: o.adjustType || "ADD",
+    adjustType: o.adjustType || 'ADD',
     priceDelta: o.priceDelta || 0,
     scaleFactor: o.scaleFactor || 1,
   };
@@ -60,7 +55,7 @@ export default function FoodOptionsEditor({
   const [saved, setSaved] = useState<Option[]>([]);
   const [form, setForm] = useState<OptionDraft>(EMPTY);
   const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
 
@@ -88,22 +83,24 @@ export default function FoodOptionsEditor({
     setForm({ ...EMPTY, groupId: optionGroups[0]?.id || 0 });
   }
 
-  const groupName = (id: number) => optionGroups.find((g) => g.id === id)?.name || "—";
+  const groupName = (id: number) => optionGroups.find((g) => g.id === id)?.name || '—';
 
   async function save(form: OptionDraft) {
     if (!form.name.trim()) {
-      setError("Tên option không được để trống.");
+      setError('Tên option không được để trống.');
       return;
     }
     if (!form.groupId) {
-      setError("Chọn nhóm option.");
+      setError('Chọn nhóm option.');
       return;
     }
-    setError("");
+    setError('');
     const editing = rows.find((r) => r.key === editingKey);
     if (!persisted) {
       const index = editing ? Number(editing.key.slice(1)) : -1;
-      onDraftChange?.(index >= 0 ? draft.map((d, i) => (i === index ? form : d)) : [...draft, form]);
+      onDraftChange?.(
+        index >= 0 ? draft.map((d, i) => (i === index ? form : d)) : [...draft, form],
+      );
       resetForm();
       return;
     }
@@ -116,7 +113,7 @@ export default function FoodOptionsEditor({
       setRevision((n) => n + 1);
       onChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không lưu được option");
+      setError(e instanceof Error ? e.message : 'Không lưu được option');
     } finally {
       setBusy(false);
     }
@@ -131,13 +128,13 @@ export default function FoodOptionsEditor({
     }
     if (!row.option || !confirm(`Xóa option "${row.form.name}"?`)) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
       await deleteOption(row.option.id);
       setRevision((n) => n + 1);
       onChanged?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không xóa được option");
+      setError(e instanceof Error ? e.message : 'Không xóa được option');
     } finally {
       setBusy(false);
     }
@@ -170,7 +167,9 @@ export default function FoodOptionsEditor({
             value={groupId}
             onChange={(e) => setForm({ ...form, groupId: Number(e.target.value) })}
           >
-            {!optionGroups.length && <option value={0}>Chưa có nhóm — tạo ở tab "Nhóm option"</option>}
+            {!optionGroups.length && (
+              <option value={0}>Chưa có nhóm — tạo ở tab "Nhóm option"</option>
+            )}
             {optionGroups.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
@@ -186,7 +185,7 @@ export default function FoodOptionsEditor({
             className="field wide"
             type="number"
             placeholder="+20000 hoặc 0"
-            value={form.priceDelta || ""}
+            value={form.priceDelta || ''}
             onChange={(e) => setForm({ ...form, priceDelta: Number(e.target.value) })}
           />
         </label>
@@ -197,7 +196,7 @@ export default function FoodOptionsEditor({
             type="number"
             step="0.1"
             placeholder="1.0"
-            value={form.scaleFactor || ""}
+            value={form.scaleFactor || ''}
             onChange={(e) => setForm({ ...form, scaleFactor: Number(e.target.value) })}
           />
         </label>
@@ -220,10 +219,10 @@ export default function FoodOptionsEditor({
         </label>
         <label className="form-group">
           Lượng điều chỉnh
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
             <select
               className="field"
-              style={{ width: "90px" }}
+              style={{ width: '90px' }}
               value={form.adjustType}
               onChange={(e) => setForm({ ...form, adjustType: e.target.value as AdjustType })}
             >
@@ -236,7 +235,7 @@ export default function FoodOptionsEditor({
               type="number"
               step="0.1"
               placeholder="Số lượng"
-              value={form.adjustAmount || ""}
+              value={form.adjustAmount || ''}
               onChange={(e) => setForm({ ...form, adjustAmount: Number(e.target.value) })}
             />
           </div>
@@ -247,7 +246,7 @@ export default function FoodOptionsEditor({
         disabled={busy}
         onClick={() => void save({ ...form, groupId })}
       >
-        {editingKey ? "Lưu option" : "Thêm option"}
+        {editingKey ? 'Lưu option' : 'Thêm option'}
       </button>
       {editingKey && (
         <button className="btn-outline" onClick={resetForm}>
@@ -270,8 +269,8 @@ export default function FoodOptionsEditor({
               <td>{groupName(r.form.groupId)}</td>
               <td>
                 {r.form.priceDelta
-                  ? `${r.form.priceDelta > 0 ? "+" : ""}${formatVND(r.form.priceDelta)}`
-                  : "—"}
+                  ? `${r.form.priceDelta > 0 ? '+' : ''}${formatVND(r.form.priceDelta)}`
+                  : '—'}
               </td>
               <td>
                 <button
@@ -283,12 +282,8 @@ export default function FoodOptionsEditor({
                   }}
                 >
                   Sửa
-                </button>{" "}
-                <button
-                  className="link text-danger"
-                  disabled={busy}
-                  onClick={() => remove(r)}
-                >
+                </button>{' '}
+                <button className="link text-danger" disabled={busy} onClick={() => remove(r)}>
                   Xóa
                 </button>
               </td>

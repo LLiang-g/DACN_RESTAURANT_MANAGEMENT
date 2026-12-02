@@ -3,11 +3,10 @@ package com.sccgroup.restaurant_management.domain.service;
 import com.sccgroup.restaurant_management.domain.entity.menu.Combo;
 import com.sccgroup.restaurant_management.domain.entity.menu.ComboItem;
 import com.sccgroup.restaurant_management.domain.entity.menu.DiscountType;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Collection;
+import org.springframework.stereotype.Component;
 
 /**
  * Tính giá combo. Bảng combo không có cột giá, giá được suy ra từ (discountType, discountValue):
@@ -25,8 +24,17 @@ public class ComboPriceCalculator {
     public BigDecimal originalPrice(Collection<ComboItem> items) {
         BigDecimal sum = BigDecimal.ZERO;
         for (ComboItem comboItem : items) {
-            BigDecimal price = comboItem.getFood().getPrice() == null ? BigDecimal.ZERO : comboItem.getFood().getPrice();
-            sum = sum.add(price.multiply(BigDecimal.valueOf(comboItem.getQuantity() == null ? 1 : comboItem.getQuantity())));
+            BigDecimal price =
+                comboItem.getFood().getPrice() == null
+                    ? BigDecimal.ZERO
+                    : comboItem.getFood().getPrice();
+            sum = sum.add(
+                price.multiply(
+                    BigDecimal.valueOf(
+                        comboItem.getQuantity() == null ? 1 : comboItem.getQuantity()
+                    )
+                )
+            );
         }
         return sum;
     }
@@ -42,7 +50,9 @@ public class ComboPriceCalculator {
         if (combo.getDiscountType() == DiscountType.FIXED) {
             price = original.subtract(value);
         } else {
-            BigDecimal factor = BigDecimal.ONE.subtract(value.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
+            BigDecimal factor = BigDecimal.ONE.subtract(
+                value.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP)
+            );
             price = original.multiply(factor);
         }
         return price.max(BigDecimal.ZERO).setScale(0, RoundingMode.HALF_UP);

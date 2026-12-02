@@ -1,5 +1,5 @@
 -- E2E schema contract: DDL only, never demo data.
--- Source: database/init/sample_database.26.11.22.sql sha256=67a4d29e74b081fd3020d57a3c547bb021ba16639110806c3c12fc133c24c207
+-- Source: database/init/sample_database.26.11.22.sql sha256=df2384b9977c1d394ab9002a0a1f6092448eabd77f999ce67838c257ef725a0e
 
 CREATE TABLE `kitchen_station` (
   `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -213,3 +213,32 @@ CREATE TABLE IF NOT EXISTS customer_order_submission (
     PRIMARY KEY (id),
     CONSTRAINT uk_customer_order_submission_table_key UNIQUE (table_id, request_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS payment_group (
+ id VARCHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+ status VARCHAR(20) NOT NULL,
+ created_at DATETIME(6) NOT NULL,
+ created_by BIGINT NOT NULL,
+ cash_request_key VARCHAR(36) NULL UNIQUE,
+ cash_tender DECIMAL(12,2) NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS payment_group_member (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ group_id VARCHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+ invoice_id BIGINT NOT NULL,
+ UNIQUE KEY uk_group_invoice(group_id,invoice_id),
+ KEY ix_group_member_invoice(invoice_id),
+ CONSTRAINT fk_group_member_group FOREIGN KEY(group_id) REFERENCES payment_group(id),
+ CONSTRAINT fk_group_member_invoice FOREIGN KEY(invoice_id) REFERENCES invoice(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS payment_group_allocation (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ transaction_id BIGINT NOT NULL,
+ invoice_id BIGINT NOT NULL,
+ amount DECIMAL(12,2) NOT NULL,
+ UNIQUE KEY uk_group_allocation(transaction_id,invoice_id),
+ CONSTRAINT fk_allocation_transaction FOREIGN KEY(transaction_id) REFERENCES payment_transaction(id),
+ CONSTRAINT fk_allocation_invoice FOREIGN KEY(invoice_id) REFERENCES invoice(id)
+) ENGINE=InnoDB;

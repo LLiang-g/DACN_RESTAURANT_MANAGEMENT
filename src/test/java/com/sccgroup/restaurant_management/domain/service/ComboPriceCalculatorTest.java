@@ -1,15 +1,14 @@
 package com.sccgroup.restaurant_management.domain.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.sccgroup.restaurant_management.domain.entity.menu.Combo;
 import com.sccgroup.restaurant_management.domain.entity.menu.ComboItem;
 import com.sccgroup.restaurant_management.domain.entity.menu.DiscountType;
 import com.sccgroup.restaurant_management.domain.entity.menu.Food;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class ComboPriceCalculatorTest {
 

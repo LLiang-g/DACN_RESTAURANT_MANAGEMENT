@@ -30,5 +30,7 @@ public class ComboItemId implements Serializable {
     }
 
     @Override
-    public int hashCode() { return Objects.hash(comboId, foodId); }
+    public int hashCode() {
+        return Objects.hash(comboId, foodId);
+    }
 }
