@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { posApi } from '../api/posApi';
 import type { PendingOrder, TableOverview, CallStaffRequest } from '../types/pos';
 import { usePosSocket } from '../hooks/usePosSocket';
@@ -9,6 +9,8 @@ import InvoiceDetailModal from '../components/InvoiceDetailModal';
 import './PosDashboard.css';
 import CollectionCaseBrowser from '../components/CollectionCaseBrowser';
 import InvoiceHistoryPanel from '../components/InvoiceHistoryPanel';
+import {apiClient} from '../api/client';
+import {invoicePaymentGroup,groupTableNames,type PaymentGroupOverview} from '../types/paymentGroup';
 
 type Tab = 'tables' | 'pending' | 'callStaff' | 'invoices' | 'collections';
 interface Props { onLogout: () => void; }
@@ -22,6 +24,14 @@ const tabs: { key: Tab; label: string; icon: string }[] = [
 
 export default function PosDashboard({ onLogout }: Props) {
   const username = localStorage.getItem('username') ?? 'Lễ tân';
+  const [groups,setGroups]=useState<PaymentGroupOverview[]>([]);
+  const [groupOpenRequest,setGroupOpenRequest]=useState<{id:string;version:number}>();
+  const groupOpenSequence=useRef(0);
+  const openGroupId=groupOpenRequest?.id;
+  const groupOpenVersion=groupOpenRequest?.version??0;
+  const consumeGroupOpen=useCallback((version:number)=>{
+    setGroupOpenRequest(request=>request?.version===version?undefined:request);
+  },[]);
   const [tab, setTab] = useState<Tab>('tables');
   const [pendingOrders, setPendingOrders] = useState<PendingOrder[]>([]);
   const [tables, setTables] = useState<TableOverview[]>([]);
@@ -38,8 +48,10 @@ export default function PosDashboard({ onLogout }: Props) {
     try {
       const results = await Promise.allSettled([
         posApi.getPendingOrders(), posApi.getTableOverview(), posApi.getPendingCallStaffRequests(),
+        apiClient.get<PaymentGroupOverview[]>('/api/pos/payment-groups',{timeout:15000}).then(r=>r.data),
       ]);
-      const [ordersResult, tableResult, callResult] = results;
+      const [ordersResult, tableResult, callResult, groupResult] = results;
+      if(groupResult.status==='fulfilled')setGroups(groupResult.value);
       if (ordersResult.status === 'fulfilled') setPendingOrders(ordersResult.value);
       if (tableResult.status === 'fulfilled') setTables(tableResult.value);
       if (callResult.status === 'fulfilled') setCallStaffRequests(callResult.value);
@@ -65,6 +77,8 @@ export default function PosDashboard({ onLogout }: Props) {
     if (event.type === 'CALL_STAFF') setToast({ tableId: event.tableId });
   });
 
+  function openPaymentGroup(id:string){setSelectedInvoiceId(null);setGroupOpenRequest({id,version:++groupOpenSequence.current});setTab('invoices');}
+  const selectedGroup=invoicePaymentGroup(groups,selectedInvoiceId);
   const pendingCount = pendingOrders.reduce((sum, order) => sum + order.items.length, 0);
   const servingCount = tables.filter(table => table.status === 'SERVING').length;
   const availableCount = tables.filter(table => table.status === 'AVAILABLE').length;
@@ -95,13 +109,12 @@ export default function PosDashboard({ onLogout }: Props) {
       </aside>
 
       <main className="pos-main">
-        <header className="pos-topbar"><span>Quầy lễ tân <span className="pos-topbar-divider">/</span> <strong>{currentTab.label}</strong></span>
-          <span className={`pos-connection ${connected ? 'is-connected' : ''}`}><i aria-hidden="true" />{connected ? 'Kết nối trực tiếp' : 'Đang kết nối lại'}</span>
+        <header className="pos-topbar"><span className="pos-topbar-breadcrumb">Quầy lễ tân <span className="pos-topbar-divider">/</span> <strong>{currentTab.label}</strong></span>
+          <div className="pos-topbar-actions"><span className={`pos-connection ${connected ? 'is-connected' : ''}`}><i aria-hidden="true" />{connected ? 'Kết nối trực tiếp' : 'Đang kết nối lại'}</span>
+            <button className="pos-refresh" aria-label="Làm mới dữ liệu" title="Làm mới dữ liệu" onClick={()=>{void refresh();setInvoiceRefreshVersion(v=>v+1);}} disabled={loading}><span aria-hidden="true">↻</span>{loading?'Đang cập nhật':'Làm mới dữ liệu'}</button>
+          </div>
         </header>
         <div className="pos-content">
-          <div className="pos-page-heading"><div><h1>{currentTab.label}</h1></div>
-            <button className="pos-refresh" onClick={() => void refresh()} disabled={loading}><span aria-hidden="true">↻</span>{loading ? 'Đang cập nhật' : 'Làm mới dữ liệu'}</button>
-          </div>
 
           {tab !== 'collections' && tab !== 'invoices' && <section className="pos-stats" aria-label="Tổng quan vận hành">
             <button onClick={() => setTab('tables')} className="pos-stat"><span className="pos-stat-label">Đang phục vụ <span className="pos-stat-symbol">↗</span></span><strong>{stat(servingCount)}<small>/ {hasLoaded ? tables.length : '—'} bàn</small></strong></button>
@@ -113,8 +126,8 @@ export default function PosDashboard({ onLogout }: Props) {
 
           <div className={`pos-workspace ${tab !== 'tables' ? 'single-column' : ''}`}>
             <section className="pos-surface" aria-busy={loading}>
-              {tab === 'collections' ? <CollectionCaseBrowser refreshVersion={invoiceRefreshVersion} /> : tab === 'invoices' ? <InvoiceHistoryPanel tables={tables} refreshVersion={invoiceRefreshVersion} /> : !hasLoaded ? <div className="pos-skeleton" aria-label="Đang tải dữ liệu"><div /><div /><div /><div /><div /><div /></div> : <>
-                {tab === 'tables' && <TableOverviewPanel tables={tables} onSelectInvoice={setSelectedInvoiceId} />}
+              {tab === 'collections' ? <CollectionCaseBrowser refreshVersion={invoiceRefreshVersion} /> : tab === 'invoices' ? <InvoiceHistoryPanel tables={tables} groups={groups} openGroupId={openGroupId} openGroupVersion={groupOpenVersion} onGroupOpenHandled={consumeGroupOpen} onOpenGroup={openPaymentGroup} onGroupsChanged={()=>void refresh()} refreshVersion={invoiceRefreshVersion} /> : !hasLoaded ? <div className="pos-skeleton" aria-label="Đang tải dữ liệu"><div /><div /><div /><div /><div /><div /></div> : <>
+                {tab === 'tables' && <TableOverviewPanel tables={tables} groups={groups} onSelectInvoice={setSelectedInvoiceId} />}
                 {tab === 'pending' && <><div className="pos-section-heading"><div><h2>Đơn mới cần kiểm tra</h2></div><span className="pos-soft-badge">{pendingOrders.length} đơn</span></div><PendingOrdersPanel orders={pendingOrders} onActionDone={refresh} /></>}
                 {tab === 'callStaff' && <><div className="pos-section-heading"><div><h2>Khách cần hỗ trợ</h2></div><span className="pos-soft-badge">{callStaffRequests.length} yêu cầu</span></div><CallStaffPanel requests={callStaffRequests} onActionDone={refresh} /></>}
               </>}
@@ -132,7 +145,7 @@ export default function PosDashboard({ onLogout }: Props) {
         </div>
       </main>
       {toast && <button className="call-staff-toast" role="status" onClick={() => { setToast(null); setTab('callStaff'); }}>Bàn {tables.find(table => table.tableId === toast.tableId)?.tableNumber ?? toast.tableId} vừa gọi nhân viên <span>Tiếp nhận →</span></button>}
-      {selectedInvoiceId !== null && <InvoiceDetailModal invoiceId={selectedInvoiceId} refreshVersion={invoiceRefreshVersion} onClose={() => setSelectedInvoiceId(null)} onChanged={refresh} />}
+      {selectedInvoiceId !== null && <InvoiceDetailModal invoiceId={selectedInvoiceId} paymentGroup={selectedGroup} groupTables={selectedGroup?groupTableNames(selectedGroup,tables):undefined} onOpenGroup={openPaymentGroup} refreshVersion={invoiceRefreshVersion} onClose={() => setSelectedInvoiceId(null)} onChanged={refresh} />}
     </div>
   );
 }

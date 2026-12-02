@@ -21,6 +21,10 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
     Optional<PaymentTransaction> findByTxnRefForUpdate(@Param("txnRef") String txnRef);
 
     Optional<PaymentTransaction> findByTxnRef(String txnRef);
+    Optional<PaymentTransaction> findByGroupRequestKey(String groupRequestKey);
+    List<PaymentTransaction> findByPaymentGroupIdOrderByIdDesc(String groupId);
+    @Query("select t.paymentGroupId from PaymentTransaction t where t.txnRef=:ref")
+    Optional<String> findGroupIdByTxnRef(String ref);
 
     @Query("select t.invoice.id from PaymentTransaction t where t.txnRef = :txnRef")
     Optional<Long> findInvoiceIdByTxnRef(@Param("txnRef") String txnRef);

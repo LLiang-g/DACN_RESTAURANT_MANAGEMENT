@@ -37,7 +37,7 @@ class CollectionVerificationTest {
 
     @BeforeEach void setup() {
         service = new CollectionService(invoices, transactions, entries, cases,
-                mock(OrderItemRepository.class), mock(OrderComboRepository.class), logs, events);
+                mock(OrderItemRepository.class), mock(OrderComboRepository.class), logs, events, mock(PaymentGroupMemberRepository.class));
         RestaurantTable table = new RestaurantTable("1", "B01", TableStatus.SERVING);
         ReflectionTestUtils.setField(table, "id", 1L);
         invoice = new Invoice(table, InvoiceStatus.OPEN, LocalDateTime.now());

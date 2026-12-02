@@ -33,6 +33,8 @@ public class PaymentReturnService {
     private final String frontendBase;
     private final int ttlSeconds;
     private final Clock clock;
+    @Autowired private PaymentGroupMemberRepository groupMembers;
+    @Autowired private InvoiceRepository invoices;
     public record Ticket(String scope,String txnRef,String hint,long expiresAt) {}
     public record Result(String txnRef,BigDecimal amount,String paymentStatus,String invoiceStatus,
                          Long tableId,String returnHint,boolean needsAttention) {}
@@ -120,7 +122,13 @@ public class PaymentReturnService {
         var invoice=tx.getInvoice();
         boolean attention=cases.forInvoice(invoice.getId()).stream()
                 .anyMatch(c->Set.of("REVIEW","REQUIRED","PROCESSING").contains(c.getStatus()));
-        return new Result(tx.getTxnRef(),tx.getAmount(),tx.getStatus().name(),invoice.getStatus().name(),
+        String invoiceStatus=invoice.getStatus().name();
+        if(tx.getPaymentGroupId()!=null){
+            var ids=groupMembers.invoiceIds(tx.getPaymentGroupId());
+            invoiceStatus=!ids.isEmpty()&&ids.stream().allMatch(id->invoices.findStatusById(id).orElse(null)==InvoiceStatus.PAID)?"PAID":"OPEN";
+            attention=ids.stream().anyMatch(id->cases.forInvoice(id).stream().anyMatch(c->Set.of("REVIEW","REQUIRED","PROCESSING").contains(c.getStatus())));
+        }
+        return new Result(tx.getTxnRef(),tx.getAmount(),tx.getStatus().name(),invoiceStatus,
                 invoice.getTable().getId(),ticket.hint(),attention);
     }
 }

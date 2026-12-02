@@ -20,3 +20,12 @@
 .invoice-history-pagination { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:20px; font-size:13px; }
 .invoice-history-error { background:#fff0e8; padding:12px; border-radius:8px; color:#944731; }
 @media(max-width:700px) { .invoice-history-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.invoice-section-tabs {display:flex;gap:8px;border-bottom:1px solid #d6e0d1;padding-bottom:12px;margin-bottom:22px}
+.invoice-history .invoice-section-tabs button {padding:12px 18px;font-weight:600}
+.invoice-history .invoice-section-tabs button[aria-selected=true] {background:#214638;color:#fff;border-color:#214638}
+.invoice-group-picker-title {font-size:16px;margin:22px 0 16px}
+.invoice-history [hidden] {display:none!important}
+
+.invoice-section-header {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #d6e0d1;padding-bottom:12px;margin-bottom:22px}
+.invoice-section-header .invoice-section-tabs {border:0;padding:0;margin:0;flex-wrap:wrap}

@@ -108,3 +108,8 @@
   .invoice-dialog__secondary-actions,.invoice-dialog__primary-actions { gap:6px; }
   .invoice-dialog__error,.invoice-dialog__warning { margin-right:12px; margin-left:12px; }
 }
+
+.invoice-dialog .invoice-dialog__group {flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 26px 16px;padding:12px 16px;background:#e7f0e9;color:#214638;border:1px solid #c7d9cc;border-radius:10px;font-size:13px}
+.invoice-dialog__group strong,.invoice-dialog__group span {display:block}.invoice-dialog__group span {margin-top:3px;overflow-wrap:anywhere}
+.invoice-dialog__group button {flex:none;border:1px solid #b1c8b9;background:#fff;border-radius:8px;padding:9px 12px;color:#214638;font:inherit;cursor:pointer}
+@media(max-width:600px){.invoice-dialog .invoice-dialog__group{margin:0 12px 12px;padding:10px 12px;flex-wrap:wrap}}

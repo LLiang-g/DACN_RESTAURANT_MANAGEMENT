@@ -901,3 +901,11 @@
 
 .pos-sidebar .pos-user { margin-top:auto; }
 .pos-page-heading h1 { margin-bottom:0; }
+
+.pos-dashboard .table-card .pos-table-group-badge {display:block;opacity:1;font-size:12px;line-height:1.5;background:#e2eee8;color:#214638;border:1px solid #bcd2c5;border-radius:7px;padding:6px 8px;margin-top:8px;white-space:normal;overflow-wrap:anywhere}
+
+.pos-topbar-breadcrumb {min-width:0;line-height:1.5}
+.pos-topbar-actions {display:flex;align-items:center;gap:18px;flex-shrink:0}
+@media(max-width:560px){.pos-topbar{height:auto;min-height:64px;padding-top:10px;padding-bottom:10px;gap:10px}.pos-topbar-actions{gap:10px}.pos-topbar-breadcrumb{flex:1}.pos-topbar-divider{margin:0 5px}.pos-topbar .pos-refresh{min-width:38px;min-height:38px}}
+
+@media(max-width:850px){.pos-navigation{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}}

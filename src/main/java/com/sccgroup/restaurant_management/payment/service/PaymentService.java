@@ -27,12 +27,14 @@ public class PaymentService {
 
     private final PosInvoiceService posInvoiceService;
     private final CollectionService collection;
+    private final PaymentGroupService groups;
     private final InvoiceRepository invoiceRepository;
     private final PaymentTransactionRepository txRepository;
     private final Map<PaymentProviderType, PaymentProvider> providers;
 
     public PaymentService(PosInvoiceService posInvoiceService, InvoiceRepository invoiceRepository,
-                          PaymentTransactionRepository txRepository, List<PaymentProvider> providerList, CollectionService collection) {
+                          PaymentTransactionRepository txRepository, List<PaymentProvider> providerList, CollectionService collection, PaymentGroupService groups) {
+        this.groups=groups;
         this.collection = collection;
         this.posInvoiceService = posInvoiceService;
         this.invoiceRepository = invoiceRepository;
@@ -49,7 +51,7 @@ public class PaymentService {
         }
         BigDecimal total = collection.prepare(invoiceRepository.findByIdForUpdate(invoiceId).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn")));
 
-        var existing = txRepository.findByInvoiceIdAndStatusIn(invoiceId, com.sccgroup.restaurant_management.payment.service.UnresolvedPayments.STATUSES);
+        var existing = txRepository.findByInvoiceIdAndStatusIn(invoiceId, com.sccgroup.restaurant_management.payment.service.UnresolvedPayments.STATUSES).stream().filter(t->t.getPaymentGroupId()==null).toList();
         if (!existing.isEmpty() && existing.stream().anyMatch(tx -> tx.getStatus() == PaymentTransactionStatus.PENDING && (tx.getExpiresAt() == null || tx.getExpiresAt().isAfter(LocalDateTime.now())))) {
             PaymentTransaction pending = latestPending(existing.stream().filter(tx -> tx.getStatus() == PaymentTransactionStatus.PENDING && (tx.getExpiresAt() == null || tx.getExpiresAt().isAfter(LocalDateTime.now()))).toList());
             if (pending.getProvider() != type) {
@@ -75,8 +77,9 @@ public class PaymentService {
         var invoice=invoiceRepository.findByIdForUpdate(invoiceId).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy hóa đơn"));
         BigDecimal due=collection.prepare(invoice);
         var old=txRepository.findByTxnRefForUpdate(previousRef).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy QR cũ"));
+        if(old.getPaymentGroupId()!=null)throw new ConflictException("USE_PAYMENT_GROUP","Mở nhóm thanh toán để thay QR chung");
         if(!old.getInvoice().getId().equals(invoiceId))throw new ConflictException("PAYMENT_INVOICE_MISMATCH","QR không thuộc hóa đơn");
-        var newer=txRepository.findByInvoiceIdOrderByIdDesc(invoiceId).stream().filter(x->x.getId()>old.getId()).findFirst();
+        var newer=txRepository.findByInvoiceIdOrderByIdDesc(invoiceId).stream().filter(x->x.getPaymentGroupId()==null&&x.getId()>old.getId()).findFirst();
         if(newer.isPresent())return toResponse(newer.get());
         if(old.getAmount().compareTo(due)==0 && (old.getExpiresAt()==null||old.getExpiresAt().isAfter(LocalDateTime.now())))throw new ConflictException("PAYMENT_NOT_EXPIRED","QR chưa hết hạn; tiếp tục dùng mã hiện tại");
         return create(invoiceId,old.getProvider(),clientIp);
@@ -86,11 +89,7 @@ public class PaymentService {
     @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public PaymentTransactionStatus applyResult(String txnRef, BigDecimal amount,
                                                 boolean success, String providerTxnNo) {
-        Long invoiceId = txRepository.findInvoiceIdByTxnRef(txnRef)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giao dịch"));
-        // Same order as create(): invoice first, then payment transaction.
-        invoiceRepository.findByIdForUpdate(invoiceId)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn"));
+        groups.lockResultInvoices(txnRef);
         PaymentTransaction tx = txRepository.findByTxnRefForUpdate(txnRef)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giao dịch"));
 
@@ -115,12 +114,16 @@ public class PaymentService {
             return tx.getStatus();
         }
 
-        collection.providerSuccess(tx, providerTxnNo);
+        if(tx.getPaymentGroupId()!=null)groups.providerSuccess(tx,providerTxnNo);
+        else collection.providerSuccess(tx, providerTxnNo);
         tx.setStatus(PaymentTransactionStatus.SUCCESS);
         tx.setProviderTxnNo(providerTxnNo);
         tx.setPaidAt(LocalDateTime.now());
         return tx.getStatus();
     }
+
+    @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public void lockResultInvoices(String ref){groups.lockResultInvoices(ref);}
 
     @Transactional(readOnly = true)
     public PaymentResponse get(String txnRef) {
@@ -135,12 +138,12 @@ public class PaymentService {
         invoiceRepository.findByIdForUpdate(invoiceId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy hóa đơn"));
         if (invoiceRepository.findStatusById(invoiceId).orElse(null) != com.sccgroup.restaurant_management.domain.entity.billing.InvoiceStatus.OPEN) return null;
-        var pending = txRepository.findByInvoiceIdAndStatusIn(invoiceId, com.sccgroup.restaurant_management.payment.service.UnresolvedPayments.STATUSES);
+        var pending = txRepository.findByInvoiceIdAndStatusIn(invoiceId, com.sccgroup.restaurant_management.payment.service.UnresolvedPayments.STATUSES).stream().filter(t->t.getPaymentGroupId()==null).toList();
         return pending.isEmpty() ? null : toResponse(latestPending(pending));
     }
 
     @Transactional(readOnly=true)
-    public List<PaymentResponse> history(Long invoiceId){return txRepository.findByInvoiceIdOrderByIdDesc(invoiceId).stream().map(this::toResponse).toList();}
+    public List<PaymentResponse> history(Long invoiceId){return txRepository.findByInvoiceIdOrderByIdDesc(invoiceId).stream().filter(t->t.getPaymentGroupId()==null).map(this::toResponse).toList();}
 
     private PaymentTransaction latestPending(List<PaymentTransaction> pending) {
         return pending.stream().max(java.util.Comparator.comparing(PaymentTransaction::getId)).orElseThrow();
@@ -150,7 +153,7 @@ public class PaymentService {
         String expiry = tx.getExpiresAt() == null ? null : tx.getExpiresAt()
                 .atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toOffsetDateTime().toString();
         return new PaymentResponse(tx.getTxnRef(), tx.getProvider(), tx.getAmount(), tx.getStatus(),
-                tx.getStatus() == PaymentTransactionStatus.PENDING && (tx.getExpiresAt() == null || tx.getExpiresAt().isAfter(LocalDateTime.now())) && tx.getInvoice().getStatus() == com.sccgroup.restaurant_management.domain.entity.billing.InvoiceStatus.OPEN && tx.getAmount().compareTo(collection.summary(tx.getInvoice().getId()).remaining())==0 ? tx.getPayUrl() : null, expiry);
+                tx.getPaymentGroupId()==null && tx.getStatus() == PaymentTransactionStatus.PENDING && (tx.getExpiresAt() == null || tx.getExpiresAt().isAfter(LocalDateTime.now())) && tx.getInvoice().getStatus() == com.sccgroup.restaurant_management.domain.entity.billing.InvoiceStatus.OPEN && collection.summary(tx.getInvoice().getId()).activeGroupId()==null && tx.getAmount().compareTo(collection.summary(tx.getInvoice().getId()).remaining())==0 ? tx.getPayUrl() : null, expiry);
     }
 
     @Transactional(isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)

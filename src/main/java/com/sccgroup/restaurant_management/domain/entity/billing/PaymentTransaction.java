@@ -65,6 +65,12 @@ public class PaymentTransaction {
         this.lastReconcileCode = code;
     }
 
+    @Column(name="payment_group_id",length=36) private String paymentGroupId;
+    @Column(name="group_request_key",length=36,unique=true) private String groupRequestKey;
+    public String getPaymentGroupId(){return paymentGroupId;}
+    public String getGroupRequestKey(){return groupRequestKey;}
+    public void bindGroup(String id,String key){paymentGroupId=id;groupRequestKey=key;}
+
     protected PaymentTransaction() {}
 
     public PaymentTransaction(Invoice invoice, PaymentProviderType provider, String txnRef, BigDecimal amount) {

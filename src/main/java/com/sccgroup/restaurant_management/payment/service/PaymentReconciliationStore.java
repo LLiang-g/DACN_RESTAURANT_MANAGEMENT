@@ -34,8 +34,7 @@ public class PaymentReconciliationStore {
     }
     private LocalDateTime now(){return LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));}
     private PaymentTransaction lock(String ref) {
-        Long invoiceId=transactions.findInvoiceIdByTxnRef(ref).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy giao dịch"));
-        invoices.findByIdForUpdate(invoiceId).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy hóa đơn"));
+        payments.lockResultInvoices(ref);
         return transactions.findByTxnRefForUpdate(ref).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy giao dịch"));
     }
     @Transactional(propagation=Propagation.REQUIRES_NEW,isolation=org.springframework.transaction.annotation.Isolation.READ_COMMITTED)

@@ -19,30 +19,33 @@ import java.util.*;
 
 @Service
 public class CollectionService {
+ private final PaymentGroupMemberRepository groupMembers;
  private final InvoiceRepository invoices; private final PaymentTransactionRepository transactions;
  private final CollectionEntryRepository entries; private final CollectionCaseRepository cases;
  private final OrderItemRepository items; private final OrderComboRepository combos;
  private final ActivityLogRepository logs; private final RealtimeEventPublisher events;
  public CollectionService(InvoiceRepository invoices,PaymentTransactionRepository transactions,CollectionEntryRepository entries,
-  CollectionCaseRepository cases,OrderItemRepository items,OrderComboRepository combos,ActivityLogRepository logs,RealtimeEventPublisher events){
+  CollectionCaseRepository cases,OrderItemRepository items,OrderComboRepository combos,ActivityLogRepository logs,RealtimeEventPublisher events,PaymentGroupMemberRepository groupMembers){
+  this.groupMembers=groupMembers;
   this.invoices=invoices;this.transactions=transactions;this.entries=entries;this.cases=cases;this.items=items;this.combos=combos;this.logs=logs;this.events=events;
  }
  public record Receive(String requestKey,String source,BigDecimal amount,String reference,String txnRef,String providerTxnNo,String note,boolean bankVerified,boolean confirmed){}
  public record CaseAction(String reference,String note,boolean confirmed){}
  public record EntryView(Long id,String source,BigDecimal amount,BigDecimal tender,BigDecimal changeDue,String status,String reference,String providerTxnNo,boolean providerConfirmed,Long createdBy,Long verifiedBy,LocalDateTime createdAt,LocalDateTime verifiedAt,String note){}
  public record CaseView(Long id,Long invoiceId,Long entryId,String status,BigDecimal amount,String reason,Long processedBy,Long completedBy,String refundReference,String completionNote,LocalDateTime createdAt,LocalDateTime processedAt,LocalDateTime completedAt){}
- public record Summary(Long invoiceId,String status,BigDecimal total,BigDecimal received,BigDecimal remaining,BigDecimal excess,List<EntryView> entries,List<CaseView> cases){}
+ public record Summary(Long invoiceId,String status,BigDecimal total,BigDecimal received,BigDecimal remaining,BigDecimal excess,List<EntryView> entries,List<CaseView> cases,String activeGroupId){}
  private void staff(AppUserPrincipal actor){if(actor==null||actor.getAccountId()==null||!"STAFF".equals(actor.getAccountType())||!("ADMIN".equals(actor.getRole())||"RECEPTIONIST".equals(actor.getRole())))throw new AccessDeniedException("Receptionist or admin required");}
  private void admin(AppUserPrincipal a){staff(a);if(!"ADMIN".equals(a.getRole()))throw new AccessDeniedException("Admin required");}
  private String text(String s,int min,int max){String v=s==null?"":s.trim();if(v.length()<min||v.length()>max)throw new BusinessException("COLLECTION_INPUT_INVALID","Thiếu nội dung hoặc vượt độ dài cho phép");return v;}
  private BigDecimal money(BigDecimal n){if(n==null||n.signum()<=0||n.scale()>2||n.compareTo(new BigDecimal("9999999999.99"))>0)throw new BusinessException("INVALID_AMOUNT","Số tiền phải lớn hơn 0, tối đa hai số lẻ");return n;}
  private Invoice lock(Long id){return invoices.findByIdForUpdate(id).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy hóa đơn"));}
  private BigDecimal received(Long id){return entries.findByInvoiceIdOrderByIdAsc(id).stream().filter(e->"VERIFIED".equals(e.getStatus())).map(CollectionEntry::getAmount).reduce(BigDecimal.ZERO,BigDecimal::add);}
- public boolean hasEntries(Long id){return entries.findByInvoiceIdOrderByIdAsc(id).stream().anyMatch(e->!"VOID".equals(e.getStatus()));}
+ public boolean hasEntries(Long id){return groupMembers.existsByInvoiceId(id)||entries.findByInvoiceIdOrderByIdAsc(id).stream().anyMatch(e->!"VOID".equals(e.getStatus()));}
  private BigDecimal total(Invoice i){boolean frozen=i.getStatus()!=InvoiceStatus.OPEN||hasEntries(i.getId())||!transactions.findByInvoiceIdAndStatusIn(i.getId(),UnresolvedPayments.STATUSES).isEmpty();return frozen&&i.getCollectionTotal()!=null?i.getCollectionTotal():InvoiceTotalCalculator.confirmedTotal(items.findByInvoiceId(i.getId()),combos.findByInvoiceId(i.getId()));}
  /** Called only while invoice lock is held. First collection freezes the agreed total. */
  @Transactional(propagation=Propagation.MANDATORY)
  public BigDecimal prepare(Invoice i){
+  if(!groupMembers.activeGroups(i.getId()).isEmpty())throw new ConflictException("INVOICE_IN_PAYMENT_GROUP","Hóa đơn đang nằm trong nhóm thanh toán; mở nhóm trong tab Hóa đơn");
   if(i.getStatus()!=InvoiceStatus.OPEN)throw new ConflictException("INVOICE_NOT_OPEN","Hóa đơn không còn mở");
   if(cases.forInvoice(i.getId()).stream().anyMatch(c->"REVIEW".equals(c.getStatus())))throw new ConflictException("COLLECTION_REVIEW_REQUIRED","Có khoản tiền VNPay cần ghép chứng từ; Admin đối chiếu trước khi thu thêm");
   if(items.findByInvoiceId(i.getId()).stream().anyMatch(x->x.getStatus()==OrderItemStatus.PENDING))throw new BusinessException("INVOICE_HAS_PENDING_ITEMS","Duyệt hoặc từ chối hết món trước khi thu tiền");
@@ -55,7 +58,7 @@ public class CollectionService {
  private void changed(Invoice i){events.publishAfterCommit("/topic/pos",Map.of("type","COLLECTION_CHANGED","invoiceId",i.getId()));events.publishAfterCommit("/topic/table/"+i.getTable().getId(),Map.of("type","COLLECTION_CHANGED","invoiceId",i.getId()));events.publishAfterCommit("/topic/admin/activity",Map.of("type","CHANGED"));}
  private EntryView view(CollectionEntry e){return new EntryView(e.getId(),e.getSource(),e.getAmount(),e.getTender(),e.getChangeDue(),e.getStatus(),e.getExternalReference(),e.getProviderTxnNo(),e.isProviderConfirmed(),e.getCreatedBy(),e.getVerifiedBy(),e.getCreatedAt(),e.getVerifiedAt(),e.getNote());}
  private CaseView view(CollectionCase c){return new CaseView(c.getId(),c.getEntry().getInvoice().getId(),c.getEntry().getId(),c.getStatus(),c.getAmount(),c.getReason(),c.getProcessedBy(),c.getCompletedBy(),c.getRefundReference(),c.getCompletionNote(),c.getCreatedAt(),c.getProcessedAt(),c.getCompletedAt());}
- @Transactional(readOnly=true) public Summary summary(Long id){Invoice i=invoices.findById(id).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy hóa đơn"));BigDecimal got=received(id),t=total(i);return new Summary(id,i.getStatus().name(),t,got,CollectionMath.balance(t,got),cases.forInvoice(id).stream().filter(c->"REQUIRED".equals(c.getStatus())||"PROCESSING".equals(c.getStatus())).map(CollectionCase::getAmount).reduce(BigDecimal.ZERO,BigDecimal::add),entries.findByInvoiceIdOrderByIdAsc(id).stream().map(this::view).toList(),cases.forInvoice(id).stream().map(this::view).toList());}
+ @Transactional(readOnly=true) public Summary summary(Long id){Invoice i=invoices.findById(id).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy hóa đơn"));BigDecimal got=received(id),t=total(i);return new Summary(id,i.getStatus().name(),t,got,CollectionMath.balance(t,got),cases.forInvoice(id).stream().filter(c->"REQUIRED".equals(c.getStatus())||"PROCESSING".equals(c.getStatus())).map(CollectionCase::getAmount).reduce(BigDecimal.ZERO,BigDecimal::add),entries.findByInvoiceIdOrderByIdAsc(id).stream().map(this::view).toList(),cases.forInvoice(id).stream().map(this::view).toList(),groupMembers.activeGroups(id).stream().findFirst().orElse(null));}
  private void caseFor(CollectionEntry e,BigDecimal amount,boolean review,String reason){if(cases.findByEntryId(e.getId()).isEmpty())cases.save(new CollectionCase(e,amount,review,reason));}
  private void apply(Invoice i,CollectionEntry e,BigDecimal before){
   if(i.getStatus()==InvoiceStatus.OPEN&&total(i).signum()==0){i.setStatus(InvoiceStatus.CANCELLED);i.setCancelledAt(LocalDateTime.now());}
@@ -91,6 +94,7 @@ public class CollectionService {
   BigDecimal due=prepare(i),before=received(id);boolean verified="CASH".equals(source)||r.bankVerified();
   if("VNPAY".equals(source)){
    PaymentTransaction tx=transactions.findByTxnRefForUpdate(r.txnRef()).orElseThrow(()->new ResourceNotFoundException("Không tìm thấy giao dịch VNPay"));
+   if(tx.getPaymentGroupId()!=null)throw new ConflictException("USE_PAYMENT_GROUP","QR chung được phân bổ qua nhóm; không ghi toàn bộ vào một hóa đơn");
    if(!tx.getInvoice().getId().equals(id)||tx.getProvider()!=PaymentProviderType.VNPAY||tx.getAmount().compareTo(amount)!=0)throw new ConflictException("MANUAL_VNPAY_MISMATCH","Mã VNPay và số tiền phải thuộc đúng hóa đơn; khoản khác ghi nguồn BANK");
    text(r.providerTxnNo(),1,64);
   }
@@ -127,6 +131,16 @@ public class CollectionService {
    var legacy=entries.saveAndFlush(new CollectionEntry(i,"LEGACY:"+i.getId(),"LEGACY",total(i),null,null,i.getBankTransactionRef(),null,"Số tiền hóa đơn đã đóng trước nâng cấp",null,true));before=total(i);
   }
   var e=entries.saveAndFlush(new CollectionEntry(i,key,"VNPAY",tx.getAmount(),null,null,tx.getTxnRef(),no,"Tiền về được VNPay xác minh",null,true));e.confirmProvider(no);apply(i,e,before);audit(i,null,"COLLECTION_PROVIDER_RECEIVED",key);changed(i);
+ }
+
+ /** Group service already holds all invoice locks in ascending ID order. No reallocation on retry. */
+ @Transactional(propagation=Propagation.MANDATORY)
+ public void receiveGroup(Invoice i,String key,String source,BigDecimal amount,BigDecimal tender,BigDecimal change,String ref,String providerNo,AppUserPrincipal actor){
+  if(entries.findBySourceKey(key).isPresent())return;
+  BigDecimal before=received(i.getId());
+  var e=entries.saveAndFlush(new CollectionEntry(i,key,source,amount,tender,change,ref,providerNo,"Thanh toán chung: "+ref,actor==null?null:actor.getAccountId(),true));
+  if("VNPAY".equals(source))e.confirmProvider(providerNo);
+  apply(i,e,before);audit(i,actor,"GROUP_COLLECTION_RECEIVED",key);changed(i);
  }
  public record EvidenceView(Long invoiceId, EntryView entry){}
  @Transactional(readOnly=true) public List<EvidenceView> pendingEvidence(AppUserPrincipal actor,int page){

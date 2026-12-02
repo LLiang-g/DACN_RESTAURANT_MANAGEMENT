@@ -6,9 +6,13 @@ import InvoiceReceipt, { receiptError } from './InvoiceReceipt';
 import { flushSync } from 'react-dom';
 import CollectionWorkspace from './CollectionWorkspace';
 import './InvoiceDetailModal.css';
+import type {PaymentGroupOverview} from '../types/paymentGroup';
 
 interface Props {
   invoiceId: number;
+  paymentGroup?:PaymentGroupOverview;
+  groupTables?:string;
+  onOpenGroup?:(id:string)=>void;
   refreshVersion?: number;
   readOnly?: boolean;
   onClose: () => void;
@@ -19,7 +23,7 @@ const statusLabels: Record<string, string> = {
   PENDING: 'Chờ duyệt', CONFIRMED: 'Chờ bếp', COOKING: 'Đang nấu',
   DONE: 'Đã xong', SERVED: 'Đã phục vụ', REJECTED: 'Đã hủy / Từ chối', RETURNED: 'Đã trả',
 };
-export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, readOnly = false, onClose, onChanged }: Props) {
+export default function InvoiceDetailModal({ invoiceId, paymentGroup,groupTables,onOpenGroup,refreshVersion = 0, readOnly = false, onClose, onChanged }: Props) {
   const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [printing, setPrinting] = useState(false);
@@ -238,6 +242,7 @@ export default function InvoiceDetailModal({ invoiceId, refreshVersion = 0, read
             <button className="invoice-dialog__close" aria-label="Đóng hóa đơn" disabled={!canClose} onClick={onClose}>×</button>
           </div>
         </header>
+        {paymentGroup&&<div className="invoice-dialog__group" role="status"><div><strong>{paymentGroup.status==='CLOSED'?'Đã thanh toán chung':'Thanh toán chung'}</strong><span>{groupTables??paymentGroup.invoices.map(i=>i.tableNumber).join(' + ')}</span></div>{onOpenGroup&&<button disabled={!canClose} onClick={()=>{onClose();onOpenGroup(paymentGroup.id);}}>Mở nhóm thanh toán</button>}</div>}
         {invoice && <div className="invoice-dialog__summary" aria-label="Tổng tiền hóa đơn">
           <div><span>Tổng hóa đơn</span><strong>{money(total)}</strong></div>
           <div><span>Đã nhận</span><strong>{money(received)}</strong></div>

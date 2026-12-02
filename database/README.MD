@@ -40,3 +40,12 @@ docker compose up --build
 - Chỉ thêm bảng hoặc cột mà không muốn mất dữ liệu: chạy lệnh SQL trực tiếp (Workbench, DBeaver), rồi cập nhật luôn file trong `init/` để người khác nạp đúng bản mới.
 - Đầu file SQL có `DROP DATABASE IF EXISTS smart_pos_kds`. **Không chạy tay file này trên MySQL cài sẵn** nếu không muốn mất dữ liệu cũ.
 - Mật khẩu và cổng đặt trong file `.env` (copy từ `.env.example`), không commit file `.env`.
+
+## Nâng cấp 53 — thanh toán chung hóa đơn
+
+Schema trong `init/sample_database.26.11.22.sql` đã có bảng/cột nhóm cho **database mới**.
+Database đang tồn tại: sao lưu, dừng backend rồi chạy **một lần** `migrations/053-group-invoice-payment.sql` trên đúng schema bằng MySQL client/Workbench.
+Nếu Hibernate đã tự tạo cột, kiểm tra schema và chỉ áp dụng phần còn thiếu; không chạy lại toàn bộ ALTER TABLE.
+**Không chạy lại file full seed để nâng cấp:** file đó có DROP DATABASE. Không xóa Docker volume.
+Cập nhật riêng từng môi trường local/E2E/server trước khi dùng code mới. SQL khởi tạo không tự chạy lại trên volume cũ.
+Không rollback backend cũ khi QR chung còn có thể báo IPN: cần giữ đường phân bổ tiền nhóm để xử lý đúng tiền về muộn.

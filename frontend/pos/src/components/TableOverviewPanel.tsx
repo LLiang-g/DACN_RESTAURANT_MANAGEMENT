@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { TableOverview } from '../types/pos';
-interface Props { tables: TableOverview[]; onSelectInvoice: (invoiceId: number) => void; }
+import {invoicePaymentGroup,groupTableNames,type PaymentGroupOverview} from '../types/paymentGroup';
+interface Props { groups?:PaymentGroupOverview[]; tables: TableOverview[]; onSelectInvoice: (invoiceId: number) => void; }
 type Filter = 'ALL' | 'AVAILABLE' | 'SERVING' | 'PAID';
 const paid = (t: TableOverview) => t.status === 'SERVING' && t.invoiceStatus === 'PAID';
 function paidTime(seconds: number | null | undefined, elapsed: number) {
@@ -12,7 +13,7 @@ function paidTime(seconds: number | null | undefined, elapsed: number) {
   if (hours < 24) return `Đã thanh toán ${hours} giờ ${minutes % 60} phút trước`;
   return `Đã thanh toán ${Math.floor(hours / 24)} ngày ${hours % 24} giờ trước`;
 }
-export default function TableOverviewPanel({tables, onSelectInvoice}: Props) {
+export default function TableOverviewPanel({tables,groups=[], onSelectInvoice}: Props) {
   const [floor, setFloor] = useState('ALL');
   const [status, setStatus] = useState<Filter>('ALL');
   const [search, setSearch] = useState('');
@@ -33,9 +34,12 @@ export default function TableOverviewPanel({tables, onSelectInvoice}: Props) {
     <div className="pos-table-toolbar"><label className="pos-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Tìm bàn hoặc tầng" placeholder="Tìm số bàn, tầng…" value={search} onChange={e=>setSearch(e.target.value)}/></label><select aria-label="Lọc tầng" value={floor} onChange={e=>setFloor(e.target.value)}><option value="ALL">Tất cả tầng</option>{floors.map(f=><option key={f} value={f}>{f}</option>)}</select></div>
     <div className="pos-table-filters" aria-label="Lọc trạng thái bàn">{([{value:'ALL',label:'Tất cả'},{value:'SERVING',label:'Đang phục vụ'},{value:'PAID',label:'Đã thanh toán'},{value:'AVAILABLE',label:'Bàn trống'}] as const).map(f=><button key={f.value} aria-pressed={status===f.value} className={status===f.value?'active':''} onClick={()=>setStatus(f.value)}>{f.label}</button>)}</div>
     {Object.entries(byFloor).sort(([a],[b])=>a.localeCompare(b,'vi',{numeric:true})).map(([name,list])=><section key={name}><div className="pos-floor-heading"><h3>{name}</h3><span>{list.length} bàn</span></div><div className="table-grid">{[...list].sort((a,b)=>a.tableNumber.localeCompare(b.tableNumber,'vi',{numeric:true})).map(t=>{
+      const group=invoicePaymentGroup(groups,t.invoiceId);
+      const groupLabel=group?`${group.status==='CLOSED'?'Đã thanh toán chung':'Thanh toán chung'}: ${groupTableNames(group,tables)}`:undefined;
       const isPaid=paid(t), label=isPaid?'Đã thanh toán — chưa trả bàn':t.status==='SERVING'?'Đang phục vụ':'Sẵn sàng đón khách';
-      return <button type="button" key={t.tableId} className={`table-card ${t.status.toLowerCase()} ${isPaid?'paid':''} ${t.invoiceId?'clickable':''}`} disabled={!t.invoiceId} onClick={()=>{if(t.invoiceId)onSelectInvoice(t.invoiceId);}} aria-label={`Bàn ${t.tableNumber}, ${name}, ${label}${t.invoiceId?', mở hóa đơn':''}`}>
+      return <button type="button" key={t.tableId} className={`table-card ${t.status.toLowerCase()} ${isPaid?'paid':''} ${t.invoiceId?'clickable':''}`} disabled={!t.invoiceId} onClick={()=>{if(t.invoiceId)onSelectInvoice(t.invoiceId);}} aria-label={`Bàn ${t.tableNumber}, ${name}, ${label}${groupLabel?', '+groupLabel:''}${t.invoiceId?', mở hóa đơn':''}`}>
         <span className="pos-table-card-top"><span className="pos-table-glyph" aria-hidden="true">▦</span><span className="pos-table-status-dot"/></span><strong>{t.tableNumber}</strong><span className="pos-table-status-text">{label}</span>
+        {groupLabel&&<span className="pos-table-group-badge">{groupLabel}</span>}
         {isPaid&&<span className="pos-table-paid-time">{paidTime(t.paidElapsedSeconds,elapsed)}</span>}
         <span className="pos-table-card-bottom">{t.invoiceId?<>Xem hóa đơn <span aria-hidden="true">↗</span></>:<>Bàn trống <span aria-hidden="true">—</span></>}</span>
       </button>;

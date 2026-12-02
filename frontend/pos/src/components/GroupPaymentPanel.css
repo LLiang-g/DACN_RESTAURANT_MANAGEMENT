@@ -1,0 +1,59 @@
+.group-payment {margin:18px 0;color:#294238}
+.group-payment-toolbar,.group-payment-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.group-payment-toolbar {padding:16px;background:#edf2e7;border:1px solid #d6e0d1;border-radius:12px}
+.group-payment-toolbar>div {flex:1;min-width:160px}
+.group-payment-toolbar span,.group-payment small {display:block;color:#657767;font-size:12px;overflow-wrap:anywhere}
+.invoice-history .group-payment-primary {background:#214638;color:#fff;border-color:#214638}
+.group-payment-error,.group-payment-warning {padding:12px;border-radius:9px;background:#fff0df;color:#80512a}
+.group-payment-error {background:#ffeae6;color:#8e392b}
+.group-payment>details {margin:14px 0}.group-payment summary {cursor:pointer;padding:10px 0}
+.group-payment-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px;max-height:260px;overflow:auto}
+.group-payment-list button {text-align:left}
+.group-payment-detail {border:1px solid #d6e0d1;border-radius:12px;padding:20px;background:#fffef9;margin-top:16px;scroll-margin-top:16px}
+.group-payment-detail header {display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.group-payment h3 {margin:0 0 6px}
+.group-payment-members {overflow:auto}.group-payment-members table {min-width:470px}
+.group-payment-total {display:flex;justify-content:space-between;align-items:center;gap:12px;background:#edf2e7;padding:16px;border-radius:9px;margin:18px 0}.group-payment-total strong {font-size:25px}
+.group-payment-cash {margin:16px 0;max-width:600px}.group-payment-cash label {display:grid;gap:8px}.group-payment-cash input {padding:12px;border:1px solid #bfceba;border-radius:8px}
+.group-payment-qr {display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:#fff;padding:20px;border-radius:9px;margin:16px 0}.group-payment-qr p {overflow-wrap:anywhere}.group-payment-qr strong {font-size:25px}
+.group-payment-cancel {margin:18px 0 5px}
+@media(max-width:600px){.group-payment-detail{padding:12px}.group-payment-total strong{font-size:21px}.group-payment-actions button{flex:1}.group-payment-qr{justify-content:center}}
+
+.group-payment-selection {position:fixed;left:250px;right:24px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;background:#fffef9;border:1px solid #b6ccbd;border-radius:14px;box-shadow:0 8px 30px #17382a30;color:#294238}
+.group-payment-selection-summary {min-width:0}.group-payment-selection-summary strong,.group-payment-selection-summary span {display:block}.group-payment-selection-summary span {font-size:13px;color:#536c5c;margin-top:4px}
+.group-payment-selection-actions {display:flex;gap:10px;flex-shrink:0}
+.invoice-history.has-group-selection {padding-bottom:150px}
+@media(max-width:850px){.group-payment-selection{left:14px;right:14px}}
+@media(max-width:560px){.group-payment-selection{flex-wrap:wrap;padding:13px;gap:12px;bottom:max(10px,env(safe-area-inset-bottom))}.group-payment-selection-actions{width:100%}.group-payment-selection-actions button{flex:1;min-height:44px}.invoice-history.has-group-selection{padding-bottom:190px}}
+@media print{.group-payment-selection{display:none!important}}
+
+.group-payment-selection {flex-wrap:wrap;max-height:45dvh;overflow:auto}
+.group-payment-selection-actions {flex-wrap:wrap}.group-payment-selection-error {flex-basis:100%;margin:0;color:#8e392b;font-size:13px}
+
+
+.group-payment-active {margin:18px 0;border:1px solid #c5d5c9;border-radius:12px;background:#f5f8f2;overflow:hidden}
+.group-payment-active>header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid #d6e2d5}
+.group-payment-active>header h3 {margin:0;font-size:16px}.group-payment-active>header>span {color:#657767;font-size:13px}
+.group-payment-active .group-payment-list {padding:14px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));max-height:240px}
+.group-payment-active .group-payment-list button {background:#fffef9;padding:13px 14px;line-height:1.6;overflow-wrap:anywhere}
+.group-payment-active .group-payment-list button:hover {border-color:#8faf97;background:#edf4e9}
+.group-payment-list button>strong {display:block;font-size:15px}.group-payment-card-balance {display:block;margin-top:8px;font-size:13px}
+.group-payment-card-balance b {color:#214638}.group-payment-empty {margin:0;padding:18px;color:#657767;font-size:13px}
+.group-payment-dialog {width:min(860px,calc(100vw - 28px));max-width:860px;height:min(760px,calc(100dvh - 36px));max-height:calc(100dvh - 36px);padding:0;margin:auto;background:#fffef9;color:#294238;box-sizing:border-box;overflow:hidden}
+.group-payment-dialog[open] {display:flex;flex-direction:column}
+.group-payment-dialog::backdrop {background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+.group-payment-dialog .group-payment-dialog-header {flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;margin:0;border-bottom:1px solid #d6e0d1}
+.group-payment-dialog-header h3 {margin:0;font-size:21px}.group-payment-dialog-header button {font-size:23px;line-height:1;min-width:38px;min-height:38px}
+.group-payment-dialog-body {flex:1;min-height:0;overflow:auto;padding:18px 24px;overscroll-behavior:contain}
+.group-payment-dialog .group-payment-members table {min-width:470px}
+.group-payment-dialog-footer {flex:none;padding:14px 24px 18px;border-top:1px solid #d6e0d1;background:#f4f7ee}
+.group-payment-dialog-footer .group-payment-total {margin:0 0 12px;padding:0;background:none}
+.group-payment-dialog-footer .group-payment-actions {justify-content:flex-end}
+.group-payment-dialog-body .group-payment-cash {max-width:none}
+@media(max-width:600px){.group-payment-dialog{width:calc(100vw - 16px);height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}.group-payment-dialog .group-payment-dialog-header{padding:15px}.group-payment-dialog-header h3{font-size:18px}.group-payment-dialog-body{padding:14px}.group-payment-dialog-footer{padding:14px}.group-payment-dialog-footer .group-payment-actions button{flex:1;min-height:44px}}
+@media print {.group-payment-dialog{display:none!important}}
+
+@media(max-width:600px){.group-payment-dialog-footer .group-payment-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.group-payment-dialog-footer .group-payment-actions button:last-child{grid-column:1/-1;min-height:38px}}
+
+.group-payment-active-controls {display:flex;align-items:center;gap:12px}.group-payment-active-controls>span {color:#657767;font-size:13px}
+.invoice-history .group-payment-active-controls button {padding:7px 11px;font-size:13px;background:#fffef9;white-space:nowrap}
+.group-payment-active [hidden] {display:none!important}

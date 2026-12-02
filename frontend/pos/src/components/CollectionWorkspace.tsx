@@ -47,12 +47,13 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
  const unresolved=history.some(x=>['PENDING','RECONCILING','EXPIRED'].includes(x.status));
  async function submit(payload:ReceiveCollection){localStorage.setItem(storage,JSON.stringify(payload));setPending(payload);try{await apiClient.post(`/api/pos/invoices/${invoiceId}/collection`,payload);}catch(e){const response=(e as {response?:{status:number;data?:{code?:string}}}).response;if(response&&response.status>=400&&response.status<500&&response.data?.code!=='COLLECTION_CONCURRENT_CONFLICT'){localStorage.removeItem(storage);setPending(null);}throw e;}localStorage.removeItem(storage);setPending(null);setAmount('');setConfirmed(false);setBankVerified(false);setShowReceipt(false);}
  const needsReview=!!summary?.cases.some(c=>c.status==='REVIEW');
- const disabled=busy||!ready||blocked||needsReview;
+ const disabled=busy||!ready||blocked||needsReview||!!summary?.activeGroupId;
  return <section className="collection-workspace" aria-label="Thanh toán và đối soát">
   <header><h3>{readOnly ? 'Lịch sử thanh toán' : reviewMode ? 'Chi tiết ghi nhận hóa đơn' : 'Thanh toán hóa đơn'}</h3><button disabled={busy} onClick={()=>void run(refresh)}>Tải lại</button></header>
   {error&&<p role="alert" className="collection-error">{error}</p>}{notice&&<p role="status">{notice}</p>}{!ready&&<p>Chưa tải đủ dữ liệu thanh toán. Tạm khóa thao tác thu tiền.</p>}
   {summary&&<>{showTotals&&<div className="collection-totals"><span>Tổng: <b>{money(summary.total)}</b></span><span>Đã nhận: <b>{money(summary.received)}</b></span><span>Còn thu: <b>{money(summary.remaining)}</b></span>{summary.excess>0&&<span>Cần đối chiếu / hoàn: <b>{money(summary.excess)}</b></span>}</div>}
   {needsReview&&<p className="collection-warning">Có khoản VNPay cần ghép chứng từ. Admin đối chiếu hồ sơ trước khi thu thêm tiền.</p>}
+  {summary.activeGroupId&&<p className="collection-warning">Hóa đơn thuộc nhóm thanh toán {summary.activeGroupId}. Mở nhóm trong tab Hóa đơn để thu tiền chung.</p>}
   {!readOnly&&!reviewMode&&open&&<>
    <div className="collection-methods" role="group" aria-label="Phương thức thanh toán">
    <button className="collection-cash-button" disabled={disabled||!!pending||summary.remaining<=0} aria-expanded={showReceipt&&source==='CASH'} aria-controls="collection-receipt-form" onClick={()=>openReceipt('CASH')}>Thanh toán tiền mặt</button>
@@ -62,7 +63,7 @@ export default function CollectionWorkspace({invoiceId,blocked,onChanged,onBusy,
   </>}
   {!!history.length&&<div className="collection-attempts"><label>Giao dịch QR <select value={current?.txnRef??''} onChange={e=>setSelected(e.target.value)}>{history.map(h=><option key={h.txnRef} value={h.txnRef}>{h.txnRef} · {label(h.status)}</option>)}</select></label>
    {current&&<><p>{money(current.amount)} · {label(current.status)}{expired?' · Đã hết hạn':''}</p>
-   {!readOnly&&!reviewMode&&open&&current.status==='PENDING'&&!expired&&current.payUrl&&<><QRCodeSVG value={current.payUrl} size={180}/><p><a href={current.payUrl} target="_blank" rel="noreferrer">Mở trang VNPay</a></p><p>Còn {Math.max(0,Math.ceil((Date.parse(current.expiresAt??'')-now)/1000))} giây</p></>}
+   {!readOnly&&!reviewMode&&open&&!summary.activeGroupId&&current.status==='PENDING'&&!expired&&current.payUrl&&<><QRCodeSVG value={current.payUrl} size={180}/><p><a href={current.payUrl} target="_blank" rel="noreferrer">Mở trang VNPay</a></p><p>Còn {Math.max(0,Math.ceil((Date.parse(current.expiresAt??'')-now)/1000))} giây</p></>}
    {open&&current.amount!==summary.remaining&&<p className="collection-warning">Số còn thu đã thay đổi. Tạo QR thay thế để thu đúng số dư.</p>}
    </>}
   </div>}
